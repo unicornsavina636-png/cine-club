@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=37">
+  <link rel="stylesheet" href="/style.css?v=38">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -31,6 +31,7 @@
       <a href="#recommendSection" data-page="home">♡ <span>Для тебя</span></a>
       <a href="#genrePage" data-page="genres">✧ <span>Категории</span></a>
       <a href="#collectionsPage" data-page="collections">▤ <span>Коллекции</span></a>
+      <a href="#statisticsPage" data-page="stats">▥ <span>Статистика</span></a>
       <a href="#community" data-page="community">♧ <span>Клуб и друзья</span></a>
     </nav>
     <div class="drawer-bottom"><a href="#community" data-page="community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
@@ -135,6 +136,36 @@
         <div id="collectionResults" class="movie-shelf"></div>
       </section>
     </section>
+    <section id="statisticsPage" class="statistics-page">
+      <div class="stats-hero">
+        <p class="eyebrow">CINÉ CLUB · YOUR YEAR IN STORIES</p>
+        <h1>Твоя история<br><em>в кино</em></h1>
+        <p id="statsSeasonNote" class="muted">Каждый просмотр — часть твоей истории.</p>
+      </div>
+      <div class="stats-overview" id="statsOverview"></div>
+      <div class="stats-columns">
+        <section class="stats-panel">
+          <div class="section-head"><div><p class="eyebrow">YOUR TASTE</p><h2>Любимые жанры</h2></div></div>
+          <div id="statsGenres" class="stats-bars"></div>
+          <p id="statsGenresEmpty" class="muted">Добавь фильмы с жанрами, чтобы увидеть свои предпочтения.</p>
+        </section>
+        <section class="stats-panel">
+          <div class="section-head"><div><p class="eyebrow">YOUR RATINGS</p><h2>Твои оценки</h2></div></div>
+          <div id="statsRatings" class="stats-rating-summary"></div>
+        </section>
+      </div>
+      <section class="stats-panel stats-calendar-panel">
+        <div class="section-head"><div><p class="eyebrow">A YEAR OF CINEMA</p><h2>Календарь активности</h2></div><span id="statsCalendarLabel" class="muted"></span></div>
+        <div class="stats-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div id="statsCalendar" class="stats-calendar"></div>
+        <p class="stats-calendar-legend"><span></span> День с активностью</p>
+      </section>
+      <section class="stats-panel">
+        <div class="section-head"><div><p class="eyebrow">RECENT MONTHS</p><h2>Твой ритм просмотра</h2></div></div>
+        <div id="statsMonths" class="stats-months"></div>
+      </section>
+      <p class="stats-footnote">Статистика строится по данным твоей кинотеки и активности на этом устройстве. Чем чаще отмечаешь просмотр и серии, тем точнее картина.</p>
+    </section>
     <section id="librarySection">
       <div class="section-head"><h2>Моя кинотека</h2><span id="count">0 записей</span></div>
       <nav class="tabs library-type-tabs" aria-label="Тип контента">
@@ -216,6 +247,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=37"></script>
+  <script src="/app.js?v=38"></script>
 </body>
 </html>

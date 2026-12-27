@@ -89,14 +89,28 @@
 
     <section id="genrePage" class="discovery-page genre-page">
       <div class="catalog-heading">
-        <div><p class="eyebrow">CINÉ CLUB DISCOVERY</p><h1>Каталог фильмов</h1><p class="muted">Большая кинолента: выбирай жанр, уточняй подкатегорию и открывай новые истории.</p></div>
+        <div><p class="eyebrow">CINÉ CLUB · КАТАЛОГ</p><h1>Фильмы и сериалы</h1><p class="muted">Выбирай, фильтруй и находи следующую историю.</p></div>
         <div class="genre-type-tabs" role="group" aria-label="Тип контента">
           <button class="tab active" type="button" data-discovery-type="movie">Фильмы</button>
           <button class="tab" type="button" data-discovery-type="tv">Сериалы</button>
         </div>
       </div>
       <section id="genreSection" class="genre-discovery">
-        <div class="genre-toolbar">
+        <div class="catalog-filter-panel">
+          <div class="catalog-filter-row">
+            <label class="catalog-select-label">Сортировка
+              <select id="catalogSort"><option value="popular">Популярное</option><option value="rating">По рейтингу</option><option value="newest">Сначала новые</option><option value="alpha">По алфавиту</option></select>
+            </label>
+            <label class="catalog-select-label">Год
+              <select id="catalogYear"><option value="">Любой год</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2010</option><option>2000</option><option>1990</option><option>1980</option><option>1970</option><option>1960</option><option>1950</option></select>
+            </label>
+            <label class="catalog-select-label">Страна
+              <select id="catalogCountry"><option value="">Любая страна</option><option value="US">США</option><option value="GB">Великобритания</option><option value="FR">Франция</option><option value="DE">Германия</option><option value="KR">Южная Корея</option><option value="JP">Япония</option><option value="RU">Россия</option><option value="ES">Испания</option><option value="IT">Италия</option><option value="CA">Канада</option><option value="AU">Австралия</option><option value="IN">Индия</option></select>
+            </label>
+            <label class="catalog-select-label">Рейтинг
+              <select id="catalogRating"><option value="">Любой рейтинг</option><option value="6">От 6.0</option><option value="7">От 7.0</option><option value="8">От 8.0</option></select>
+            </label>
+          </div>
           <div class="catalog-filter-label">ЖАНРЫ</div>
           <div id="genreChips" class="genre-chips"><span class="muted">Загружаем жанры…</span></div>
           <div id="genreThemes" class="genre-themes" aria-live="polite"></div>

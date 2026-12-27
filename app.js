@@ -691,12 +691,17 @@ function renderDetailedThemes(){
     'боевики':'Боевик','криминальные':'Криминал','детективы':'Детектив','триллеры':'Триллер',
     'семейные':'Семейный','документальные':'Документальный','исторические':'История','музыкальные':'Музыка','вестерны':'Вестерн'
   };
-  const key=aliases[normalize(genreName)]||genreName;
-  const generic=[
-    ['Подборка по настроению','popular-stories'],['Современные истории','modern-stories'],
-    ['Классика жанра','genre-classics'],['Необычные сюжеты','unusual-stories']
-  ];
-  const themes=detailedThemes[key]||generic;
+  const normalizedName=normalize(genreName);
+  const aliasKey=aliases[normalizedName]||genreName;
+  // TMDB returns localized genre names in lowercase; resolve without depending on capitalization.
+  const canonicalKey=Object.keys(detailedThemes).find(name=>normalize(name)===normalize(aliasKey));
+  const tvAliases={
+    'боевик и приключения':'Боевик и приключения',
+    'фантастика и фэнтези':'Фантастика и фэнтези',
+    'военный и политический':'Военный и политический'
+  };
+  const tvKey=tvAliases[normalizedName];
+  const themes=detailedThemes[canonicalKey||tvKey]||detailedThemes[genreName]||[];
   const heading=el('p','ПОДЖАНРЫ · '+genreName,'genre-themes-title');
   target.append(heading);
   const chips=el('div',undefined,'genre-theme-chips');

@@ -88,7 +88,8 @@ function dbItem(item) {
     genres: Array.isArray(item.genres) ? item.genres : [],
     status: item.status || 'want',
     rating: item.my_rating ? Number(item.my_rating) : null,
-    notes: item.notes || ''
+    notes: item.notes || '',
+    series_progress: item.kind === 'tv' ? (item.series_progress || {}) : {}
   };
 }
 async function syncLibrary() {
@@ -137,7 +138,8 @@ async function loadAccountLibrary(user) {
     genres: Array.isArray(row.genres) ? row.genres : [],
     rating: 0,
     my_rating: row.rating ? Number(row.rating) : null,
-    notes: row.notes || ''
+    notes: row.notes || '',
+    series_progress: row.series_progress || {}
   }));
   localStorage.setItem(KEY, JSON.stringify(items));
   localStorage.setItem(KEY + ':' + user.id, JSON.stringify(items));
@@ -284,7 +286,8 @@ function render() {
     [
       ['want', 'Хочу посмотреть'],
       ['watching', 'Смотрю'],
-      ['watched', 'Просмотрено'],
+      ...(item.kind === 'tv' ? [['waiting', 'Жду новый сезон']] : []),
+      ['watched', item.kind === 'tv' ? 'Завершён' : 'Просмотрено'],
       ['dropped', 'Брошено'],
       ['favorite', 'Любимое']
     ].forEach(([value, label]) => {
@@ -381,7 +384,7 @@ function renderMediaDetails(data) {
     const controls=el('div',undefined,'personal-film-controls');
     const statusLabel=el('label','Статус просмотра');
     const statusSelect=el('select');
-    [['want','Хочу посмотреть'],['watching','Смотрю'],['watched','Просмотрено'],['dropped','Брошено'],['favorite','Любимое']].forEach(([value,label])=>{const option=el('option',label);option.value=value;option.selected=(savedItem.status||'want')===value;statusSelect.append(option);});
+    [['want','Хочу посмотреть'],['watching','Смотрю'],...(type==='tv'?[['waiting','Жду новый сезон']]:[]),['watched',type==='tv'?'Завершён':'Просмотрено'],['dropped','Брошено'],['favorite','Любимое']].forEach(([value,label])=>{const option=el('option',label);option.value=value;option.selected=(savedItem.status||'want')===value;statusSelect.append(option);});
     statusLabel.append(statusSelect);
     const ratingLabel=el('label','Твоя оценка');
     const ratingSelect=el('select');
@@ -395,6 +398,7 @@ function renderMediaDetails(data) {
     controls.append(statusLabel,ratingLabel,notesLabel,savePersonal);personal.append(controls);
   }
   box.append(personal);
+  if(type==='tv' && savedItem) renderSeriesProgress(data, savedItem, box);
   const credits=data.credits||{};
   const directors=(credits.crew||[]).filter(p=>p.job==='Director'||p.job==='Creator').slice(0,4);
   if(directors.length){const crewSection=el('section',undefined,'detail-section');crewSection.append(el('h3',type==='tv'?'Создатели':'Режиссёр'));const crewRow=el('div',undefined,'cast-row');directors.forEach(person=>{const card=el('button',person.name,'cast-card');card.type='button';card.addEventListener('click',()=>openPersonDetails(person.id));crewRow.append(card);});crewSection.append(crewRow);box.append(crewSection);}
@@ -405,6 +409,76 @@ function renderMediaDetails(data) {
   const similar=(data.recommendations?.results||data.similar?.results||[]).filter(x=>x.poster_path).slice(0,8);
   if(similar.length){const section=el('section',undefined,'detail-section');section.append(el('h3','Похожие истории'));const grid=el('div',undefined,'detail-similar');similar.forEach(item=>{item.media_type=type;createMediaCard(item,grid);});section.append(grid);box.append(section);}
 }
+
+async function renderSeriesProgress(data, savedItem, box) {
+  const section=el('section',undefined,'detail-section series-progress-panel');
+  section.append(el('p','ТВОЙ ПРОГРЕСС','eyebrow'),el('h3','Сезоны и серии'));
+  const progress=savedItem.series_progress || {};
+  const seasons=(data.seasons||[]).filter(season=>season.season_number>=0 && season.episode_count>0);
+  const totalEpisodes=Number(data.number_of_episodes||seasons.reduce((sum,s)=>sum+Number(s.episode_count||0),0));
+  const watchedCount=Object.values(progress.seasons||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0);
+  const progressLine=el('div',undefined,'series-progress-track');
+  const fill=el('span');fill.style.width=(totalEpisodes?Math.min(100,watchedCount/totalEpisodes*100):0)+'%';progressLine.append(fill);
+  const summary=el('p',watchedCount+' из '+(totalEpisodes||'—')+' серий просмотрено','muted');
+  section.append(progressLine,summary);
+  if(!seasons.length){section.append(el('p','Информация о сезонах пока недоступна.','muted'));box.append(section);return;}
+  const selectLabel=el('label','Выбери сезон','series-season-label');
+  const select=el('select');
+  seasons.forEach(season=>{const option=el('option',season.name+' · '+season.episode_count+' сер.');option.value=String(season.season_number);select.append(option);});
+  const preferred=progress.last_season!==undefined?String(progress.last_season):String((seasons.find(s=>s.season_number>0)||seasons[0]).season_number);
+  select.value=seasons.some(s=>String(s.season_number)===preferred)?preferred:String(seasons[0].season_number);
+  selectLabel.append(select);
+  const episodeBox=el('div',undefined,'series-episode-list');
+  const next=el('p','Загружаем список серий…','muted');
+  const renderSeason=async()=>{
+    episodeBox.innerHTML='';next.textContent='Загружаем список серий…';
+    const seasonNumber=Number(select.value);
+    try{
+      const response=await fetch('/api/season?id='+encodeURIComponent(data.id)+'&season='+encodeURIComponent(seasonNumber),{cache:'no-store'});
+      const seasonData=await response.json();if(!response.ok)throw new Error(seasonData.error||'Не удалось загрузить сезон');
+      const episodes=seasonData.episodes||[];
+      const watched=Array.isArray((savedItem.series_progress||{}).seasons?.[seasonNumber])?(savedItem.series_progress.seasons[seasonNumber]):[];
+      episodeBox.innerHTML='';
+      episodes.forEach(episode=>{
+        const row=el('label',undefined,'series-episode');
+        const check=el('input');check.type='checkbox';check.checked=watched.includes(Number(episode.episode_number));
+        const copy=el('span',undefined,'series-episode-copy');
+        copy.append(el('strong',String(episode.episode_number).padStart(2,'0')+'. '+(episode.name||'Без названия')));
+        const meta=[episode.air_date?episode.air_date.slice(0,10):'',episode.runtime?episode.runtime+' мин':''].filter(Boolean).join(' · ');
+        if(meta)copy.append(el('small',meta));
+        row.append(check,copy);
+        check.addEventListener('change',()=>{
+          const current=savedItem.series_progress||{seasons:{}};
+          if(!current.seasons)current.seasons={};
+          const list=new Set(Array.isArray(current.seasons[seasonNumber])?current.seasons[seasonNumber]:[]);
+          if(check.checked)list.add(Number(episode.episode_number));else list.delete(Number(episode.episode_number));
+          current.seasons[seasonNumber]=[...list].sort((a,b)=>a-b);
+          current.last_season=seasonNumber;
+          current.last_episode=Number(episode.episode_number)+(check.checked?1:0);
+          savedItem.series_progress=current;
+          const allWatched=Object.values(current.seasons).reduce((sum,arr)=>sum+(Array.isArray(arr)?arr.length:0),0);
+          if(totalEpisodes && allWatched>=totalEpisodes)savedItem.status='watched';
+          else if(allWatched>0 && savedItem.status==='want')savedItem.status='watching';
+          save();
+          const newCount=allWatched;
+          summary.textContent=newCount+' из '+(totalEpisodes||'—')+' серий просмотрено';
+          fill.style.width=(totalEpisodes?Math.min(100,newCount/totalEpisodes*100):0)+'%';
+          const nextEpisode=episodes.find(ep=>!list.has(Number(ep.episode_number)));
+          next.textContent=nextEpisode?'Продолжить: '+(seasonData.name||'Сезон '+(seasonNumber||'0'))+' · серия '+nextEpisode.episode_number+' — '+(nextEpisode.name||''):'Этот сезон просмотрен полностью ✓';
+        });
+        episodeBox.append(row);
+      });
+      const firstUnwatched=episodes.find(ep=>!watched.includes(Number(ep.episode_number)));
+      next.textContent=firstUnwatched?'Продолжить: '+(seasonData.name||'Сезон '+(seasonNumber||'0'))+' · серия '+firstUnwatched.episode_number+' — '+(firstUnwatched.name||''):'Этот сезон просмотрен полностью ✓';
+      if(!episodes.length)next.textContent='В этом сезоне пока нет опубликованных серий.';
+    }catch(error){next.textContent='Не удалось загрузить серии: '+error.message;}
+  };
+  select.addEventListener('change',renderSeason);
+  section.append(selectLabel,next,episodeBox);
+  box.append(section);
+  renderSeason();
+}
+
 async function openPersonDetails(personId) {
   const box=document.getElementById('mediaDetails');if(!box)return;const requestId=++activeMediaRequest;box.innerHTML='<p class="muted">Загружаем фильмографию…</p>';
   try{const response=await fetch('/api/person?id='+encodeURIComponent(personId),{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить актёра');if(requestId!==activeMediaRequest)return;box.innerHTML='';const head=el('div',undefined,'person-hero');if(data.profile_path){const img=el('img');img.src=mediaImage(data.profile_path,'w500');img.alt=data.name;head.append(img);}const copy=el('div');copy.append(el('p','CINÉ CLUB · ФИЛЬМОГРАФИЯ','eyebrow'),el('h2',data.name),el('p',data.biography||'Биография пока не добавлена.','media-overview'));head.append(copy);box.append(head);const credits=(data.combined_credits?.cast||[]).filter(x=>x.poster_path).sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0));const section=el('section',undefined,'detail-section');section.append(el('h3','Фильмография'));const grid=el('div',undefined,'detail-similar');credits.slice(0,30).forEach(item=>{item.media_type=item.media_type||'movie';createMediaCard(item,grid);});section.append(grid);box.append(section);}catch(error){box.innerHTML='';box.append(el('p','Не удалось загрузить фильмографию: '+error.message,'muted'));}

@@ -451,6 +451,7 @@ if (supabaseClient) {
     updateAccountUI();
     if (currentUser) {
       loadAccountLibrary(currentUser);
+      loadSocialPanel();
       if (event === 'SIGNED_IN') closeAuth();
     } else if (previousUser) {
       lastLoadedUser = null;
@@ -462,12 +463,158 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
     updateAccountUI();
-    if (currentUser) loadAccountLibrary(currentUser);
+    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); }
   });
 } else {
   updateAccountUI();
 }
 setAuthMode('login');
+
+
+const profileModal = document.getElementById('profileModal');
+let myProfile = null;
+function profileMessage(message, isError) {
+  const node = document.getElementById('profileMessage');
+  if (node) { node.textContent = message || ''; node.classList.toggle('error', Boolean(isError)); }
+}
+function openProfileEditor() {
+  if (!currentUser) { openAuth(); return; }
+  document.getElementById('profileNameInput').value = myProfile?.display_name || currentUser.user_metadata?.display_name || '';
+  document.getElementById('profileUsernameInput').value = myProfile?.username || '';
+  document.getElementById('profileAvatarInput').value = myProfile?.avatar_url || '';
+  document.getElementById('profileBioInput').value = myProfile?.bio || '';
+  document.getElementById('profilePublicInput').checked = Boolean(myProfile?.is_public);
+  profileModal.classList.add('open');
+  profileModal.setAttribute('aria-hidden','false');
+  profileMessage('');
+}
+function closeProfileEditor() {
+  profileModal?.classList.remove('open');
+  profileModal?.setAttribute('aria-hidden','true');
+}
+function paintProfile() {
+  const name = myProfile?.display_name || 'Твой профиль';
+  const username = myProfile?.username ? '@' + myProfile.username : 'Добавь никнейм';
+  document.getElementById('profileDisplayName').textContent = name;
+  document.getElementById('profileUsername').textContent = username;
+  document.getElementById('profileBio').textContent = myProfile?.bio || 'Расскажи о своих кинопредпочтениях.';
+  document.getElementById('profilePrivacy').textContent = myProfile?.is_public ? 'Можно найти по нику' : 'Приватный профиль';
+  const avatar = document.getElementById('profileAvatar');
+  avatar.textContent = (name.trim()[0] || 'C').toUpperCase();
+  avatar.style.backgroundImage = myProfile?.avatar_url ? 'url("' + myProfile.avatar_url.replace(/["\\]/g,'') + '")' : '';
+  avatar.classList.toggle('has-image', Boolean(myProfile?.avatar_url));
+}
+function socialRow(title, subtitle, actionText, action) {
+  const row = el('div', undefined, 'social-row');
+  const copy = el('div', undefined, 'social-row-copy');
+  copy.append(el('strong', title), el('small', subtitle || '', 'muted'));
+  row.append(copy);
+  if (actionText) {
+    const button = el('button', actionText, 'tab');
+    button.type = 'button';
+    button.addEventListener('click', action);
+    row.append(button);
+  }
+  return row;
+}
+async function loadSocialPanel() {
+  if (!supabaseClient || !currentUser) return;
+  const { data: profile, error } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+  if (error) { console.error('Profile load:', error); return; }
+  myProfile = profile || { id: currentUser.id, display_name: currentUser.user_metadata?.display_name || '', is_public: false };
+  paintProfile();
+
+  const requestsBox = document.getElementById('friendRequests');
+  const friendsBox = document.getElementById('friendsList');
+  const { data: requests, error: requestError } = await supabaseClient.from('friend_requests')
+    .select('id,sender_id,created_at').eq('recipient_id', currentUser.id).eq('status','pending').order('created_at',{ascending:false});
+  requestsBox.innerHTML = '';
+  if (requestError) requestsBox.append(el('p','Не удалось загрузить заявки.','muted'));
+  else if (!requests?.length) requestsBox.append(el('p','Пока нет новых заявок.','muted'));
+  else {
+    document.getElementById('requestCount').textContent = String(requests.length);
+    const ids = requests.map(row => row.sender_id);
+    const { data: people } = await supabaseClient.from('profiles').select('id,username,display_name').in('id',ids);
+    requests.forEach(request => {
+      const person = people?.find(p => p.id === request.sender_id);
+      requestsBox.append(socialRow(person?.display_name || 'Пользователь', person?.username ? '@'+person.username : 'Хочет добавить тебя в друзья', 'Принять', async () => {
+        const { error: updateError } = await supabaseClient.from('friend_requests').update({status:'accepted'}).eq('id',request.id);
+        if (updateError) alert('Не удалось принять заявку: '+updateError.message);
+        else loadSocialPanel();
+      }));
+    });
+  }
+  if (!requests?.length) document.getElementById('requestCount').textContent = '0';
+
+  const { data: links, error: friendsError } = await supabaseClient.from('friendships').select('user_one,user_two')
+    .or('user_one.eq.'+currentUser.id+',user_two.eq.'+currentUser.id);
+  friendsBox.innerHTML = '';
+  if (friendsError) friendsBox.append(el('p','Не удалось загрузить друзей.','muted'));
+  else if (!links?.length) friendsBox.append(el('p','Пока никого нет. Найди друга по никнейму.','muted'));
+  else {
+    const ids = links.map(link => link.user_one === currentUser.id ? link.user_two : link.user_one);
+    const { data: people } = await supabaseClient.from('profiles').select('id,username,display_name').in('id',ids);
+    (people || []).forEach(person => friendsBox.append(socialRow(person.display_name || 'Пользователь', person.username ? '@'+person.username : 'Друг CINÉ CLUB', 'Удалить', async () => {
+      if (!confirm('Удалить пользователя из друзей?')) return;
+      const one = [currentUser.id,person.id].sort()[0], two = [currentUser.id,person.id].sort()[1];
+      const { error: removeError } = await supabaseClient.from('friendships').delete().eq('user_one',one).eq('user_two',two);
+      if (removeError) alert('Не удалось удалить друга: '+removeError.message);
+      else loadSocialPanel();
+    })));
+  }
+}
+async function searchFriends() {
+  if (!currentUser) { openAuth(); return; }
+  const input = document.getElementById('friendSearchInput');
+  const username = input.value.trim().replace(/^@/,'');
+  const box = document.getElementById('friendSearchResults');
+  box.innerHTML = '';
+  if (username.length < 3) { box.append(el('p','Введи никнейм длиной от 3 символов.','muted')); return; }
+  const { data, error } = await supabaseClient.from('profiles').select('id,username,display_name')
+    .eq('is_public',true).ilike('username',username).neq('id',currentUser.id).limit(5);
+  if (error) { box.append(el('p','Ошибка поиска: '+error.message,'muted')); return; }
+  if (!data?.length) { box.append(el('p','Публичный профиль с таким никнеймом не найден.','muted')); return; }
+  for (const person of data) {
+    const { data: existing } = await supabaseClient.from('friend_requests').select('id,status,sender_id')
+      .or('and(sender_id.eq.'+currentUser.id+',recipient_id.eq.'+person.id+'),and(sender_id.eq.'+person.id+',recipient_id.eq.'+currentUser.id+')').limit(1).maybeSingle();
+    const { data: friendship } = await supabaseClient.from('friendships').select('user_one')
+      .eq('user_one',[currentUser.id,person.id].sort()[0]).eq('user_two',[currentUser.id,person.id].sort()[1]).maybeSingle();
+    let label = 'Добавить';
+    let handler = async () => {
+      const { error: sendError } = await supabaseClient.from('friend_requests').insert({sender_id:currentUser.id,recipient_id:person.id});
+      if (sendError) alert('Не удалось отправить заявку: '+sendError.message);
+      else { box.innerHTML=''; box.append(el('p','Заявка отправлена!','muted')); }
+    };
+    if (friendship) { label='Уже друзья'; handler=()=>{}; }
+    else if (existing?.status === 'pending') { label=existing.sender_id === currentUser.id ? 'Заявка отправлена' : 'Ответь на заявку'; handler=()=>{}; }
+    box.append(socialRow(person.display_name || 'Пользователь','@'+person.username,label,handler));
+  }
+}
+document.getElementById('editProfileBtn')?.addEventListener('click',openProfileEditor);
+document.getElementById('profileClose')?.addEventListener('click',closeProfileEditor);
+document.querySelectorAll('[data-close-profile]').forEach(node=>node.addEventListener('click',closeProfileEditor));
+document.getElementById('friendSearchBtn')?.addEventListener('click',searchFriends);
+document.getElementById('friendSearchInput')?.addEventListener('keydown',event=>{if(event.key==='Enter')searchFriends();});
+document.getElementById('profileForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!currentUser)return;
+  const username=document.getElementById('profileUsernameInput').value.trim();
+  if(username && !/^[A-Za-z0-9_]{3,24}$/.test(username))return profileMessage('Никнейм: 3–24 символа, только латиница, цифры и _.',true);
+  const avatar=document.getElementById('profileAvatarInput').value.trim();
+  if(avatar && !/^https:\/\//i.test(avatar))return profileMessage('Для аватара используй безопасную ссылку https://',true);
+  const payload={
+    id:currentUser.id,
+    username:username || null,
+    display_name:document.getElementById('profileNameInput').value.trim(),
+    avatar_url:avatar || null,
+    bio:document.getElementById('profileBioInput').value.trim(),
+    is_public:document.getElementById('profilePublicInput').checked,
+    updated_at:new Date().toISOString()
+  };
+  const {data,error}=await supabaseClient.from('profiles').upsert(payload).select().single();
+  if(error)return profileMessage(error.code==='23505'?'Этот никнейм уже занят. Выбери другой.':error.message,true);
+  myProfile=data;paintProfile();profileMessage('Профиль сохранён!');setTimeout(closeProfileEditor,700);
+});
 
 render();
 loadTrending();

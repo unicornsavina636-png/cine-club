@@ -1138,3 +1138,13 @@ body.page-stats main> #home,body.page-stats main>#trendingSection,body.page-stat
 .wrapped-empty strong{font-family:'Playfair Display',serif;font-size:24px}.wrapped-empty p{color:var(--muted);font-size:13px}
 .wrapped-disclaimer{font-size:10px;line-height:1.6;color:var(--muted);margin:14px 0}
 @media(max-width:720px){.wrapped-section{padding-top:22px}.wrapped-cover{min-height:230px;padding:22px}.wrapped-cover-mark{font-size:54px;padding-right:0}.wrapped-cover:after{width:190px;height:190px;right:-40px}.wrapped-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wrapped-metric{padding:13px}.wrapped-metric strong{font-size:28px}.wrapped-feature-grid,.wrapped-columns{grid-template-columns:1fr;gap:9px}.wrapped-feature,.wrapped-panel{padding:17px}.wrapped-month-panel{padding:18px}.wrapped-month-visual{font-size:42px}.wrapped-topline{align-items:flex-start}}
+
+
+.wrapped-extra-grid{margin-top:13px}
+.wrapped-persona{font-family:'Playfair Display',serif;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--wine);padding:10px 0}
+.wrapped-achievements{display:grid;gap:12px}
+.wrapped-award{display:flex;align-items:center;gap:12px}
+.wrapped-award-symbol{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:rgba(150,75,105,.13);color:var(--wine);font-size:17px}
+.wrapped-award div{display:grid;gap:3px}
+.wrapped-award strong{font-size:12px}
+.wrapped-award small{font-size:10px;color:var(--muted)}

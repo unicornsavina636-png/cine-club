@@ -55,7 +55,7 @@ function setAuthMode(mode) {
   const signup = mode === 'signup';
   document.getElementById('authTitle').textContent = signup ? 'Создать аккаунт' : 'Добро пожаловать';
   document.getElementById('authHint').textContent = signup
-    ? 'Создай аккаунт CINÉ CLUB и храни свою кинотеку на всех устройствах.'
+    ? 'Создай аккаунт CINÉ CLUB. Сейчас регистрация готова к тестированию; для открытия её всем пользователям подключим бесплатную отправку писем.'
     : 'Войди, чтобы открыть свою личную кинотеку.';
   document.getElementById('authName').style.display = signup ? 'block' : 'none';
   document.getElementById('authName').parentElement.style.display = signup ? 'grid' : 'none';
@@ -430,7 +430,10 @@ authForm?.addEventListener('submit', async event => {
       closeAuth();
     }
   } catch (error) {
-    showAuthMessage(error.message || 'Не удалось выполнить вход.', true);
+    const message = error.code === 'email_address_not_authorized'
+      ? 'Пока Supabase отправляет письма только на адреса команды проекта. Для регистрации всех пользователей нужно подключить бесплатный SMTP.'
+      : (error.message || 'Не удалось выполнить вход.');
+    showAuthMessage(message, true);
   } finally {
     submit.disabled = false;
   }

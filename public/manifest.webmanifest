@@ -1,0 +1,16 @@
+{
+  "name": "CINÉ CLUB",
+  "short_name": "CINÉ CLUB",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111014",
+  "theme_color": "#111014",
+  "icons": [
+    {
+      "src": "/public/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

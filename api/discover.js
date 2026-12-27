@@ -39,7 +39,11 @@ module.exports = async (req, res) => {
     'medieval':'medieval','biography':'biography','historical-figures':'historical figures','world-war-two':'world war ii',
     'modern-war':'modern war','resistance':'resistance','music-biography':'music biography','concert-film':'concert',
     'musical':'musical','dance':'dance','first-love':'first love','classic-western':'classic western',
-    'revisionist-western':'revisionist western','spaghetti-western':'spaghetti western'
+    'revisionist-western':'revisionist western','spaghetti-western':'spaghetti western',
+    'world-news':'world news','politics':'politics','culture-documentary':'culture documentary',
+    'travel-show':'travel show','cooking-show':'cooking show','competition-show':'competition show',
+    'dating-show':'dating show','love-triangle':'love triangle','interview-show':'interview show',
+    'talk-comedy':'talk show comedy'
   };
   const theme = req.query.theme ? String(req.query.theme) : '';
   if (genre && !/^\d{1,5}$/.test(genre)) return res.status(400).json({ error: 'Invalid genre id' });

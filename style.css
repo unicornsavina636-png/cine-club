@@ -74,3 +74,67 @@ footer{text-align:center;padding:25px;color:#716b75;font-size:10px;letter-spacin
   .friend-search .action{padding:12px}
   .social-section{margin-top:50px}
 }
+
+
+/* CINÉ CLUB visual refresh: warm plum default + light and night themes */
+:root{
+  color-scheme:dark;
+  --bg:#191219;
+  --panel:#241b25;
+  --line:#493642;
+  --text:#f6edf0;
+  --muted:#b9aab5;
+  --wine:#8d4059;
+  --pink:#d8a9b8;
+  --surface-soft:#2b202b;
+  --field:#211923;
+}
+body{background:radial-gradient(ellipse at 82% 0%,#4a2638 0,transparent 38%),var(--bg);transition:background .25s ease,color .25s ease}
+.search input{background:rgba(38,28,39,.88);border-color:#5a4352;border-radius:999px;padding:16px 21px;box-shadow:0 8px 28px #09060b30}
+.search input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px #d8a9b822,0 8px 28px #09060b30}
+.search button{border-radius:999px;padding:0 24px}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface-soft);color:var(--text);border-radius:999px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--pink)}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4eef0;
+  --panel:#fffafb;
+  --line:#e4d5dc;
+  --text:#382832;
+  --muted:#796a74;
+  --wine:#88445d;
+  --pink:#9b536d;
+  --surface-soft:#f0e3e8;
+  --field:#fffafb;
+}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 85% 0%,#ead4de 0,transparent 40%),var(--bg)}
+:root[data-theme="light"] .search input{background:#fffafb;border-color:#dfcbd4;box-shadow:0 8px 28px #57374712}
+:root[data-theme="light"] .tab{color:#796a74}
+:root[data-theme="light"] .tab.active{background:#88445d;color:#fff;border-color:#88445d}
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .community-card{background:linear-gradient(145deg,#fffafb,#f7eff2);border-color:#e4d5dc}
+:root[data-theme="light"] .auth-panel{background:linear-gradient(155deg,#fffafb,#f3e9ee);border-color:#dfcbd4}
+:root[data-theme="light"] .auth-form input,
+:root[data-theme="light"] .friend-search input,
+:root[data-theme="light"] .profile-editor textarea{background:#fff;border-color:#dfcbd4;color:#382832}
+:root[data-theme="light"] .social-auth button{background:#f7eff2;color:#382832;border-color:#dfcbd4}
+:root[data-theme="light"] .account-btn{background:#88445d;color:#fff}
+:root[data-theme="night"]{
+  color-scheme:dark;
+  --bg:#09080b;
+  --panel:#111015;
+  --line:#29242e;
+  --text:#f4f0f3;
+  --muted:#918995;
+  --wine:#71334b;
+  --pink:#c38a9f;
+  --surface-soft:#151219;
+  --field:#100e13;
+}
+:root[data-theme="night"] body{background:radial-gradient(ellipse at 85% 0%,#21121c 0,transparent 38%),var(--bg)}
+:root[data-theme="night"] .search input{background:#100e13;border-color:#302632}
+@media(max-width:600px){
+  .theme-toggle{padding:9px 10px}
+  .theme-toggle span{display:none}
+  .account-area{gap:7px}
+}

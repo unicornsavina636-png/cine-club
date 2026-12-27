@@ -138,3 +138,59 @@ body{background:radial-gradient(ellipse at 82% 0%,#4a2638 0,transparent 38%),var
   .theme-toggle span{display:none}
   .account-area{gap:7px}
 }
+
+
+/* CINÉ CLUB home composition and responsive navigation */
+.brand-lockup{color:inherit;text-decoration:none}
+.menu-toggle{display:none;border:1px solid var(--line);background:var(--surface-soft);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:19px;cursor:pointer}
+.home-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.92fr);gap:38px;align-items:stretch;margin-top:12px}
+.hero{max-width:none;align-self:center;padding:42px 0 46px}
+.hero-note{font-size:12px;color:var(--pink);margin-top:17px;letter-spacing:.02em}
+.featured-panel{min-width:0;display:flex;align-items:stretch;padding:20px 0}
+.featured-art{position:relative;overflow:hidden;display:flex;align-items:flex-end;width:100%;min-height:390px;border:1px solid #765063;border-radius:26px;padding:27px;background:linear-gradient(180deg,rgba(16,10,17,.03) 15%,rgba(19,10,18,.9) 100%),radial-gradient(ellipse at 75% 20%,#b77b83 0,transparent 23%),radial-gradient(ellipse at 18% 28%,#714153 0,transparent 35%),linear-gradient(135deg,#4c293d,#201923 58%,#120f15);box-shadow:0 24px 65px #09060b38}
+.featured-art:before,.featured-art:after{content:"";position:absolute;border:1px solid #e4c1cc35;border-radius:50%;width:310px;height:310px;right:-85px;top:-95px}
+.featured-art:after{width:220px;height:220px;right:-38px;top:-48px}
+.featured-kicker{position:absolute;top:25px;left:27px;color:#ead6df;font-size:9px;letter-spacing:.25em}
+.featured-cat{position:absolute;right:28px;top:25px;font-size:27px;filter:drop-shadow(0 5px 9px #0008)}
+.featured-copy{position:relative;z-index:1;max-width:360px}
+.featured-copy>span{font-size:9px;letter-spacing:.2em;color:#e3bac8}
+.featured-copy h2{font-family:'Playfair Display',serif;font-size:clamp(29px,3.4vw,43px);line-height:1.05;margin:12px 0 20px;color:#fff4f6}
+.featured-copy h2 em{color:#e0aebe}
+.featured-copy a{display:inline-flex;gap:12px;align-items:center;color:#fff0f4;text-decoration:none;font-size:12px;border-bottom:1px solid #d5a5b488;padding-bottom:7px}
+.recommend-section{padding:22px 0 8px}
+.recommend-caption{font-size:11px;color:var(--muted)}
+#personalRecommendations:empty{display:none}
+.drawer-shade{position:fixed;inset:0;background:#08060bc2;backdrop-filter:blur(5px);z-index:1200;opacity:0;visibility:hidden;transition:.22s}
+.side-drawer{position:fixed;z-index:1201;inset:0 auto 0 0;width:min(330px,86vw);padding:24px 20px;background:var(--panel);border-right:1px solid var(--line);box-shadow:25px 0 70px #0005;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
+.drawer-open .drawer-shade{opacity:1;visibility:visible}
+.drawer-open .side-drawer{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between}
+.drawer-close{border:0;background:none;color:var(--text);font-size:29px;cursor:pointer}
+.drawer-account{display:flex;align-items:center;gap:12px;padding:24px 0;border-bottom:1px solid var(--line)}
+.drawer-cat{width:44px;height:44px;display:grid;place-items:center;background:var(--surface-soft);border-radius:15px;font-size:24px}
+.drawer-account strong,.drawer-account small{display:block}
+.drawer-account strong{font-size:13px}.drawer-account small{font-size:11px;color:var(--muted);margin-top:4px}
+.drawer-nav{display:grid;gap:7px;padding:20px 0}
+.drawer-nav a,.drawer-bottom a,.drawer-bottom button{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--text);padding:12px 13px;border-radius:12px;font-size:14px}
+.drawer-nav a:hover,.drawer-bottom a:hover{background:var(--surface-soft)}
+.drawer-nav a:first-child{background:var(--surface-soft);color:var(--pink)}
+.drawer-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
+.drawer-bottom button{width:100%;border:1px solid var(--line);background:transparent;cursor:pointer}
+:root[data-theme="light"] .featured-art{box-shadow:0 24px 65px #57374718}
+:root[data-theme="light"] .drawer-nav a:first-child{background:#f0e3e8}
+@media(max-width:760px){
+  .top{justify-content:flex-start;gap:12px}
+  .menu-toggle{display:block;flex:0 0 42px}
+  .brand-lockup{flex:1}
+  .account-label{display:none}
+  .home-layout{grid-template-columns:1fr;gap:0}
+  .hero{padding:30px 0 18px}
+  .featured-panel{padding:10px 0 20px}
+  .featured-art{min-height:260px}
+  .featured-copy h2{font-size:34px}
+  .recommend-caption{display:none}
+}
+@media(min-width:761px){
+  #home{scroll-margin-top:20px}
+  .top{max-width:1400px;margin:auto;padding-left:7vw;padding-right:7vw}
+}

@@ -1,7 +1,6 @@
 'use strict';
 
 const KEY = 'cine-club-library-v1';
-
 let items = [];
 let filter = 'all';
 
@@ -10,7 +9,7 @@ try {
   const parsed = saved ? JSON.parse(saved) : [];
   items = Array.isArray(parsed) ? parsed : [];
 } catch (error) {
-  console.error('Ошибка чтения библиотеки:', error);
+  console.error('Не удалось прочитать кинотеку:', error);
 }
 
 const results = document.getElementById('results');
@@ -20,268 +19,225 @@ const searchInput = document.getElementById('search');
 const searchButton = document.getElementById('searchBtn');
 const trending = document.getElementById('trending');
 
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(items));
-  render();
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 
-function make(tag, text, className) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  if (className) el.className = className;
-  return el;
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    render();
+  } catch (error) {
+    console.error('Не удалось сохранить кинотеку:', error);
+    alert('Не удалось сохранить изменения. Возможно, память браузера заполнена.');
+  }
+}
+
+function poster(node, url, title) {
+  if (!url) return;
+  const img = el('img');
+  img.src = url;
+  img.alt = title || 'Постер';
+  img.loading = 'lazy';
+  img.onerror = () => { img.remove(); };
+  img.style.cssText = 'width:100%;max-width:150px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;margin:0 auto 12px;';
+  node.append(img);
 }
 
 function render() {
-  const shown = items.filter(item =>
-    filter === 'all' || item.status === filter
-  );
-
+  if (!results || !empty) return;
+  const shown = items.filter(item => filter === 'all' || item.status === filter);
   results.innerHTML = '';
 
   shown.forEach(item => {
-    const card = make('article', undefined, 'card');
-
-    if (item.poster_url) {
-      const img = make('img');
-      img.src = item.poster_url;
-      img.alt = item.title;
-      img.loading = 'lazy';
-      img.style.cssText =
-        'width:100%;max-width:150px;border-radius:10px;display:block;margin-bottom:12px;object-fit:cover;';
-      card.append(img);
-    }
-
+    const card = el('article', undefined, 'card');
+    poster(card, item.poster_url, item.title);
     card.append(
-      make('h3', item.title),
-      make('p',
-        (item.kind === 'tv' ? 'Сериал' : 'Фильм') +
-        (item.year ? ' · ' + item.year : '')
-      ),
-      make('p',
-        Array.isArray(item.genres) && item.genres.length
-          ? item.genres.join(' · ')
-          : 'Жанры не указаны',
-        'muted'
-      ),
-      make('p',
-        '⭐ TMDB: ' +
-        (Number(item.rating) > 0
-          ? Number(item.rating).toFixed(1)
-          : 'Нет оценки')
-      )
+      el('h3', item.title || 'Без названия'),
+      el('p', (item.kind === 'tv' ? 'Сериал' : 'Фильм') + (item.year ? ' · ' + item.year : '')),
+      el('p', Array.isArray(item.genres) && item.genres.length ? item.genres.join(' · ') : '', 'muted'),
+      el('p', Number(item.rating) > 0 ? '⭐ TMDB: ' + Number(item.rating).toFixed(1) : '⭐ Нет оценки')
     );
 
-    const personalLabel = make('label', 'Моя оценка: ');
-    const personal = make('select');
-
-    const none = make('option', 'Не оценено');
-    none.value = '';
-    personal.append(none);
-
+    const ratingLine = el('label', 'Моя оценка: ');
+    const ratingSelect = el('select');
+    const noRating = el('option', 'Не оценено');
+    noRating.value = '';
+    ratingSelect.append(noRating);
     for (let n = 1; n <= 10; n++) {
-      const option = make('option', n + '/10');
+      const option = el('option', n + '/10');
       option.value = String(n);
-      personal.append(option);
+      ratingSelect.append(option);
     }
-
-    personal.value = item.my_rating ? String(item.my_rating) : '';
-
-    personal.onchange = () => {
-      item.my_rating = personal.value
-        ? Number(personal.value)
-        : null;
+    ratingSelect.value = item.my_rating ? String(item.my_rating) : '';
+    ratingSelect.addEventListener('change', () => {
+      item.my_rating = ratingSelect.value ? Number(ratingSelect.value) : null;
       save();
-    };
+    });
+    ratingLine.append(ratingSelect);
 
-    personalLabel.append(personal);
-    card.append(personalLabel);
-
-    const status = make('select');
-
+    const status = el('select');
     [
       ['want', 'Хочу посмотреть'],
       ['watching', 'Смотрю'],
       ['watched', 'Просмотрено'],
       ['favorite', 'Любимое']
     ].forEach(([value, label]) => {
-      const option = make('option', label);
+      const option = el('option', label);
       option.value = value;
       option.selected = (item.status || 'want') === value;
       status.append(option);
     });
-
-    status.onchange = () => {
+    status.addEventListener('change', () => {
       item.status = status.value;
       save();
-    };
+    });
 
-    const del = make('button', 'Удалить', 'tab');
+    const del = el('button', 'Удалить', 'tab');
     del.type = 'button';
-    del.onclick = () => {
-      items = items.filter(x => x.id !== item.id);
+    del.addEventListener('click', () => {
+      items = items.filter(entry => entry.id !== item.id);
       save();
-    };
+    });
 
-    card.append(
-      make('p'),
-      status,
-      document.createTextNode(' '),
-      del
-    );
-
+    card.append(ratingLine, el('p'), status, document.createTextNode(' '), del);
     results.append(card);
   });
 
   empty.style.display = shown.length ? 'none' : 'block';
-
-  if (count) {
-    count.textContent = items.length + ' записей';
-  }
+  if (count) count.textContent = items.length + ' записей';
 }
 
-function showError(message) {
-  trending.innerHTML = '';
-  trending.append(make('p', message, 'muted'));
+function showMessage(container, message) {
+  container.innerHTML = '';
+  container.append(el('p', message, 'muted'));
+}
+
+function isAlreadySaved(id, kind) {
+  return items.some(item => String(item.tmdb_id) === String(id) && item.kind === kind);
+}
+
+function createMediaCard(media, container) {
+  const title = media.title || media.name || 'Без названия';
+  const date = media.release_date || media.first_air_date || '';
+  const year = date.slice(0, 4);
+  const kind = media.media_type === 'tv' ? 'tv' : 'movie';
+  const card = el('article', undefined, 'card');
+  const posterUrl = media.poster_url || (media.poster_path ? 'https://image.tmdb.org/t/p/w500' + media.poster_path : '');
+
+  poster(card, posterUrl, title);
+  card.append(
+    el('h3', title),
+    el('p', (kind === 'tv' ? 'Сериал' : 'Фильм') + (year ? ' · ' + year : '')),
+    el('p', Array.isArray(media.genres) ? media.genres.join(' · ') : '', 'muted'),
+    el('p', Number(media.rating || media.vote_average) > 0 ? '⭐ TMDB: ' + Number(media.rating || media.vote_average).toFixed(1) : '⭐ Нет оценки')
+  );
+
+  const add = el('button', isAlreadySaved(media.id, kind) ? 'Уже в кинотеке ✓' : 'Добавить', 'action');
+  add.type = 'button';
+  add.disabled = isAlreadySaved(media.id, kind);
+  add.addEventListener('click', () => {
+    if (isAlreadySaved(media.id, kind)) return;
+    items.push({
+      id: Date.now() + Math.random(),
+      tmdb_id: media.id,
+      title,
+      year,
+      kind,
+      status: 'want',
+      poster_url: posterUrl,
+      genres: Array.isArray(media.genres) ? media.genres : [],
+      rating: Number(media.rating || media.vote_average || 0),
+      my_rating: null
+    });
+    save();
+    add.textContent = 'Добавлено ✓';
+    add.disabled = true;
+  });
+  card.append(add);
+  container.append(card);
 }
 
 async function search() {
-  const q = searchInput.value.trim();
-  if (!q) {
-    showError('Введи название фильма или сериала.');
+  const query = searchInput.value.trim();
+  if (!query) {
+    showMessage(trending, 'Введи название фильма или сериала.');
     return;
   }
 
   searchButton.disabled = true;
   searchButton.textContent = 'Ищем…';
-  showError('Ищем фильмы и сериалы…');
+  showMessage(trending, 'Ищем фильмы и сериалы…');
 
   try {
-    const response = await fetch(
-      '/api/search?q=' + encodeURIComponent(q),
-      { cache: 'no-store' }
-    );
-
+    const response = await fetch('/api/search?q=' + encodeURIComponent(query), { cache: 'no-store' });
     const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Ошибка сервера: ' + response.status);
 
-    if (!response.ok) {
-      throw new Error(data.error || 'Ошибка поиска: ' + response.status);
-    }
-
-    trendingHTML = '';
-
-    const found = (data.results || []).filter(m =>
-      m.media_type === 'movie' || m.media_type === 'tv'
+    const found = (data.results || []).filter(media =>
+      media.media_type === 'movie' || media.media_type === 'tv'
     ).slice(0, 12);
 
+    trending.innerHTML = '';
     if (!found.length) {
-      showError('Ничего не найдено. Попробуй другое название.');
+      showMessage(trending, 'Ничего не найдено. Попробуй другое название.');
       return;
     }
-
-    found.forEach(m => {
-      const title = m.title || m.name || 'Без названия';
-      const year = (
-        m.release_date || m.first_air_date || ''
-      ).slice(0, 4);
-
-      const kind = m.media_type === 'tv' ? 'tv' : 'movie';
-
-      const card = make('article', undefined, 'card');
-
-      if (m.poster_url || m.poster_path) {
-        const img = make('img');
-        img.src = m.poster_url ||
-          'https://image.tmdb.org/t/p/w500' + m.poster_path;
-        img.alt = title;
-        img.loading = 'lazy';
-        img.style.cssText =
-          'width:100%;max-width:150px;border-radius:10px;display:block;margin-bottom:12px;object-fit:cover;';
-        card.append(img);
-      }
-
-      card.append(
-        make('h3', title),
-        make('p',
-          (kind === 'tv' ? 'Сериал' : 'Фильм') +
-          (year ? ' · ' + year : '')
-        ),
-        make('p',
-          Array.isArray(m.genres) && m.genres.length
-            ? m.genres.join(' · ')
-            : 'Жанры не указаны',
-          'muted'
-        ),
-        make('p',
-          '⭐ TMDB: ' +
-          (Number(m.rating || m.vote_average) > 0
-            ? Number(m.rating || m.vote_average).toFixed(1)
-            : 'Нет оценки')
-        )
-      );
-
-      const add = make('button', 'Добавить', 'action');
-      add.type = 'button';
-
-      add.onclick = () => {
-        const exists = items.some(x =>
-          String(x.tmdb_id) === String(m.id) && x.kind === kind
-        );
-
-        if (exists) {
-          add.textContent = 'Уже в кинотеке ✓';
-          return;
-        }
-
-        items.push({
-          id: Date.now() + Math.random(),
-          tmdb_id: m.id,
-          title,
-          year,
-          kind,
-          status: 'want',
-          poster_url: m.poster_url ||
-            (m.poster_path
-              ? 'https://image.tmdb.org/t/p/w500' + m.poster_path
-              : ''),
-          genres: m.genres || [],
-          rating: Number(m.rating || m.vote_average || 0),
-          my_rating: null
-        });
-
-        save();
-        add.textContent = 'Добавлено ✓';
-      };
-
-      card.append(add);
-      trending.append(card);
-    });
-
+    found.forEach(media => createMediaCard(media, trending));
   } catch (error) {
     console.error('Ошибка поиска:', error);
-    showError('Ошибка поиска: ' + error.message);
+    showMessage(trending, 'Не удалось выполнить поиск: ' + error.message);
   } finally {
     searchButton.disabled = false;
     searchButton.textContent = 'Найти';
   }
 }
 
+async function loadTrending() {
+  try {
+    const response = await fetch('/api/trending', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Ошибка загрузки новинок');
+    const found = (data.results || []).filter(media =>
+      media.media_type === 'movie' || media.media_type === 'tv'
+    ).slice(0, 12);
+    trending.innerHTML = '';
+    if (!found.length) {
+      showMessage(trending, 'Пока нет популярных фильмов и сериалов.');
+      return;
+    }
+    found.forEach(media => createMediaCard(media, trending));
+  } catch (error) {
+    console.error('Не удалось загрузить популярное:', error);
+    showMessage(trending, 'Популярное пока недоступно. Поиск при этом можно использовать.');
+  }
+}
+
 document.querySelectorAll('.tab[data-status]').forEach(button => {
   button.addEventListener('click', () => {
     filter = button.dataset.status;
-
     document.querySelectorAll('.tab[data-status]').forEach(tab => {
       tab.classList.toggle('active', tab === button);
     });
-
     render();
   });
 });
 
 searchButton.addEventListener('click', search);
-
 searchInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') search();
 });
 
-render();.inner
+render();
+loadTrending();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/public/sw.js').catch(error => {
+      console.warn('Service worker registration failed:', error);
+    });
+  });
+}

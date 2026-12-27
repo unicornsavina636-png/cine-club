@@ -16,9 +16,23 @@
 </head>
 <body>
   <header class="top">
-    <div><div class="brand">CINÉ <span>CLUB</span></div><p>Твоя личная кинотека</p></div>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    <a class="brand-lockup" href="#home" aria-label="CINÉ CLUB — главная"><div class="brand">CINÉ <span>CLUB</span></div><p>Твоя личная кинотека</p></a>
     <div class="account-area"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Сменить тему" title="Тема: фирменная">◐ <span>Тема</span></button><span id="accountLabel" class="account-label">Гость</span><button id="accountBtn" class="account-btn" type="button">Войти</button></div>
   </header>
+  <div id="drawerShade" class="drawer-shade"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-hidden="true">
+    <div class="drawer-head"><span class="brand">CINÉ <span>CLUB</span></span><button id="drawerClose" class="drawer-close" type="button" aria-label="Закрыть меню">×</button></div>
+    <div class="drawer-account"><div class="drawer-cat">🐈‍⬛</div><div><strong id="drawerAccountName">Твоё кино-пространство</strong><small>Твоя личная кинотека</small></div></div>
+    <nav class="drawer-nav" aria-label="Основная навигация">
+      <a href="#home">⌂ <span>Главная</span></a>
+      <a href="#trendingSection">✦ <span>Исследовать</span></a>
+      <a href="#librarySection">▣ <span>Моя кинотека</span></a>
+      <a href="#recommendSection">♡ <span>Для тебя</span></a>
+      <a href="#community">♧ <span>Клуб</span></a>
+    </nav>
+    <div class="drawer-bottom"><a href="#community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
+  </aside>
   <div id="authModal" class="auth-modal" aria-hidden="true">
     <div class="auth-backdrop" data-close-auth></div>
     <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -41,13 +55,27 @@
     </section>
   </div>
   <main>
-    <section class="hero">
-      <p class="eyebrow">YOUR PRIVATE CINEMA</p>
-      <h1>Что будем<br><em>смотреть?</em></h1>
-      <p class="muted">Собирай фильмы и сериалы, отмечай просмотренное и создавай общие списки.</p>
-      <div class="search"><input id="search" placeholder="Найти фильм или сериал…"><button id="searchBtn">Найти</button></div>
+    <div class="home-layout" id="home">
+      <section class="hero">
+        <p class="eyebrow">YOUR PRIVATE CINEMA</p>
+        <h1>Что будем<br><em>смотреть?</em></h1>
+        <p class="muted">Твоя личная коллекция историй, к которым хочется возвращаться.</p>
+        <div class="search"><input id="search" placeholder="Найти фильм или сериал…"><button id="searchBtn">Найти</button></div>
+        <p class="hero-note">Мур… Каждая история начинается с одного поиска.</p>
+      </section>
+      <aside class="featured-panel">
+        <div class="featured-art"><span class="featured-kicker">CINÉ CLUB SELECTION</span><span class="featured-cat">🐈‍⬛</span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2>Истории,<br><em>которые остаются.</em></h2><a href="#recommendSection">Открыть подборку <span>↗</span></a></div></div>
+      </aside>
+    </div>
+    <section id="trendingSection">
+      <div class="section-head"><h2>Популярное сейчас</h2><span>Выбор зрителей</span></div>
+      <div id="trending" class="grid"><p class="muted">Подборка загружается…</p></div>
     </section>
-    <section>
+    <section id="recommendSection" class="recommend-section">
+      <div class="section-head"><div><p class="eyebrow">A LITTLE CINEMA MAGIC</p><h2>Подобрано для тебя</h2></div><span class="recommend-caption">На основе твоей кинотеки</span></div>
+      <div id="personalRecommendations" class="grid"><p class="muted">Добавь фильмы в кинотеку — и здесь появятся рекомендации по твоим вкусам.</p></div>
+    </section>
+    <section id="librarySection">
       <div class="section-head"><h2>Моя кинотека</h2><span id="count">0 записей</span></div>
       <nav class="tabs">
         <button class="tab active" data-status="all">Всё</button>
@@ -58,10 +86,6 @@
       </nav>
       <div id="results" class="grid"></div>
       <div id="empty" class="empty">Твоя кинотека пока пуста.<br>Найди фильм и добавь его сюда.</div>
-    </section>
-    <section>
-      <div class="section-head"><h2>Популярное сейчас</h2></div>
-      <div id="trending" class="grid"><p class="muted">Подборка появится после подключения TMDB.</p></div>
     </section>
 
     <section class="social-section" id="community">

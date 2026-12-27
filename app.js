@@ -430,6 +430,8 @@ async function renderSeriesProgress(data, savedItem, box) {
   selectLabel.append(select);
   const episodeBox=el('div',undefined,'series-episode-list');
   const next=el('p','Загружаем список серий…','muted');
+  const nextButton=el('button','Перейти к следующей серии','action');nextButton.type='button';nextButton.hidden=true;
+  nextButton.addEventListener('click',()=>{const target=episodeBox.querySelector('input:not(:checked)');if(target){target.closest('.series-episode').scrollIntoView({behavior:'smooth',block:'center'});target.focus();}});
   const renderSeason=async()=>{
     episodeBox.innerHTML='';next.textContent='Загружаем список серий…';
     const seasonNumber=Number(select.value);
@@ -465,16 +467,18 @@ async function renderSeriesProgress(data, savedItem, box) {
           fill.style.width=(totalEpisodes?Math.min(100,newCount/totalEpisodes*100):0)+'%';
           const nextEpisode=episodes.find(ep=>!list.has(Number(ep.episode_number)));
           next.textContent=nextEpisode?'Продолжить: '+(seasonData.name||'Сезон '+(seasonNumber||'0'))+' · серия '+nextEpisode.episode_number+' — '+(nextEpisode.name||''):'Этот сезон просмотрен полностью ✓';
+          nextButton.hidden=!nextEpisode;
         });
         episodeBox.append(row);
       });
       const firstUnwatched=episodes.find(ep=>!watched.includes(Number(ep.episode_number)));
       next.textContent=firstUnwatched?'Продолжить: '+(seasonData.name||'Сезон '+(seasonNumber||'0'))+' · серия '+firstUnwatched.episode_number+' — '+(firstUnwatched.name||''):'Этот сезон просмотрен полностью ✓';
-      if(!episodes.length)next.textContent='В этом сезоне пока нет опубликованных серий.';
+      nextButton.hidden=!firstUnwatched;
+      if(!episodes.length){next.textContent='В этом сезоне пока нет опубликованных серий.';nextButton.hidden=true;}
     }catch(error){next.textContent='Не удалось загрузить серии: '+error.message;}
   };
   select.addEventListener('change',renderSeason);
-  section.append(selectLabel,next,episodeBox);
+  section.append(selectLabel,next,nextButton,episodeBox);
   box.append(section);
   renderSeason();
 }

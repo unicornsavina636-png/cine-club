@@ -119,7 +119,6 @@ async function loadAccountLibrary(user) {
     else {
       items = [];
       localStorage.setItem(KEY, '[]');
-      if (previousUser) localStorage.removeItem(KEY + ':' + previousUser);
       render();
     }
     localStorage.setItem(migrationKey, user.id);

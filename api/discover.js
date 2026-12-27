@@ -2,9 +2,16 @@ module.exports = async (req, res) => {
   const token = process.env.TMDB_READ_TOKEN;
   if (!token) return res.status(503).json({ error: 'TMDB_READ_TOKEN is not configured' });
   const type = ['movie', 'tv'].includes(req.query.type) ? req.query.type : 'movie';
-  const sort = req.query.sort === 'releases' ? 'releases' : 'popular';
+  const sortOptions = { popular: 'popularity.desc', rating: 'vote_average.desc', newest: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc', alpha: (type === 'tv' ? 'name' : 'original_title') + '.asc', releases: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc' };
+  const sort = Object.prototype.hasOwnProperty.call(sortOptions, req.query.sort) ? req.query.sort : 'popular';
   const page = Math.min(500, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
   const genre = req.query.genre ? String(req.query.genre) : '';
+  const year = req.query.year ? String(req.query.year) : '';
+  const country = req.query.country ? String(req.query.country).toUpperCase() : '';
+  const minRating = req.query.min_rating ? String(req.query.min_rating) : '';
+  if (year && !/^\d{4}$/.test(year)) return res.status(400).json({ error: 'Invalid year' });
+  if (country && !/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: 'Invalid country' });
+  if (minRating && !/^(?:[0-9](?:\.\d)?|10)$/.test(minRating)) return res.status(400).json({ error: 'Invalid rating' });
   const themeTerms = {
     'serial-killer': 'serial killer', slasher: 'slasher', sharks: 'shark',
     zombies: 'zombie', ghosts: 'ghost', demons: 'demon', monsters: 'monster',
@@ -32,9 +39,12 @@ module.exports = async (req, res) => {
   const until = new Date(today); until.setDate(until.getDate() + 60);
   const params = new URLSearchParams({
     language: 'ru-RU', include_adult: 'false', include_video: 'false',
-    page: String(page), sort_by: 'popularity.desc', 'vote_count.gte': '8'
+    page: String(page), sort_by: sortOptions[sort], 'vote_count.gte': '8'
   });
   if (genre) params.set('with_genres', genre);
+  if (year) params.set(type === 'tv' ? 'first_air_date_year' : 'primary_release_year', year);
+  if (country) params.set('with_origin_country', country);
+  if (minRating) params.set('vote_average.gte', minRating);
   if (sort === 'releases') {
     const dateField = type === 'tv' ? 'first_air_date' : 'primary_release_date';
     params.set(dateField + '.gte', date(from));

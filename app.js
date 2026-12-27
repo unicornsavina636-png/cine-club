@@ -282,7 +282,84 @@ function renderStatistics() {
   for(let i=5;i>=0;i--){const d=new Date(year,month-i,1);const count=watchHistory.filter(entry=>{const x=new Date(entry.at);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();}).length;monthStats.push({label:d.toLocaleDateString('ru-RU',{month:'short'}),count});}
   const maxMonth=Math.max(1,...monthStats.map(x=>x.count));
   monthStats.forEach(stat=>{const col=el('div',undefined,'stats-month-col');const value=el('strong',String(stat.count));const track=el('div',undefined,'stats-month-track');const fill=el('span');fill.style.height=(stat.count/maxMonth*100)+'%';track.append(fill);col.append(value,track,el('small',stat.label));monthBox.append(col);});
+  renderWrapped(wrappedYear);
 }
+
+let wrappedYear = new Date().getFullYear();
+let wrappedRenderToken = 0;
+const wrappedCreditsCache = new Map();
+async function getWrappedCredits(item) {
+  const key=(item.kind==='tv'?'tv':'movie')+':'+item.tmdb_id;
+  if(wrappedCreditsCache.has(key))return wrappedCreditsCache.get(key);
+  const promise=fetch('/api/details?id='+encodeURIComponent(item.tmdb_id)+'&type='+(item.kind==='tv'?'tv':'movie'),{cache:'force-cache'})
+    .then(async response=>{if(!response.ok)throw new Error('credits unavailable');return response.json();})
+    .then(data=>({cast:(data.credits?.cast||[]).slice(0,8).map(person=>person.name).filter(Boolean),directors:(data.credits?.crew||[]).filter(person=>person.job==='Director'||person.job==='Creator').slice(0,3).map(person=>person.name).filter(Boolean)}))
+    .catch(()=>({cast:[],directors:[]}));
+  wrappedCreditsCache.set(key,promise);
+  return promise;
+}
+function renderWrapped(year) {
+  const root=document.getElementById('wrappedSection');
+  if(!root)return;
+  const token=++wrappedRenderToken;
+  const y=Number(year)||new Date().getFullYear();
+  const yearSelect=document.getElementById('wrappedYear');
+  if(yearSelect&&yearSelect.value!==String(y))yearSelect.value=String(y);
+  const yearLabel=document.getElementById('wrappedCoverYear');
+  if(yearLabel)yearLabel.textContent=String(y);
+  const events=watchHistory.filter(entry=>{const d=new Date(Number(entry.at)||0);return d.getFullYear()===y;});
+  const viewEvents=events.filter(entry=>/Просмотрено|Завершён|серия|эпизод/i.test(String(entry.action||'')));
+  const byId=new Map();
+  viewEvents.forEach(entry=>{const key=String(entry.kind)+':'+String(entry.tmdb_id);const old=byId.get(key)||{...entry,eventCount:0};old.eventCount++;byId.set(key,old);});
+  const yearItems=[...byId.values()].map(entry=>items.find(item=>String(item.tmdb_id)===String(entry.tmdb_id)&&item.kind===entry.kind)||entry);
+  const empty=document.getElementById('wrappedEmpty'),content=document.getElementById('wrappedContent');
+  if(empty)empty.hidden=yearItems.length>0;
+  if(content)content.hidden=yearItems.length===0;
+  const coverNote=document.getElementById('wrappedCoverNote');
+  if(coverNote)coverNote.textContent=yearItems.length?('Ты оставила след в '+yearItems.length+' '+(yearItems.length===1?'истории':'историях')+'. Вот каким был твой '+y+' год в кино.'):'Твой год. Твои истории. Твой главный жанр.';
+  if(!yearItems.length)return;
+  const activeDays=new Set(viewEvents.map(entry=>new Date(Number(entry.at)||0).toDateString())).size;
+  const filmCount=yearItems.filter(item=>item.kind!=='tv').length;
+  const seriesCount=yearItems.length-filmCount;
+  const metrics=[['Историй просмотрено',yearItems.length,'уникальных фильмов и сериалов'],['Фильмы',filmCount,'полнометражные истории'],['Сериалы',seriesCount,'сериальные миры'],['Кино-дни',activeDays,'дней с отметками о просмотре']];
+  const metricBox=document.getElementById('wrappedMetrics');
+  metricBox.innerHTML='';
+  metrics.forEach(([label,value,note])=>{const card=el('article',undefined,'wrapped-metric');card.append(el('span',label),el('strong',String(value)),el('small',note));metricBox.append(card);});
+  const genreCounts=new Map();
+  yearItems.forEach(item=>(Array.isArray(item.genres)?item.genres:[]).forEach(genre=>{const name=String(genre).trim();if(name)genreCounts.set(name,(genreCounts.get(name)||0)+1);}));
+  const genres=[...genreCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const genreBox=document.getElementById('wrappedGenres');genreBox.innerHTML='';
+  const maxGenre=genres[0]?.[1]||1;
+  genres.forEach(([name,count])=>{const row=el('div',undefined,'wrapped-genre-row');const head=el('div',undefined,'wrapped-genre-head');head.append(el('strong',name),el('span',count+' '+(count===1?'история':'историй')));const track=el('div',undefined,'wrapped-genre-track');const fill=el('span');fill.style.width=(count/maxGenre*100)+'%';track.append(fill);row.append(head,track);genreBox.append(row);});
+  const topGenre=genres[0]?.[0]||'Пока без жанра';
+  const topGenreBox=document.getElementById('wrappedTopGenre');
+  if(topGenreBox){topGenreBox.querySelector('strong').textContent=topGenre;topGenreBox.querySelector('small').textContent=genres.length?'Твой самый частый жанр по просмотренным историям':'Добавляй жанры в кинотеку';}
+  const mostSeen=[...byId.values()].sort((a,b)=>b.eventCount-a.eventCount)[0];
+  const topFilmBox=document.getElementById('wrappedTopFilm');
+  if(topFilmBox){topFilmBox.querySelector('strong').textContent=mostSeen?.title||'—';topFilmBox.querySelector('small').textContent=mostSeen?.eventCount>1?'Чаще всего возвращалась к этой истории':'Одна из главных историй твоего года';}
+  const monthCounts=new Map();
+  viewEvents.forEach(entry=>{const month=new Date(Number(entry.at)||0).getMonth();monthCounts.set(month,(monthCounts.get(month)||0)+1);});
+  const peak=[...monthCounts.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const peakNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const peakBox=document.getElementById('wrappedPeakMonth');
+  if(peakBox)peakBox.textContent=peak?peakNames[peak[0]]+' · '+peak[1]+' отметок о просмотре':'Пока нет данных';
+  const actorBox=document.getElementById('wrappedActor'),directorBox=document.getElementById('wrappedDirector');
+  if(actorBox)actorBox.textContent='Собираем фильмографию…';
+  if(directorBox)directorBox.textContent='Собираем фильмографию…';
+  const candidates=yearItems.filter(item=>item.tmdb_id).slice(0,10);
+  Promise.all(candidates.map(async item=>({item,credits:await getWrappedCredits(item)}))).then(results=>{
+    if(token!==wrappedRenderToken)return;
+    const actors=new Map(),directors=new Map();
+    results.forEach(({credits})=>{credits.cast.forEach(name=>actors.set(name,(actors.get(name)||0)+1));credits.directors.forEach(name=>directors.set(name,(directors.get(name)||0)+1));});
+    const actor=[...actors.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'Недостаточно данных';
+    const director=[...directors.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'Недостаточно данных';
+    if(actorBox)actorBox.textContent=actor;
+    if(directorBox)directorBox.textContent=director;
+  });
+}
+
+
+document.getElementById('wrappedYear')?.addEventListener('change',event=>{wrappedYear=Number(event.target.value)||new Date().getFullYear();renderWrapped(wrappedYear);});
 function renderLibraryExtras() {
   const continueBox=document.getElementById('libraryContinue');
   const continueEmpty=document.getElementById('libraryContinueEmpty');

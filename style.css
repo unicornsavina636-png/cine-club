@@ -1020,3 +1020,32 @@ body.page-genres #genrePage #genreResults > article.media-card .action{width:100
   .library-status-tabs{gap:6px}
   .library-status-tabs .tab{font-size:11px;padding:8px 10px}
 }
+
+/* Continue watching and local viewing history */
+.library-continue,.library-history{margin:28px 0 30px}
+.library-continue .section-head h3,.library-history .section-head h3{font-family:'Playfair Display',serif;font-size:25px;margin:0}
+.library-continue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.library-continue-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;transition:.18s}
+.library-continue-card:hover{border-color:var(--pink);transform:translateY(-2px)}
+.library-continue-card img{width:76px!important;aspect-ratio:2/3!important;margin:0!important;border-radius:8px!important}
+.library-continue-copy{display:grid;gap:6px;min-width:0}
+.library-continue-copy strong{font-size:13px;line-height:1.35}
+.library-continue-copy small{font-size:11px;color:var(--muted);line-height:1.4}
+.library-continue-link{font-size:11px;color:var(--pink);font-weight:700;margin-top:3px}
+.library-history-list{display:grid;gap:8px}
+.library-history-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
+.library-history-item:hover{border-color:var(--pink)}
+.library-history-item img{width:42px;height:58px;object-fit:cover;border-radius:5px;background:var(--line)}
+.library-history-copy{display:grid;gap:4px;min-width:0}
+.library-history-copy strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-history-copy small,.library-history-item time{font-size:11px;color:var(--muted)}
+.library-history-note{font-size:11px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){
+ .library-continue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .library-continue-card{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:8px}
+ .library-continue-card img{width:58px!important}
+ .library-continue-copy strong{font-size:11px}
+ .library-history-item{grid-template-columns:36px minmax(0,1fr);gap:9px}
+ .library-history-item img{width:36px;height:50px}
+ .library-history-item time{grid-column:2}
+}

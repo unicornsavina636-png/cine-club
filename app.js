@@ -749,21 +749,42 @@ function renderGenreChips(){
   renderDetailedThemes();
 }
 function renderDetailedThemes(){
-  const target=document.getElementById('genreThemes');if(!target)return;
+  const target=document.getElementById('genreThemes');
+  if(!target)return;
   target.innerHTML='';
   if(selectedGenre===null)return;
   const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
   const genre=genres.find(item=>String(item.id)===String(selectedGenre));
-  const themes=genre?detailedThemes[genre.name]:null;
-  if(!themes||!themes.length)return;
-  const heading=el('p','Выбери поджанр или тему','genre-themes-title');
+  if(!genre)return;
+  const normalize=value=>String(value||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+  const name=normalize(genre.name);
+  const aliases={
+    'научная фантастика':'Фантастика','фантастика и фэнтези':'Фантастика',
+    'мультфильмы':'Мультфильм','анимация':'Мультфильм','приключения':'Приключения',
+    'военные':'Военный','военный и политический':'Военный','телевизионный фильм':'Телевизионный фильм',
+    'мелодрамы':'Мелодрама','комедии':'Комедия','драмы':'Драма','ужасы':'Ужасы',
+    'боевики':'Боевик','криминальные':'Криминал','детективы':'Детектив','триллеры':'Триллер',
+    'семейные':'Семейный','документальные':'Документальный','исторические':'История',
+    'музыкальные':'Музыка','вестерны':'Вестерн'
+  };
+  const key=aliases[name]||genre.name;
+  const generic=[
+    ['Популярные истории','popular-stories'],['Современные','modern-stories'],
+    ['Классика жанра','genre-classics'],['Необычные сюжеты','unusual-stories']
+  ];
+  const themes=detailedThemes[key]||generic;
+  const heading=el('p','Поджанры · '+genre.name,'genre-themes-title');
   target.append(heading);
   const chips=el('div',undefined,'genre-theme-chips');
   const all=el('button','Весь жанр','tab'+(selectedTheme===null?' active':''));
-  all.type='button';all.addEventListener('click',()=>{selectedTheme=null;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});chips.append(all);
+  all.type='button';
+  all.addEventListener('click',()=>{selectedTheme=null;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});
+  chips.append(all);
   themes.forEach(([label,slug])=>{
     const button=el('button',label,'tab'+(selectedTheme===slug?' active':''));
-    button.type='button';button.addEventListener('click',()=>{selectedTheme=slug;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});chips.append(button);
+    button.type='button';
+    button.addEventListener('click',()=>{selectedTheme=slug;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});
+    chips.append(button);
   });
   target.append(chips);
 }

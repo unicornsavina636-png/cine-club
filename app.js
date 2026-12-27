@@ -701,7 +701,16 @@ function renderDetailedThemes(){
     'военный и политический':'Военный и политический'
   };
   const tvKey=tvAliases[normalizedName];
-  const themes=detailedThemes[canonicalKey||tvKey]||detailedThemes[genreName]||[];
+  const movieGenreKeys={
+    28:'Боевик',12:'Приключения',16:'Мультфильм',35:'Комедия',
+    80:'Криминал',99:'Документальный',18:'Драма',10751:'Семейный',
+    14:'Фэнтези',36:'История',27:'Ужасы',10402:'Музыка',
+    9648:'Детектив',10749:'Мелодрама',878:'Фантастика',
+    10770:'Телевизионный фильм',53:'Триллер',10752:'Военный',37:'Вестерн'
+  };
+  const idKey=discoveryType==='movie'?movieGenreKeys[Number(selectedGenre)]:null;
+  const resolvedKey=idKey||canonicalKey||tvKey||Object.keys(detailedThemes).find(name=>normalize(name)===normalizedName);
+  const themes=resolvedKey?detailedThemes[resolvedKey]:[];
   const heading=el('p','ПОДЖАНРЫ · '+genreName,'genre-themes-title');
   target.append(heading);
   const chips=el('div',undefined,'genre-theme-chips');

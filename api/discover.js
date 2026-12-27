@@ -27,7 +27,19 @@ module.exports = async (req, res) => {
     'forbidden-love': 'forbidden love', 'tragic-romance': 'tragic love',
     'psychological-thriller': 'psychological thriller', conspiracy: 'conspiracy',
     kidnapping: 'kidnapping', 'adventure-travel': 'adventure', jungle: 'jungle',
-    'treasure-hunt': 'treasure'
+    'treasure-hunt': 'treasure',
+    'dark-comedy':'dark comedy','parody':'parody','sitcom':'sitcom','teen-comedy':'teen comedy','family-comedy':'family comedy',
+    'family-drama':'family drama','coming-of-age':'coming of age','crime-drama':'crime drama','historical-drama':'historical drama',
+    'war-drama':'war drama','psychological-drama':'psychological drama','anime':'anime','animated-adventure':'animated adventure',
+    'family-animation':'family animation','animated-comedy':'animated comedy','animated-fantasy':'animated fantasy','adult-animation':'adult animation',
+    'fairy-tales':'fairy tale','animals':'animals','family-adventure':'family adventure','school':'school',
+    'murder-mystery':'murder mystery','private-detective':'private detective','legal-drama':'legal drama',
+    'nature-documentary':'nature documentary','true-crime':'true crime','history-documentary':'history documentary',
+    'music-documentary':'music documentary','science-documentary':'science documentary','ancient-history':'ancient history',
+    'medieval':'medieval','biography':'biography','historical-figures':'historical figures','world-war-two':'world war ii',
+    'modern-war':'modern war','resistance':'resistance','music-biography':'music biography','concert-film':'concert',
+    'musical':'musical','dance':'dance','first-love':'first love','classic-western':'classic western',
+    'revisionist-western':'revisionist western','spaghetti-western':'spaghetti western'
   };
   const theme = req.query.theme ? String(req.query.theme) : '';
   if (genre && !/^\d{1,5}$/.test(genre)) return res.status(400).json({ error: 'Invalid genre id' });

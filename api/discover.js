@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
   if (country && !/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: 'Invalid country' });
   if (minRating && !/^(?:[0-9](?:\.\d)?|10)$/.test(minRating)) return res.status(400).json({ error: 'Invalid rating' });
   const themeTerms = {
+    superhero: 'superhero',
     'serial-killer': 'serial killer', slasher: 'slasher', sharks: 'shark',
     zombies: 'zombie', ghosts: 'ghost', demons: 'demon', monsters: 'monster',
     'psychological-horror': 'psychological horror', witches: 'witch',

@@ -1049,3 +1049,46 @@ body.page-genres #genrePage #genreResults > article.media-card .action{width:100
  .library-history-item img{width:36px;height:50px}
  .library-history-item time{grid-column:2}
 }
+
+/* CINÉ CLUB statistics / seasonal dashboard */
+#statisticsPage{display:none}
+body.page-stats #statisticsPage{display:block}
+body.page-stats main{min-height:75vh}
+body.page-stats main> #home,body.page-stats main>#trendingSection,body.page-stats main>#newReleasesSection,body.page-stats main>#seriesPicksSection,body.page-stats main>#recommendSection,body.page-stats main>#genrePage,body.page-stats main>#collectionsPage,body.page-stats main>#librarySection,body.page-stats main>#community{display:none!important}
+.statistics-page{max-width:1180px;margin:0 auto;padding:38px 28px 70px}
+.stats-hero{padding:34px 0 30px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.stats-hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,6vw,66px);line-height:1.04;margin:10px 0}
+.stats-hero h1 em{color:var(--pink);font-weight:500}
+.stats-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:24px 0}
+.stats-metric,.stats-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.stats-metric{display:grid;gap:8px}
+.stats-metric>span,.stats-metric small{color:var(--muted);font-size:12px}
+.stats-metric strong{font-family:'Playfair Display',serif;font-size:34px}
+.stats-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.stats-panel{margin:16px 0}
+.stats-panel h2{font-family:'Playfair Display',serif;font-size:24px;margin:0}
+.stats-bars{display:grid;gap:14px}
+.stats-bar-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.stats-bar-head span{color:var(--muted)}
+.stats-bar-track,.stats-rating-track,.stats-month-track{background:var(--line);border-radius:20px;overflow:hidden}
+.stats-bar-track{height:7px}.stats-bar-track span,.stats-rating-track span,.stats-month-track span{display:block;background:linear-gradient(90deg,var(--wine),var(--pink));border-radius:20px}
+.stats-bar-track span{height:100%}
+.stats-rating-summary{display:grid;gap:7px}
+.stats-rating-row{display:grid;grid-template-columns:24px 1fr 22px;gap:8px;align-items:center;font-size:11px}
+.stats-rating-track{height:7px}.stats-rating-track span{height:100%}
+.stats-rating-row small{color:var(--muted);text-align:right}
+.stats-weekdays,.stats-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.stats-weekdays{margin:10px 0;color:var(--muted);font-size:11px;text-align:center}
+.stats-calendar{max-width:620px}
+.stats-day{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}
+.stats-day.active{background:linear-gradient(135deg,var(--wine),var(--pink));border-color:transparent;color:#fff;font-weight:700}
+.stats-day.blank{border-color:transparent}
+.stats-calendar-legend{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:14px}
+.stats-calendar-legend span{width:10px;height:10px;border-radius:3px;background:var(--pink)}
+.stats-months{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;height:160px;align-items:end}
+.stats-month-col{height:100%;display:grid;grid-template-rows:20px 1fr 20px;gap:6px;text-align:center;align-items:end}
+.stats-month-col strong,.stats-month-col small{font-size:11px;color:var(--muted)}
+.stats-month-track{height:100%;display:flex;align-items:end;border-radius:8px}
+.stats-month-track span{width:100%;min-height:3px}
+.stats-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:20px}
+@media(max-width:720px){.statistics-page{padding:24px 14px 55px}.stats-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats-metric,.stats-panel{padding:14px}.stats-metric strong{font-size:27px}.stats-columns{grid-template-columns:1fr;gap:0}.stats-hero{padding-top:20px}.stats-months{gap:7px}}

@@ -1,5 +1,17 @@
 const KEY = 'cine-club-library-v1';
-let items = JSON.parse(localStorage.getItem(KEY) || '[]');
+let items = [];
+
+try {
+  const saved = localStorage.getItem(KEY);
+  const parsed = saved ? JSON.parse(saved) : [];
+  items = Array.isArray(parsed) ? parsed : [];
+} catch (error) {
+  console.error('Ошибка чтения кинотеки:', error);
+  const backup = localStorage.getItem(KEY);
+  if (backup) {
+    localStorage.setItem(KEY + '-backup', backup);
+  }
+}
 let filter = 'all';
 
 const results = document.getElementById('results');

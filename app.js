@@ -310,6 +310,42 @@ function isAlreadySaved(id, kind) {
   return items.some(item => String(item.tmdb_id) === String(id) && item.kind === kind);
 }
 
+function openMediaDetails(media) {
+  const modal = document.getElementById('mediaModal');
+  const box = document.getElementById('mediaDetails');
+  if (!modal || !box) return;
+  const title = media.title || media.name || 'Без названия';
+  const date = media.release_date || media.first_air_date || '';
+  const kind = media.media_type === 'tv' ? 'tv' : 'movie';
+  const posterUrl = media.poster_url || (media.poster_path ? '/api/poster?path=' + encodeURIComponent(media.poster_path) : '');
+  box.innerHTML = '';
+  const layout = el('div', undefined, 'media-detail-layout');
+  if (posterUrl) poster(layout, posterUrl, title);
+  const copy = el('div', undefined, 'media-detail-copy');
+  copy.append(el('p', kind === 'tv' ? 'CINÉ CLUB · СЕРИАЛ' : 'CINÉ CLUB · ФИЛЬМ', 'eyebrow'));
+  const heading = el('h2', title); heading.id = 'mediaTitle'; copy.append(heading);
+  copy.append(el('p', (kind === 'tv' ? 'Сериал' : 'Фильм') + (date ? ' · ' + date.slice(0,4) : '') + (media.vote_average ? ' · ⭐ ' + Number(media.vote_average).toFixed(1) : '')));
+  if (Array.isArray(media.genres) && media.genres.length) copy.append(el('p', media.genres.join(' · '), 'media-genres'));
+  copy.append(el('p', media.overview || 'Описание для этой истории пока не добавлено.', 'media-overview'));
+  const add = el('button', isAlreadySaved(media.id, kind) ? 'Уже в кинотеке ✓' : 'Добавить в мою кинотеку', 'action');
+  add.type = 'button'; add.disabled = isAlreadySaved(media.id, kind);
+  add.addEventListener('click', () => {
+    if (isAlreadySaved(media.id, kind)) return;
+    items.push({ id: Date.now() + Math.random(), tmdb_id: media.id, title, year: date.slice(0,4), kind, status: 'want', poster_url: posterUrl, genres: Array.isArray(media.genres) ? media.genres : [], rating: Number(media.rating || media.vote_average || 0), overview: media.overview || '', my_rating: null });
+    save(); add.textContent = 'Добавлено ✓'; add.disabled = true;
+  });
+  copy.append(add); layout.append(copy); box.append(layout);
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); document.body.classList.add('media-open');
+}
+function closeMediaDetails() {
+  const modal = document.getElementById('mediaModal');
+  if (!modal) return;
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); document.body.classList.remove('media-open');
+}
+document.getElementById('mediaClose')?.addEventListener('click', closeMediaDetails);
+document.querySelectorAll('[data-close-media]').forEach(node => node.addEventListener('click', closeMediaDetails));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMediaDetails(); });
+
 function createMediaCard(media, container) {
   const title = media.title || media.name || 'Без названия';
   const date = media.release_date || media.first_air_date || '';
@@ -319,6 +355,12 @@ function createMediaCard(media, container) {
   const posterUrl = media.poster_url || (media.poster_path ? '/api/poster?path=' + encodeURIComponent(media.poster_path) : '');
 
   poster(card, posterUrl, title);
+  card.classList.add('media-card');
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', 'Открыть: ' + title);
+  card.addEventListener('click', event => { if (event.target.closest('button')) return; openMediaDetails(media); });
+  card.addEventListener('keydown', event => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) { event.preventDefault(); openMediaDetails(media); } });
   card.append(
     el('h3', title),
     el('p', (kind === 'tv' ? 'Сериал' : 'Фильм') + (year ? ' · ' + year : '')),

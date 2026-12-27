@@ -4,6 +4,9 @@ const KEY = 'cine-club-library-v1';
 let items = [];
 let filter = 'all';
 let libraryType = 'movie';
+const HISTORY_KEY = 'cine-club-watch-history-v1';
+let watchHistory = [];
+try { const storedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); watchHistory = Array.isArray(storedHistory) ? storedHistory : []; } catch (_) { watchHistory = []; }
 
 try {
   const saved = localStorage.getItem(KEY);
@@ -238,6 +241,55 @@ function renderPersonalRecommendations(candidates) {
   ranked.forEach(entry => createMediaCard(entry.media,box));
 }
 
+function recordWatchActivity(item, action) {
+  if (!item || !item.tmdb_id) return;
+  watchHistory.unshift({id:String(item.tmdb_id)+':'+Date.now(),tmdb_id:Number(item.tmdb_id),kind:item.kind==='tv'?'tv':'movie',title:item.title||'Без названия',poster_url:item.poster_url||'',year:item.year||'',action:action||'Обновлён статус',at:Date.now()});
+  watchHistory=watchHistory.slice(0,40);
+  try { localStorage.setItem(HISTORY_KEY,JSON.stringify(watchHistory)); } catch(error) { console.warn('Не удалось сохранить историю:',error); }
+}
+function renderLibraryExtras() {
+  const continueBox=document.getElementById('libraryContinue');
+  const continueEmpty=document.getElementById('libraryContinueEmpty');
+  const historyBox=document.getElementById('libraryHistory');
+  const historyEmpty=document.getElementById('libraryHistoryEmpty');
+  if(!continueBox||!historyBox)return;
+  continueBox.innerHTML='';
+  const active=items.filter(item=>item.status==='watching');
+  active.forEach(item=>{
+    const card=el('article',undefined,'library-continue-card');
+    card.tabIndex=0;card.setAttribute('role','button');
+    const open=()=>openMediaDetails({id:item.tmdb_id,media_type:item.kind==='tv'?'tv':'movie',title:item.title});
+    card.addEventListener('click',open);
+    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+    poster(card,item.poster_url,item.title);
+    const copy=el('div',undefined,'library-continue-copy');
+    copy.append(el('strong',item.title||'Без названия'),el('small',item.kind==='tv'?'Сериал':'Фильм'));
+    if(item.kind==='tv'){
+      const seasons=item.series_progress?.seasons||{};
+      const watched=Object.values(seasons).reduce((n,list)=>n+(Array.isArray(list)?list.length:0),0);
+      copy.append(el('small',watched+' серий отмечено'));
+    } else copy.append(el('small','Открой карточку, чтобы продолжить'));
+    copy.append(el('span','Продолжить →','library-continue-link'));
+    card.append(copy);continueBox.append(card);
+  });
+  if(continueEmpty)continueEmpty.hidden=active.length>0;
+  historyBox.innerHTML='';
+  watchHistory.slice(0,8).forEach(entry=>{
+    const row=el('button',undefined,'library-history-item');row.type='button';
+    const thumb=el('img');if(entry.poster_url)thumb.src=entry.poster_url;thumb.alt='';thumb.loading='lazy';
+    const info=el('span',undefined,'library-history-copy');
+    info.append(el('strong',entry.title),el('small',entry.action+' · '+(entry.kind==='tv'?'Сериал':'Фильм')));
+    const date=el('time',new Date(entry.at).toLocaleDateString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+    row.append(thumb,info,date);
+    row.addEventListener('click',()=>openMediaDetails({id:entry.tmdb_id,media_type:entry.kind,title:entry.title}));
+    historyBox.append(row);
+  });
+  if(historyEmpty)historyEmpty.hidden=watchHistory.length>0;
+}
+document.getElementById('clearLibraryHistory')?.addEventListener('click',()=>{
+  if(!watchHistory.length||!confirm('Очистить историю просмотров на этом устройстве?'))return;
+  watchHistory=[];localStorage.removeItem(HISTORY_KEY);renderLibraryExtras();
+});
 function render() {
   if (!results || !empty) return;
   const shown = items.filter(item => (item.kind === libraryType) && (filter === 'all' || item.status === filter));
@@ -246,6 +298,7 @@ function render() {
   empty.innerHTML = libraryType === 'tv' ? 'Сериалы пока не добавлены.<br>Найди сериал и добавь его сюда.' : 'Фильмы пока не добавлены.<br>Найди фильм и добавь его сюда.';
   empty.style.display = shown.length ? 'none' : 'block';
 
+  renderLibraryExtras();
   shown.forEach(item => {
     const card = el('article', undefined, 'card media-card');
     card.tabIndex = 0;
@@ -302,6 +355,7 @@ function render() {
     });
     status.addEventListener('change', () => {
       item.status = status.value;
+      recordWatchActivity(item,'Статус: '+status.options[status.selectedIndex].text);
       save();
     });
 
@@ -462,6 +516,7 @@ async function renderSeriesProgress(data, savedItem, box) {
           current.last_season=seasonNumber;
           current.last_episode=Number(episode.episode_number)+(check.checked?1:0);
           savedItem.series_progress=current;
+          if(check.checked)recordWatchActivity(savedItem,'Отмечена серия '+episode.episode_number+' · сезон '+seasonNumber);
           const allWatched=Object.values(current.seasons).reduce((sum,arr)=>sum+(Array.isArray(arr)?arr.length:0),0);
           if(totalEpisodes && allWatched>=totalEpisodes)savedItem.status='watched';
           else if(allWatched>0 && savedItem.status==='want')savedItem.status='watching';

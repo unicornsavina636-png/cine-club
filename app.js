@@ -310,41 +310,66 @@ function isAlreadySaved(id, kind) {
   return items.some(item => String(item.tmdb_id) === String(id) && item.kind === kind);
 }
 
-function openMediaDetails(media) {
-  const modal = document.getElementById('mediaModal');
-  const box = document.getElementById('mediaDetails');
-  if (!modal || !box) return;
+let activeMediaRequest = 0;
+function addMediaToLibrary(media, button) {
   const title = media.title || media.name || 'Без названия';
   const date = media.release_date || media.first_air_date || '';
   const kind = media.media_type === 'tv' ? 'tv' : 'movie';
   const posterUrl = media.poster_url || (media.poster_path ? '/api/poster?path=' + encodeURIComponent(media.poster_path) : '');
-  box.innerHTML = '';
-  const layout = el('div', undefined, 'media-detail-layout');
-  if (posterUrl) poster(layout, posterUrl, title);
-  const copy = el('div', undefined, 'media-detail-copy');
-  copy.append(el('p', kind === 'tv' ? 'CINÉ CLUB · СЕРИАЛ' : 'CINÉ CLUB · ФИЛЬМ', 'eyebrow'));
-  const heading = el('h2', title); heading.id = 'mediaTitle'; copy.append(heading);
-  copy.append(el('p', (kind === 'tv' ? 'Сериал' : 'Фильм') + (date ? ' · ' + date.slice(0,4) : '') + (media.vote_average ? ' · ⭐ ' + Number(media.vote_average).toFixed(1) : '')));
-  if (Array.isArray(media.genres) && media.genres.length) copy.append(el('p', media.genres.join(' · '), 'media-genres'));
-  copy.append(el('p', media.overview || 'Описание для этой истории пока не добавлено.', 'media-overview'));
-  const add = el('button', isAlreadySaved(media.id, kind) ? 'Уже в кинотеке ✓' : 'Добавить в мою кинотеку', 'action');
-  add.type = 'button'; add.disabled = isAlreadySaved(media.id, kind);
-  add.addEventListener('click', () => {
-    if (isAlreadySaved(media.id, kind)) return;
-    items.push({ id: Date.now() + Math.random(), tmdb_id: media.id, title, year: date.slice(0,4), kind, status: 'want', poster_url: posterUrl, genres: Array.isArray(media.genres) ? media.genres : [], rating: Number(media.rating || media.vote_average || 0), overview: media.overview || '', my_rating: null });
-    save(); add.textContent = 'Добавлено ✓'; add.disabled = true;
-  });
-  copy.append(add); layout.append(copy); box.append(layout);
-  modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); document.body.classList.add('media-open');
+  if (isAlreadySaved(media.id, kind)) return;
+  items.push({id:Date.now()+Math.random(),tmdb_id:media.id,title,year:date.slice(0,4),kind,status:'want',poster_url:posterUrl,genres:Array.isArray(media.genres)?media.genres.map(g=>typeof g==='string'?g:g.name):[],rating:Number(media.vote_average||media.rating||0),overview:media.overview||'',my_rating:null});
+  save();
+  if(button){button.textContent='Добавлено ✓';button.disabled=true;}
 }
-function closeMediaDetails() {
-  const modal = document.getElementById('mediaModal');
-  if (!modal) return;
-  modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); document.body.classList.remove('media-open');
+function mediaImage(path, size='w500') { return path ? '/api/poster?path=' + encodeURIComponent('/' + size + path) : ''; }
+function openMediaDetails(media) {
+  const modal=document.getElementById('mediaModal'), box=document.getElementById('mediaDetails');
+  if(!modal||!box)return;
+  const requestId=++activeMediaRequest;
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('media-open');
+  box.innerHTML='<p class="muted media-loading">Открываем кинематографическую историю…</p>';
+  const type=media.media_type==='tv'?'tv':'movie';
+  fetch('/api/details?id='+encodeURIComponent(media.id)+'&type='+type,{cache:'no-store'})
+    .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить фильм');return data;})
+    .then(data=>{if(requestId!==activeMediaRequest)return;renderMediaDetails(data);})
+    .catch(error=>{if(requestId!==activeMediaRequest)return;box.innerHTML='';box.append(el('p','Не удалось загрузить подробности: '+error.message,'muted'));});
 }
-document.getElementById('mediaClose')?.addEventListener('click', closeMediaDetails);
-document.querySelectorAll('[data-close-media]').forEach(node => node.addEventListener('click', closeMediaDetails));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMediaDetails(); });
+function renderMediaDetails(data) {
+  const box=document.getElementById('mediaDetails');if(!box)return;box.innerHTML='';
+  const type=data.media_type==='tv'?'tv':'movie', title=data.title||data.name||'Без названия';
+  const date=data.release_date||data.first_air_date||'';
+  const hero=el('section',undefined,'detail-hero');
+  if(data.backdrop_path)hero.style.backgroundImage='linear-gradient(90deg,rgba(18,13,20,.96),rgba(18,13,20,.65) 58%,rgba(18,13,20,.45)),url("'+mediaImage(data.backdrop_path,'w1280')+'")';
+  const layout=el('div',undefined,'media-detail-layout');
+  const posterUrl=data.poster_path?mediaImage(data.poster_path,'w500'):'';
+  if(posterUrl)poster(layout,posterUrl,title);
+  const copy=el('div',undefined,'media-detail-copy');
+  copy.append(el('p','CINÉ CLUB · '+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ'),'eyebrow'));
+  const heading=el('h2',title);heading.id='mediaTitle';copy.append(heading);
+  const facts=[type==='tv'?'Сериал':'Фильм',date.slice(0,4),data.runtime?(data.runtime+' мин'):null,data.number_of_seasons?(data.number_of_seasons+' сез.'):null,data.vote_average?'TMDB ★ '+Number(data.vote_average).toFixed(1):null].filter(Boolean);
+  copy.append(el('p',facts.join(' · ')));
+  if(data.genres?.length)copy.append(el('p',data.genres.map(g=>g.name||g).join(' · '),'media-genres'));
+  copy.append(el('p',data.overview||'Описание пока не добавлено.','media-overview'));
+  const add=el('button',isAlreadySaved(data.id,type)?'Уже в кинотеке ✓':'Добавить в мою кинотеку','action');add.type='button';add.disabled=isAlreadySaved(data.id,type);add.addEventListener('click',()=>addMediaToLibrary(data,add));copy.append(add);
+  layout.append(copy);hero.append(layout);box.append(hero);
+  const credits=data.credits||{};
+  const director=(credits.crew||[]).find(p=>p.job==='Director'||p.job==='Creator');
+  if(director){const crew=el('p','Режиссёр: '+director.name,'detail-director');box.append(crew);}
+  const cast=(credits.cast||[]).slice(0,12);
+  if(cast.length){const section=el('section',undefined,'detail-section');section.append(el('h3','В ролях'));const row=el('div',undefined,'cast-row');cast.forEach(person=>{const card=el('button',undefined,'cast-card');card.type='button';const img=el('img');img.src=person.profile_path?mediaImage(person.profile_path,'w185'):'/public/icon.svg';img.alt=person.name;img.loading='lazy';card.append(img,el('strong',person.name),el('small',person.character||''));card.addEventListener('click',()=>openPersonDetails(person.id));row.append(card);});section.append(row);box.append(section);}
+  const trailer=(data.videos?.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key);
+  if(trailer){const section=el('section',undefined,'detail-section');section.append(el('h3','Трейлер'));const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key);frame.title='Трейлер: '+title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;section.append(frame);box.append(section);}
+  const similar=(data.recommendations?.results||data.similar?.results||[]).filter(x=>x.poster_path).slice(0,8);
+  if(similar.length){const section=el('section',undefined,'detail-section');section.append(el('h3','Похожие истории'));const grid=el('div',undefined,'detail-similar');similar.forEach(item=>{item.media_type=type;createMediaCard(item,grid);});section.append(grid);box.append(section);}
+}
+async function openPersonDetails(personId) {
+  const box=document.getElementById('mediaDetails');if(!box)return;const requestId=++activeMediaRequest;box.innerHTML='<p class="muted">Загружаем фильмографию…</p>';
+  try{const response=await fetch('/api/person?id='+encodeURIComponent(personId),{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить актёра');if(requestId!==activeMediaRequest)return;box.innerHTML='';const head=el('div',undefined,'person-hero');if(data.profile_path){const img=el('img');img.src=mediaImage(data.profile_path,'w500');img.alt=data.name;head.append(img);}const copy=el('div');copy.append(el('p','CINÉ CLUB · ФИЛЬМОГРАФИЯ','eyebrow'),el('h2',data.name),el('p',data.biography||'Биография пока не добавлена.','media-overview'));head.append(copy);box.append(head);const credits=(data.combined_credits?.cast||[]).filter(x=>x.poster_path).sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0));const section=el('section',undefined,'detail-section');section.append(el('h3','Фильмография'));const grid=el('div',undefined,'detail-similar');credits.slice(0,30).forEach(item=>{item.media_type=item.media_type||'movie';createMediaCard(item,grid);});section.append(grid);box.append(section);}catch(error){box.innerHTML='';box.append(el('p','Не удалось загрузить фильмографию: '+error.message,'muted'));}
+}
+function closeMediaDetails(){const modal=document.getElementById('mediaModal');if(!modal)return;activeMediaRequest++;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('media-open');}
+document.getElementById('mediaClose')?.addEventListener('click',closeMediaDetails);
+document.querySelectorAll('[data-close-media]').forEach(node=>node.addEventListener('click',closeMediaDetails));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMediaDetails();});
 
 function createMediaCard(media, container) {
   const title = media.title || media.name || 'Без названия';
@@ -752,7 +777,23 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   toggle?.addEventListener('click',open);
   close?.addEventListener('click',shut);
   shade?.addEventListener('click',shut);
-  drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',shut));
+  drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
+    const page=link.dataset.page||'home';
+    if(page==='library'||page==='community'){
+      event.preventDefault();
+      document.body.classList.toggle('page-library',page==='library');
+      document.body.classList.toggle('page-community',page==='community');
+      document.body.classList.remove('page-home');
+      const target=document.getElementById(page==='library'?'librarySection':'community');
+      shut();target?.scrollIntoView({behavior:'smooth',block:'start'});
+    } else {
+      document.body.classList.remove('page-library','page-community');
+      document.body.classList.add('page-home');
+      shut();
+      if(link.getAttribute('href')==='#recommendSection'||link.getAttribute('href')==='#trendingSection') document.querySelector(link.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});
+      else window.scrollTo({top:0,behavior:'smooth'});
+    }
+  }));
   accountAction?.addEventListener('click',()=>{shut();document.getElementById('accountBtn')?.click();});
   const updateName=()=>{if(accountName)accountName.textContent=currentUser?.email||'Твоё кино-пространство';if(accountAction)accountAction.textContent=currentUser?'Выйти из аккаунта':'Войти в аккаунт';};
   updateName();

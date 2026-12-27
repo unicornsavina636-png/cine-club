@@ -1,3 +1,1 @@
-# CINÉ CLUB
-
-My personal movie and series library.
+# CINÉ CLUB\n\nЛичная кинотека фильмов и сериалов.\n\nДля поиска через TMDB добавьте переменную окружения `TMDB_READ_TOKEN` в Vercel.\n

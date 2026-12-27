@@ -63,6 +63,47 @@
       <div class="section-head"><h2>Популярное сейчас</h2></div>
       <div id="trending" class="grid"><p class="muted">Подборка появится после подключения TMDB.</p></div>
     </section>
+
+    <section class="social-section" id="community">
+      <div class="section-head"><div><p class="eyebrow">YOUR CINEMA CIRCLE</p><h2>Мой профиль и друзья</h2></div><button id="editProfileBtn" class="tab" type="button">Настроить профиль</button></div>
+      <div class="community-grid">
+        <article class="community-card profile-card">
+          <div class="profile-avatar" id="profileAvatar">C</div>
+          <div class="profile-info"><h3 id="profileDisplayName">Твой профиль</h3><p id="profileUsername" class="muted">@username</p><p id="profileBio" class="muted">Расскажи о своих кинопредпочтениях.</p></div>
+          <span id="profilePrivacy" class="privacy-pill">Приватный профиль</span>
+        </article>
+        <article class="community-card">
+          <h3>Найти друзей</h3>
+          <p class="muted">Ищи по точному никнейму. В поиске отображаются профили, которые открыты для поиска.</p>
+          <div class="friend-search"><input id="friendSearchInput" placeholder="Например, cinema_lover"><button id="friendSearchBtn" class="action" type="button">Найти</button></div>
+          <div id="friendSearchResults" class="social-list"></div>
+        </article>
+        <article class="community-card">
+          <h3>Заявки в друзья <span id="requestCount" class="count-pill">0</span></h3>
+          <div id="friendRequests" class="social-list"><p class="muted">Войди в аккаунт, чтобы увидеть заявки.</p></div>
+        </article>
+        <article class="community-card">
+          <h3>Мои друзья</h3>
+          <div id="friendsList" class="social-list"><p class="muted">Здесь появятся добавленные друзья.</p></div>
+        </article>
+      </div>
+    </section>
+    <div id="profileModal" class="auth-modal" aria-hidden="true">
+      <div class="auth-backdrop" data-close-profile></div>
+      <section class="auth-panel profile-editor" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+        <button id="profileClose" class="auth-close" type="button" aria-label="Закрыть">×</button>
+        <p class="eyebrow">A LITTLE ABOUT YOU</p><h2 id="profileModalTitle">Твой профиль</h2>
+        <form id="profileForm" class="auth-form">
+          <label>Имя<input id="profileNameInput" maxlength="40" placeholder="Как тебя называть?"></label>
+          <label>Никнейм<input id="profileUsernameInput" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="например, cine_lover"></label>
+          <label>Ссылка на аватар<input id="profileAvatarInput" type="url" placeholder="https://..."></label>
+          <label>О себе<textarea id="profileBioInput" maxlength="180" rows="3" placeholder="Какие фильмы ты любишь?"></textarea></label>
+          <label class="privacy-toggle"><input id="profilePublicInput" type="checkbox"> Разрешить находить меня по никнейму</label>
+          <button class="action" type="submit">Сохранить профиль</button>
+        </form>
+        <p id="profileMessage" class="auth-message" role="status"></p>
+      </section>
+    </div>
   </main>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

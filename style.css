@@ -1148,3 +1148,29 @@ body.page-stats main> #home,body.page-stats main>#trendingSection,body.page-stat
 .wrapped-award div{display:grid;gap:3px}
 .wrapped-award strong{font-size:12px}
 .wrapped-award small{font-size:10px;color:var(--muted)}
+
+
+/* CINÉ CLUB UNIVERSE — collection and watch order */
+.franchise-section{padding-top:28px;border-top:1px solid var(--line)}
+.franchise-intro{display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--panel);min-height:120px;margin-bottom:16px}
+.franchise-intro>img{width:42%;max-width:260px;align-self:stretch;object-fit:cover;min-height:120px;mask-image:linear-gradient(90deg,#000 65%,transparent)}
+.franchise-intro-copy{display:grid;gap:7px;padding:18px 22px}
+.franchise-intro-copy strong{font:600 clamp(20px,3vw,28px) 'Playfair Display',serif}
+.franchise-intro-copy small{color:var(--muted);font-size:11px}
+.franchise-label{font-size:9px;letter-spacing:.18em;color:var(--pink);font-weight:700}
+.franchise-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.franchise-controls label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.franchise-controls select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 12px}
+.franchise-progress{font-size:11px;color:var(--muted)}
+.franchise-list{display:grid;gap:8px}
+.franchise-item{display:flex;align-items:center;gap:13px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);min-width:0}
+.franchise-item.is-current{border-color:var(--pink);background:rgba(151,70,105,.09)}
+.franchise-item>img,.franchise-placeholder{width:48px;height:70px;flex:0 0 48px;object-fit:cover;border-radius:7px;background:var(--surface-soft)}
+.franchise-placeholder{display:grid;place-items:center;color:var(--pink)}
+.franchise-item-copy{display:grid;gap:4px;min-width:0;flex:1}
+.franchise-item-copy strong{font-size:13px;overflow-wrap:anywhere}
+.franchise-item-copy small{font-size:10px;color:var(--muted)}
+.franchise-open{border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);padding:8px 11px;font-size:11px;cursor:pointer}
+.franchise-open:hover{border-color:var(--pink);color:var(--pink)}
+.franchise-note{font-size:10px;color:var(--muted);line-height:1.55;margin-top:12px}
+@media(max-width:600px){.franchise-intro{gap:4px}.franchise-intro>img{width:34%;min-height:105px}.franchise-intro-copy{padding:12px}.franchise-controls{align-items:flex-start;flex-direction:column}.franchise-item{gap:9px;padding:8px}.franchise-open{padding:7px 8px}}

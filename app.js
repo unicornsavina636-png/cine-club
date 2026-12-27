@@ -567,6 +567,18 @@ async function search() {
     }
     latestTrending = found;
     latestTrending=found;
+    const featuredMedia=found.find(media=>media.media_type==='movie'&&media.backdrop_path)||found.find(media=>media.backdrop_path);
+    if(featuredMedia){
+      const featuredArt=document.querySelector('.featured-art');
+      const featuredTitle=document.getElementById('featuredTitle');
+      const featuredMeta=document.getElementById('featuredMeta');
+      const featuredLink=document.getElementById('featuredLink');
+      const featuredName=featuredMedia.title||featuredMedia.name||'История дня';
+      if(featuredArt)featuredArt.style.backgroundImage='linear-gradient(180deg,rgba(16,10,17,.08) 8%,rgba(19,10,18,.96) 100%),url("'+mediaImage(featuredMedia.backdrop_path,'w1280')+'")';
+      if(featuredTitle)featuredTitle.textContent=featuredName;
+      if(featuredMeta)featuredMeta.textContent=(featuredMedia.release_date||featuredMedia.first_air_date||'').slice(0,4)+' · '+(featuredMedia.overview||'История, которую стоит открыть сегодня.').slice(0,105);
+      if(featuredLink)featuredLink.onclick=event=>{event.preventDefault();openMediaDetails(featuredMedia);};
+    }
     found.forEach(media => createMediaCard(media, trending));
     renderPersonalRecommendations(found);
     renderPersonalRecommendations(found);

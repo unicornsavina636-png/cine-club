@@ -38,12 +38,26 @@ function save() {
 
 function poster(node, url, title) {
   if (!url) return;
+  let source = url;
+  // Старые записи хранят прямые ссылки TMDB — переводим их на прокси нашего сайта.
+  if (typeof source === 'string' && source.includes('image.tmdb.org/t/p/')) {
+    const marker = source.indexOf('/t/p/');
+    const path = source.slice(marker).replace(/^\/t\/p\/(?:w\d+|original)/, '');
+    source = '/api/poster?path=' + encodeURIComponent(path);
+  } else if (typeof source === 'string' && /^\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i.test(source)) {
+    source = '/api/poster?path=' + encodeURIComponent(source);
+  }
   const img = el('img');
-  img.src = url;
+  img.src = source;
   img.alt = title || 'Постер';
   img.loading = 'lazy';
-  img.onerror = () => { img.remove(); };
-  img.style.cssText = 'width:100%;max-width:150px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;margin:0 auto 12px;';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.onerror = () => {
+    img.alt = 'Постер недоступен';
+    img.style.display = 'none';
+  };
+  img.style.cssText = 'width:100%;max-width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;margin:0 auto 12px;background:#29252d;';
   node.append(img);
 }
 
@@ -126,7 +140,7 @@ function createMediaCard(media, container) {
   const year = date.slice(0, 4);
   const kind = media.media_type === 'tv' ? 'tv' : 'movie';
   const card = el('article', undefined, 'card');
-  const posterUrl = media.poster_url || (media.poster_path ? 'https://image.tmdb.org/t/p/w500' + media.poster_path : '');
+  const posterUrl = media.poster_url || (media.poster_path ? '/api/poster?path=' + encodeURIComponent(media.poster_path) : '');
 
   poster(card, posterUrl, title);
   card.append(

@@ -566,7 +566,9 @@ async function search() {
       return;
     }
     latestTrending = found;
+    latestTrending=found;
     found.forEach(media => createMediaCard(media, trending));
+    renderPersonalRecommendations(found);
     renderPersonalRecommendations(found);
   } catch (error) {
     console.error('Ошибка поиска:', error);
@@ -576,6 +578,75 @@ async function search() {
     searchButton.textContent = 'Найти';
   }
 }
+
+
+let discoveryType='movie';
+let selectedGenre=null;
+let movieGenreList=[];
+let tvGenreList=[];
+async function loadDiscoveryGenres(){
+  const target=document.getElementById('genreChips');
+  if(!target)return;
+  try{
+    const response=await fetch('/api/genres',{cache:'force-cache'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось загрузить жанры');
+    movieGenreList=data.movie||[];tvGenreList=data.tv||[];
+    renderGenreChips();
+    loadGenreResults();
+  }catch(error){showMessage(target,'Жанры пока недоступны. Попробуй обновить страницу.');console.error(error);}
+}
+function renderGenreChips(){
+  const target=document.getElementById('genreChips');if(!target)return;
+  const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
+  target.innerHTML='';
+  const all=el('button','Все жанры','tab'+(selectedGenre===null?' active':''));
+  all.type='button';all.addEventListener('click',()=>{selectedGenre=null;renderGenreChips();loadGenreResults();});target.append(all);
+  genres.forEach(genre=>{
+    const button=el('button',genre.name,'tab'+(String(selectedGenre)===String(genre.id)?' active':''));
+    button.type='button';button.addEventListener('click',()=>{selectedGenre=genre.id;renderGenreChips();loadGenreResults();});target.append(button);
+  });
+}
+async function loadGenreResults(){
+  const target=document.getElementById('genreResults');if(!target)return;
+  showMessage(target,'Подбираем фильмы…');
+  try{
+    const params=new URLSearchParams({type:discoveryType,sort:'popular'});
+    if(selectedGenre!==null)params.set('genre',String(selectedGenre));
+    const response=await fetch('/api/discover?'+params.toString(),{cache:'no-store'});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить подборку');
+    target.innerHTML='';
+    const results=(data.results||[]).slice(0,14);
+    if(!results.length){showMessage(target,'В этой категории пока нет подходящих историй.');return;}
+    results.forEach(media=>createMediaCard(media,target));
+  }catch(error){console.error('Genre discovery error:',error);showMessage(target,'Не удалось загрузить подборку. Попробуй ещё раз.');}
+}
+async function loadNewReleases(){
+  const target=document.getElementById('newReleases');if(!target)return;
+  try{
+    const response=await fetch('/api/discover?type=movie&sort=releases',{cache:'no-store'});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка загрузки премьер');
+    target.innerHTML='';const results=(data.results||[]).slice(0,14);
+    if(!results.length){showMessage(target,'Пока нет доступных премьер.');return;}
+    results.forEach(media=>createMediaCard(media,target));
+  }catch(error){console.error('New releases error:',error);showMessage(target,'Премьеры временно недоступны.');}
+}
+async function loadSeriesPicks(){
+  const target=document.getElementById('seriesPicks');if(!target)return;
+  try{
+    const response=await fetch('/api/trending',{cache:'no-store'});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка загрузки сериалов');
+    const results=(data.results||[]).filter(media=>media.media_type==='tv').slice(0,14);
+    target.innerHTML='';
+    if(!results.length){showMessage(target,'Популярные сериалы пока недоступны.');return;}
+    results.forEach(media=>createMediaCard(media,target));
+  }catch(error){console.error('Series picks error:',error);showMessage(target,'Не удалось загрузить сериалы.');}
+}
+document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEventListener('click',()=>{
+  discoveryType=button.dataset.discoveryType;selectedGenre=null;
+  document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
+  renderGenreChips();loadGenreResults();
+}));
 
 async function loadTrending() {
   try {
@@ -845,6 +916,9 @@ document.getElementById('profileForm')?.addEventListener('submit',async event=>{
 
 render();
 loadTrending();
+loadNewReleases();
+loadSeriesPicks();
+loadDiscoveryGenres();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

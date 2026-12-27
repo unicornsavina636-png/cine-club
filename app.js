@@ -241,7 +241,20 @@ function render() {
   results.innerHTML = '';
 
   shown.forEach(item => {
-    const card = el('article', undefined, 'card');
+    const card = el('article', undefined, 'card media-card');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Открыть: ' + (item.title || 'фильм'));
+    card.addEventListener('click', event => {
+      if (event.target.closest('button,select,textarea,input,label')) return;
+      openMediaDetails({ id: item.tmdb_id, media_type: item.kind === 'tv' ? 'tv' : 'movie', title: item.title });
+    });
+    card.addEventListener('keydown', event => {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button,select,textarea,input,label')) {
+        event.preventDefault();
+        openMediaDetails({ id: item.tmdb_id, media_type: item.kind === 'tv' ? 'tv' : 'movie', title: item.title });
+      }
+    });
     poster(card, item.poster_url, item.title);
     card.append(
       el('h3', item.title || 'Без названия'),
@@ -272,6 +285,7 @@ function render() {
       ['want', 'Хочу посмотреть'],
       ['watching', 'Смотрю'],
       ['watched', 'Просмотрено'],
+      ['dropped', 'Брошено'],
       ['favorite', 'Любимое']
     ].forEach(([value, label]) => {
       const option = el('option', label);
@@ -346,15 +360,44 @@ function renderMediaDetails(data) {
   const copy=el('div',undefined,'media-detail-copy');
   copy.append(el('p','CINÉ CLUB · '+(type==='tv'?'СЕРИАЛ':'ФИЛЬМ'),'eyebrow'));
   const heading=el('h2',title);heading.id='mediaTitle';copy.append(heading);
-  const facts=[type==='tv'?'Сериал':'Фильм',date.slice(0,4),data.runtime?(data.runtime+' мин'):null,data.number_of_seasons?(data.number_of_seasons+' сез.'):null,data.vote_average?'TMDB ★ '+Number(data.vote_average).toFixed(1):null].filter(Boolean);
+  const episodeRuntime = Array.isArray(data.episode_run_time) && data.episode_run_time.length ? Math.round(data.episode_run_time.reduce((a,b)=>a+b,0)/data.episode_run_time.length) : null;
+  const facts=[type==='tv'?'Сериал':'Фильм',date.slice(0,4),data.runtime?(data.runtime+' мин'):episodeRuntime?(episodeRuntime+' мин/серия'):null,data.number_of_seasons?(data.number_of_seasons+' сез.'):null,data.number_of_episodes?(data.number_of_episodes+' сер.'):null,data.vote_average?'TMDB ★ '+Number(data.vote_average).toFixed(1):null].filter(Boolean);
   copy.append(el('p',facts.join(' · ')));
   if(data.genres?.length)copy.append(el('p',data.genres.map(g=>g.name||g).join(' · '),'media-genres'));
+  const countryNames=(data.production_countries||[]).map(country=>country.name).filter(Boolean);
+  if(countryNames.length)copy.append(el('p','Страна: '+countryNames.join(', '),'muted'));
+  if(data.original_title&&data.original_title!==title)copy.append(el('p','Оригинальное название: '+data.original_title,'muted'));
   copy.append(el('p',data.overview||'Описание пока не добавлено.','media-overview'));
-  const add=el('button',isAlreadySaved(data.id,type)?'Уже в кинотеке ✓':'Добавить в мою кинотеку','action');add.type='button';add.disabled=isAlreadySaved(data.id,type);add.addEventListener('click',()=>addMediaToLibrary(data,add));copy.append(add);
   layout.append(copy);hero.append(layout);box.append(hero);
+
+  const savedItem=items.find(item=>String(item.tmdb_id)===String(data.id)&&item.kind===type);
+  const personal=el('section',undefined,'detail-section personal-film-panel');
+  personal.append(el('h3','ТВОЯ ИСТОРИЯ С ЭТИМ ФИЛЬМОМ'));
+  if(!savedItem){
+    const add=el('button','Добавить в мою кинотеку','action');add.type='button';
+    add.addEventListener('click',()=>{addMediaToLibrary(data);renderMediaDetails(data);});
+    personal.append(el('p','Сохрани историю, чтобы отмечать просмотр, ставить личную оценку и оставлять заметки.','muted'),add);
+  }else{
+    const controls=el('div',undefined,'personal-film-controls');
+    const statusLabel=el('label','Статус просмотра');
+    const statusSelect=el('select');
+    [['want','Хочу посмотреть'],['watching','Смотрю'],['watched','Просмотрено'],['dropped','Брошено'],['favorite','Любимое']].forEach(([value,label])=>{const option=el('option',label);option.value=value;option.selected=(savedItem.status||'want')===value;statusSelect.append(option);});
+    statusLabel.append(statusSelect);
+    const ratingLabel=el('label','Твоя оценка');
+    const ratingSelect=el('select');
+    [['','Не оценено'],...Array.from({length:10},(_,i)=>[String(i+1),(i+1)+'/10'])].forEach(([value,label])=>{const option=el('option',label);option.value=value;option.selected=String(savedItem.my_rating||'')===value;ratingSelect.append(option);});
+    ratingLabel.append(ratingSelect);
+    const notesLabel=el('label','Личная заметка');
+    const notes=el('textarea');notes.rows=4;notes.maxLength=3000;notes.placeholder='Впечатления, любимые сцены, мысли после просмотра…';notes.value=savedItem.notes||'';
+    notesLabel.append(notes);
+    const savePersonal=el('button','Сохранить изменения','action');savePersonal.type='button';
+    savePersonal.addEventListener('click',()=>{savedItem.status=statusSelect.value;savedItem.my_rating=ratingSelect.value?Number(ratingSelect.value):null;savedItem.notes=notes.value.trim();save();savePersonal.textContent='Сохранено ✓';setTimeout(()=>{if(savePersonal.isConnected)savePersonal.textContent='Сохранить изменения';},1600);});
+    controls.append(statusLabel,ratingLabel,notesLabel,savePersonal);personal.append(controls);
+  }
+  box.append(personal);
   const credits=data.credits||{};
-  const director=(credits.crew||[]).find(p=>p.job==='Director'||p.job==='Creator');
-  if(director){const crew=el('p','Режиссёр: '+director.name,'detail-director');box.append(crew);}
+  const directors=(credits.crew||[]).filter(p=>p.job==='Director'||p.job==='Creator').slice(0,4);
+  if(directors.length){const crewSection=el('section',undefined,'detail-section');crewSection.append(el('h3',type==='tv'?'Создатели':'Режиссёр'));const crewRow=el('div',undefined,'cast-row');directors.forEach(person=>{const card=el('button',person.name,'cast-card');card.type='button';card.addEventListener('click',()=>openPersonDetails(person.id));crewRow.append(card);});crewSection.append(crewRow);box.append(crewSection);}
   const cast=(credits.cast||[]).slice(0,12);
   if(cast.length){const section=el('section',undefined,'detail-section');section.append(el('h3','В ролях'));const row=el('div',undefined,'cast-row');cast.forEach(person=>{const card=el('button',undefined,'cast-card');card.type='button';const img=el('img');img.src=person.profile_path?mediaImage(person.profile_path,'w185'):'/public/icon.svg';img.alt=person.name;img.loading='lazy';card.append(img,el('strong',person.name),el('small',person.character||''));card.addEventListener('click',()=>openPersonDetails(person.id));row.append(card);});section.append(row);box.append(section);}
   const trailer=(data.videos?.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key);

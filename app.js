@@ -597,6 +597,7 @@ let selectedGenre=null;
 let selectedTheme=null;
 let movieGenreList=[];
 let tvGenreList=[];
+let discoveryGenresLoaded=false;
 const detailedThemes = {
   'Ужасы': [
     ['Маньяки и серийные убийцы','serial-killer'],['Слэшеры','slasher'],['Акулы и морские чудовища','sharks'],
@@ -634,12 +635,13 @@ const detailedThemes = {
 };
 async function loadDiscoveryGenres(){
   const target=document.getElementById('genreChips');
-  if(!target)return;
+  if(!target||discoveryGenresLoaded)return;
   try{
     const response=await fetch('/api/genres',{cache:'force-cache'});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Не удалось загрузить жанры');
     movieGenreList=data.movie||[];tvGenreList=data.tv||[];
+    discoveryGenresLoaded=true;
     renderGenreChips();
     loadGenreResults();
   }catch(error){showMessage(target,'Жанры пока недоступны. Попробуй обновить страницу.');console.error(error);}

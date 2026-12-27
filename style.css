@@ -1005,3 +1005,18 @@ body.page-genres #genrePage #genreResults > article.media-card .action{width:100
 @media(max-width:560px){
   body.page-genres #genrePage #genreResults{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 9px!important}
 }
+
+
+/* MY LIBRARY — separate film and series shelves */
+.library-type-tabs{display:flex;gap:10px;margin:18px 0 12px}
+.library-type-tabs .tab{min-width:120px;padding:11px 20px;font-weight:700}
+.library-type-tabs .tab.active{background:var(--wine);border-color:var(--wine);color:#fff}
+.library-status-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+#librarySection .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#librarySection #count{color:var(--muted);font-size:13px}
+@media(max-width:600px){
+  .library-type-tabs{display:grid;grid-template-columns:1fr 1fr}
+  .library-type-tabs .tab{min-width:0}
+  .library-status-tabs{gap:6px}
+  .library-status-tabs .tab{font-size:11px;padding:8px 10px}
+}

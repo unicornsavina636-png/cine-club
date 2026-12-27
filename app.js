@@ -561,10 +561,7 @@ async function renderFranchiseCollection(data, box) {
   copy.append(el('span','КИНОКОЛЛЕКЦИЯ','franchise-label'),el('strong',collection.name||'Коллекция фильмов'),el('small','Все части этой истории — в одном месте'));
   intro.append(copy);section.append(intro);
   const controls=el('div',undefined,'franchise-controls');
-  const modeLabel=el('label','Порядок просмотра');
-  const mode=el('select');
-  [['release','По выходу'],['story','По хронологии событий']].forEach(([value,label])=>{const option=el('option',label);option.value=value;mode.append(option);});
-  modeLabel.append(mode);controls.append(modeLabel);
+  controls.append(el('span','Рекомендуемый порядок · по дате выхода','franchise-order-label'));
   const progress=el('span','Загружаем список…','franchise-progress');controls.append(progress);
   const list=el('div',undefined,'franchise-list');
   section.append(controls,list);box.append(section);
@@ -602,8 +599,8 @@ async function renderFranchiseCollection(data, box) {
       const watched=ordered.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&item.status==='watched')).length;
       progress.textContent=watched+' из '+ordered.length+' просмотрено в твоей кинотеке';
     };
-    mode.addEventListener('change',renderList);renderList();
-    const note=el('p','Порядок «по хронологии» доступен как отдельный режим, когда для частей есть подтверждённые данные. Для коллекций без официальной хронологии используется порядок выхода.','franchise-note');
+    renderList();
+    const note=el('p','Это официальный порядок выхода частей. Для отдельных киновселенных добавим проверенный хронологический порядок событий отдельно, чтобы не путать даты премьер и сюжетную последовательность.','franchise-note');
     section.append(note);
   }catch(error){list.append(el('p','Не удалось загрузить коллекцию: '+error.message,'muted'));}
 }

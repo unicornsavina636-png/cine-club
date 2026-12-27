@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
     'travel-show':'travel show','cooking-show':'cooking show','competition-show':'competition show',
     'dating-show':'dating show','love-triangle':'love triangle','interview-show':'interview show',
     'talk-comedy':'talk show comedy',
-    'popular-stories':'popular', 'modern-stories':'modern', 'genre-classics':'classic', 'unusual-stories':'unusual'
+    'popular-stories':'popular', 'modern-stories':'modern', 'genre-classics':'classic', 'unusual-stories':'unusual',
     'found-footage': 'found footage',
     'car-chase': 'car chase',
     'crime-action': 'crime action',

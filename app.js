@@ -569,13 +569,11 @@ async function renderFranchiseCollection(data, box) {
     const response=await fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Не удалось загрузить коллекцию');
     const parts=(result.parts||[]).filter(part=>part.release_date||part.title||part.name);
-    const releaseOrder=[...parts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
-    // TMDB supplies release dates, but story chronology is not reliably inferable for every franchise.
-    // Present a second order only when the metadata provides a distinct, meaningful sort key.
-    const storyOrder=[...releaseOrder].sort((a,b)=>Number(a.part_order??a.order??9999)-Number(b.part_order??b.order??9999));
+    const orderedParts=[...parts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
+    // TMDB supplies release dates; story chronology is not inferred unless verified separately.
     const renderList=()=>{
       list.innerHTML='';
-      const ordered=mode.value==='story'?storyOrder:releaseOrder;
+      const ordered=orderedParts;
       const seen=new Set();
       ordered.forEach((part,index)=>{
         const id=String(part.id);
@@ -596,8 +594,8 @@ async function renderFranchiseCollection(data, box) {
         }
         list.append(row);
       });
-      const watched=ordered.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&item.status==='watched')).length;
-      progress.textContent=watched+' из '+ordered.length+' просмотрено в твоей кинотеке';
+      const watched=orderedParts.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&item.status==='watched')).length;
+      progress.textContent=watched+' из '+orderedParts.length+' просмотрено в твоей кинотеке';
     };
     renderList();
     const note=el('p','Это официальный порядок выхода частей. Для отдельных киновселенных добавим проверенный хронологический порядок событий отдельно, чтобы не путать даты премьер и сюжетную последовательность.','franchise-note');

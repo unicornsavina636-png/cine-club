@@ -61,9 +61,7 @@ module.exports = async (req, res) => {
 
       return {
         ...item,
-        poster_url: item.poster_path
-          ? "https://image.tmdb.org/t/p/w500" + item.poster_path
-          : null,
+        poster_url: item.poster_path ? "/api/poster?path=" + encodeURIComponent(item.poster_path) : null,
         genres: (item.genre_ids || [])
           .map(id => genreMap[id])
           .filter(Boolean),

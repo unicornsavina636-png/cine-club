@@ -627,3 +627,32 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+
+
+// CINÉ CLUB appearance preferences
+const THEME_KEY = 'cine-club-theme-v1';
+const themeNames = { plum: 'фирменная', light: 'светлая', night: 'ночная' };
+const themeOrder = ['plum', 'light', 'night'];
+function applyTheme(theme) {
+  const selected = themeOrder.includes(theme) ? theme : 'plum';
+  document.documentElement.dataset.theme = selected === 'plum' ? '' : selected;
+  if (selected === 'plum') document.documentElement.removeAttribute('data-theme');
+  const button = document.getElementById('themeToggle');
+  if (button) {
+    button.title = 'Тема: ' + themeNames[selected] + '. Нажми, чтобы переключить.';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = (selected === 'light' ? '☼' : selected === 'night' ? '☾' : '◐') + ' <span>' + (selected === 'light' ? 'Светлая' : selected === 'night' ? 'Ночная' : 'Тема') + '</span>';
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = selected === 'light' ? '#f4eef0' : selected === 'night' ? '#09080b' : '#191219';
+  const manifestTheme = selected === 'light' ? '#f4eef0' : selected === 'night' ? '#09080b' : '#191219';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', manifestTheme);
+  localStorage.setItem(THEME_KEY, selected);
+}
+let currentTheme = localStorage.getItem(THEME_KEY) || 'plum';
+applyTheme(currentTheme);
+document.getElementById('themeToggle')?.addEventListener('click', () => {
+  const index = themeOrder.indexOf(currentTheme);
+  currentTheme = themeOrder[(index + 1) % themeOrder.length];
+  applyTheme(currentTheme);
+});

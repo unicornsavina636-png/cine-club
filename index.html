@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=36">
+  <link rel="stylesheet" href="/style.css?v=37">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -141,6 +141,17 @@
         <button class="tab active" data-library-type="movie" type="button">Фильмы</button>
         <button class="tab" data-library-type="tv" type="button">Сериалы</button>
       </nav>
+      <section class="library-continue" id="libraryContinueSection">
+        <div class="section-head"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h3>Продолжить просмотр</h3></div></div>
+        <div id="libraryContinue" class="library-continue-grid"></div>
+        <p id="libraryContinueEmpty" class="muted">Здесь появятся фильмы и сериалы со статусом «Смотрю».</p>
+      </section>
+      <section class="library-history" id="libraryHistorySection">
+        <div class="section-head"><div><p class="eyebrow">YOUR RECENT ACTIVITY</p><h3>История просмотров</h3></div><button id="clearLibraryHistory" class="tab" type="button">Очистить</button></div>
+        <div id="libraryHistory" class="library-history-list"></div>
+        <p id="libraryHistoryEmpty" class="muted">Отмечай просмотренные серии и меняй статусы — здесь появится история.</p>
+        <p class="library-history-note">История активности хранится локально на этом устройстве.</p>
+      </section>
       <nav class="tabs library-status-tabs" aria-label="Статус просмотра">
         <button class="tab active" data-status="all">Всё</button>
         <button class="tab" data-status="want">Хочу посмотреть</button>
@@ -205,6 +216,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=36"></script>
+  <script src="/app.js?v=37"></script>
 </body>
 </html>

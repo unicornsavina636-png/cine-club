@@ -11,7 +11,16 @@ module.exports = async (_req, res) => {
     });
 
     const data = await response.json();
-    return res.status(response.status).json(data);
+    if (!response.ok) return res.status(response.status).json(data);
+
+    data.results = (data.results || []).map(item => ({
+      ...item,
+      poster_url: item.poster_path
+        ? "/api/poster?path=" + encodeURIComponent(item.poster_path)
+        : null
+    }));
+
+    return res.status(200).json(data);
   } catch (e) {
     return res.status(500).json({ error: "TMDB request failed" });
   }

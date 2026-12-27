@@ -595,6 +595,10 @@ async function search() {
 let discoveryType='movie';
 let selectedGenre=null;
 let selectedTheme=null;
+let selectedYear='';
+let selectedCountry='';
+let selectedRating='';
+let selectedSort='popular';
 let movieGenreList=[];
 let tvGenreList=[];
 let discoveryGenresLoaded=false;
@@ -688,7 +692,10 @@ async function loadGenreResults(append=false){
   if(!append){genrePageNumber=1;target.innerHTML='<p class="muted">Подбираем истории…</p>';if(more)more.hidden=true;}
   if(more){more.disabled=true;more.textContent='Загружаем…';}
   try{
-    const params=new URLSearchParams({type:discoveryType,sort:'popular',page:String(genrePageNumber)});
+    const params=new URLSearchParams({type:discoveryType,sort:selectedSort,page:String(genrePageNumber)});
+    if(selectedYear)params.set('year',selectedYear);
+    if(selectedCountry)params.set('country',selectedCountry);
+    if(selectedRating)params.set('min_rating',selectedRating);
     if(selectedGenre!==null)params.set('genre',String(selectedGenre));
     if(selectedTheme)params.set('theme',selectedTheme);
     const response=await fetch('/api/discover?'+params.toString(),{cache:'no-store'});
@@ -748,6 +755,17 @@ document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEve
   document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
   renderGenreChips();loadGenreResults();
 }));
+['catalogSort','catalogYear','catalogCountry','catalogRating'].forEach(id=>{
+  const control=document.getElementById(id);
+  control?.addEventListener('change',()=>{
+    if(id==='catalogSort')selectedSort=control.value;
+    if(id==='catalogYear')selectedYear=control.value;
+    if(id==='catalogCountry')selectedCountry=control.value;
+    if(id==='catalogRating')selectedRating=control.value;
+    genrePageNumber=1;
+    loadGenreResults();
+  });
+});
 
 document.querySelectorAll('[data-collection-theme]').forEach(button=>button.addEventListener('click',async()=>{
   const theme=button.dataset.collectionTheme;

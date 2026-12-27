@@ -119,6 +119,7 @@ async function loadAccountLibrary(user) {
     else {
       items = [];
       localStorage.setItem(KEY, '[]');
+      if (previousUser) localStorage.removeItem(KEY + ':' + previousUser);
       render();
     }
     localStorage.setItem(migrationKey, user.id);
@@ -139,6 +140,7 @@ async function loadAccountLibrary(user) {
     notes: row.notes || ''
   }));
   localStorage.setItem(KEY, JSON.stringify(items));
+  localStorage.setItem(KEY + ':' + user.id, JSON.stringify(items));
   localStorage.setItem(migrationKey, user.id);
   render();
 }
@@ -162,8 +164,11 @@ function el(tag, text, className) {
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
+    if (currentUser) {
+      localStorage.setItem(KEY + ':' + currentUser.id, JSON.stringify(items));
+      syncLibrary();
+    }
     render();
-    if (currentUser) syncLibrary();
   } catch (error) {
     console.error('Не удалось сохранить кинотеку:', error);
     alert('Не удалось сохранить изменения. Возможно, память браузера заполнена.');
@@ -435,6 +440,12 @@ if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((event, session) => {
     const previousUser = currentUser && currentUser.id;
     currentUser = session?.user || null;
+    if (currentUser && previousUser && previousUser !== currentUser.id) {
+      items = [];
+      localStorage.setItem(KEY, '[]');
+      lastLoadedUser = null;
+      render();
+    }
     updateAccountUI();
     if (currentUser) {
       loadAccountLibrary(currentUser);

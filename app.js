@@ -19,6 +19,7 @@ const searchInput = document.getElementById('search');
 const searchButton = document.getElementById('searchBtn');
 const trending = document.getElementById('trending');
 
+const APP_URL = 'https://cine-club-six.vercel.app';
 const SUPABASE_URL = 'https://lslifalvklofsbzawxro.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VsU8b1Kt6IULSEIwUmLqkA_VxS0zkF7';
 const supabaseClient = window.supabase && window.supabase.createClient
@@ -147,7 +148,7 @@ async function startSocialLogin(provider) {
   if (!supabaseClient) return showAuthMessage('Сервис аккаунтов пока не загрузился. Обнови страницу.', true);
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.origin }
+    options: { redirectTo: APP_URL }
   });
   if (error) showAuthMessage(error.message, true);
 }
@@ -416,7 +417,7 @@ authForm?.addEventListener('submit', async event => {
     if (authMode === 'signup') {
       const { data, error } = await supabaseClient.auth.signUp({
         email, password,
-        options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin }
+        options: { data: { display_name: displayName }, emailRedirectTo: APP_URL }
       });
       if (error) throw error;
       if (data.session) {

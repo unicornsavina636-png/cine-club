@@ -16,9 +16,29 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">CINÉ <span>CLUB</span></div>
-    <p>Твоя личная кинотека</p>
+    <div><div class="brand">CINÉ <span>CLUB</span></div><p>Твоя личная кинотека</p></div>
+    <div class="account-area"><span id="accountLabel" class="account-label">Гость</span><button id="accountBtn" class="account-btn" type="button">Войти</button></div>
   </header>
+  <div id="authModal" class="auth-modal" aria-hidden="true">
+    <div class="auth-backdrop" data-close-auth></div>
+    <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button id="authClose" class="auth-close" type="button" aria-label="Закрыть">×</button>
+      <p class="eyebrow">YOUR PRIVATE CINEMA</p>
+      <h2 id="authTitle">Добро пожаловать</h2>
+      <p id="authHint" class="muted">Войди или создай аккаунт, чтобы твоя кинотека была доступна на всех устройствах.</p>
+      <form id="authForm" class="auth-form">
+        <label>Имя<input id="authName" type="text" autocomplete="name" placeholder="Как тебя зовут?"></label>
+        <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Не менее 8 символов"></label>
+        <button id="authSubmit" class="action" type="submit">Войти</button>
+      </form>
+      <button id="authMode" class="auth-link" type="button">Создать аккаунт</button>
+      <div class="auth-separator"><span>или продолжить через</span></div>
+      <div class="social-auth"><button id="googleAuth" type="button">Google</button><button id="appleAuth" type="button">Apple</button></div>
+      <button id="forgotPassword" class="auth-link" type="button">Забыли пароль?</button>
+      <p id="authMessage" class="auth-message" role="status"></p>
+    </section>
+  </div>
   <main>
     <section class="hero">
       <p class="eyebrow">YOUR PRIVATE CINEMA</p>
@@ -44,6 +64,7 @@
     </section>
   </main>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/app.js"></script>
 </body>
 </html>

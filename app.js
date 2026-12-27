@@ -676,31 +676,16 @@ function renderDetailedThemes(){
   if(!target)return;
   target.replaceChildren();
   target.hidden=false;
+  target.removeAttribute('hidden');
   target.style.display='block';
   target.style.visibility='visible';
-  if(selectedGenre===null)return;
+  if(selectedGenre===null){
+    target.classList.remove('has-subgenres');
+    return;
+  }
   const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
   const genre=genres.find(item=>String(item.id)===String(selectedGenre));
-  const genreName=genre?.name||document.querySelector('#genreChips .tab.active')?.textContent||'Жанр';
-  const normalize=value=>String(value||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
-  const aliases={
-    'научная фантастика':'Фантастика','фантастика и фэнтези':'Фантастика',
-    'мультфильмы':'Мультфильм','анимация':'Мультфильм','приключения':'Приключения',
-    'военные':'Военный','военный и политический':'Военный','телевизионный фильм':'Телевизионный фильм',
-    'мелодрамы':'Мелодрама','комедии':'Комедия','драмы':'Драма','ужасы':'Ужасы',
-    'боевики':'Боевик','криминальные':'Криминал','детективы':'Детектив','триллеры':'Триллер',
-    'семейные':'Семейный','документальные':'Документальный','исторические':'История','музыкальные':'Музыка','вестерны':'Вестерн'
-  };
-  const normalizedName=normalize(genreName);
-  const aliasKey=aliases[normalizedName]||genreName;
-  // TMDB returns localized genre names in lowercase; resolve without depending on capitalization.
-  const canonicalKey=Object.keys(detailedThemes).find(name=>normalize(name)===normalize(aliasKey));
-  const tvAliases={
-    'боевик и приключения':'Боевик и приключения',
-    'фантастика и фэнтези':'Фантастика и фэнтези',
-    'военный и политический':'Военный и политический'
-  };
-  const tvKey=tvAliases[normalizedName];
+  const genreName=genre?.name||'Выбранный жанр';
   const movieGenreKeys={
     28:'Боевик',12:'Приключения',16:'Мультфильм',35:'Комедия',
     80:'Криминал',99:'Документальный',18:'Драма',10751:'Семейный',
@@ -715,16 +700,19 @@ function renderDetailedThemes(){
     10765:'Фантастика и фэнтези',10766:'Мыльная опера',10767:'Ток-шоу',
     10768:'Военный и политический',37:'Вестерн'
   };
-  const idMap=discoveryType==='tv'?tvGenreKeys:movieGenreKeys;
-  const idKey=idMap[Number(selectedGenre)];
-  const resolvedKey=idKey||canonicalKey||tvKey||Object.keys(detailedThemes).find(name=>normalize(name)===normalizedName);
-  const themes=resolvedKey?detailedThemes[resolvedKey]:[];
-  const heading=el('p','ПОДЖАНРЫ · '+genreName,'genre-themes-title');
-  target.append(heading);
+  const key=(discoveryType==='tv'?tvGenreKeys:movieGenreKeys)[Number(selectedGenre)];
+  const themes=key&&detailedThemes[key]?detailedThemes[key]:[];
+  target.classList.add('has-subgenres');
+  const header=el('div',undefined,'genre-themes-heading');
+  const title=el('p','ПОДЖАНРЫ','genre-themes-title');
+  const subtitle=el('span',genreName,'genre-themes-current');
+  header.append(title,subtitle);
   const chips=el('div',undefined,'genre-theme-chips');
+  chips.setAttribute('aria-label','Поджанры: '+genreName);
   const makeChip=(label,slug,active,handler)=>{
     const button=el('button',label,'tab'+(active?' active':''));
     button.type='button';
+    button.setAttribute('aria-pressed',active?'true':'false');
     button.addEventListener('click',handler);
     chips.append(button);
   };
@@ -734,7 +722,12 @@ function renderDetailedThemes(){
   themes.forEach(([label,slug])=>makeChip(label,slug,selectedTheme===slug,()=>{
     selectedTheme=slug;genrePageNumber=1;renderDetailedThemes();loadGenreResults();
   }));
-  target.append(chips);
+  if(!themes.length){
+    const note=el('p','Для этого жанра поджанры пока не добавлены.','muted');
+    target.append(header,note);
+    return;
+  }
+  target.append(header,chips);
 }
 let genrePageNumber=1;
 let genreTotalPages=1;

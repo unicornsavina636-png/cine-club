@@ -3,6 +3,7 @@ module.exports = async (req, res) => {
   if (!token) return res.status(503).json({ error: 'TMDB_READ_TOKEN is not configured' });
   const type = ['movie', 'tv'].includes(req.query.type) ? req.query.type : 'movie';
   const sort = req.query.sort === 'releases' ? 'releases' : 'popular';
+  const page = Math.min(500, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
   const genre = req.query.genre ? String(req.query.genre) : '';
   const themeTerms = {
     'serial-killer': 'serial killer', slasher: 'slasher', sharks: 'shark',
@@ -31,7 +32,7 @@ module.exports = async (req, res) => {
   const until = new Date(today); until.setDate(until.getDate() + 60);
   const params = new URLSearchParams({
     language: 'ru-RU', include_adult: 'false', include_video: 'false',
-    page: '1', sort_by: 'popularity.desc', 'vote_count.gte': '8'
+    page: String(page), sort_by: 'popularity.desc', 'vote_count.gte': '8'
   });
   if (genre) params.set('with_genres', genre);
   if (sort === 'releases') {

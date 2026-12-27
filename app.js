@@ -3,6 +3,7 @@
 const KEY = 'cine-club-library-v1';
 let items = [];
 let filter = 'all';
+let libraryType = 'movie';
 
 try {
   const saved = localStorage.getItem(KEY);
@@ -239,8 +240,11 @@ function renderPersonalRecommendations(candidates) {
 
 function render() {
   if (!results || !empty) return;
-  const shown = items.filter(item => filter === 'all' || item.status === filter);
+  const shown = items.filter(item => (item.kind === libraryType) && (filter === 'all' || item.status === filter));
   results.innerHTML = '';
+  if (count) count.textContent = shown.length + (libraryType === 'tv' ? ' сериалов' : ' фильмов');
+  empty.innerHTML = libraryType === 'tv' ? 'Сериалы пока не добавлены.<br>Найди сериал и добавь его сюда.' : 'Фильмы пока не добавлены.<br>Найди фильм и добавь его сюда.';
+  empty.style.display = shown.length ? 'none' : 'block';
 
   shown.forEach(item => {
     const card = el('article', undefined, 'card media-card');
@@ -861,6 +865,16 @@ async function loadTrending() {
     showMessage(trending, 'Популярное пока недоступно. Поиск при этом можно использовать.');
   }
 }
+
+document.querySelectorAll('.tab[data-library-type]').forEach(button => {
+  button.addEventListener('click', () => {
+    libraryType = button.dataset.libraryType;
+    document.querySelectorAll('.tab[data-library-type]').forEach(tab => tab.classList.toggle('active', tab === button));
+    filter = 'all';
+    document.querySelectorAll('.tab[data-status]').forEach(tab => tab.classList.toggle('active', tab.dataset.status === 'all'));
+    render();
+  });
+});
 
 document.querySelectorAll('.tab[data-status]').forEach(button => {
   button.addEventListener('click', () => {

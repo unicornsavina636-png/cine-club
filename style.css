@@ -567,3 +567,11 @@ body.page-genres main,body.page-collections main{min-height:75vh}
   .russian-releases-section .genre-results-grid>.card h3{font-size:13px!important;min-height:36px}
   .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:175px!important;padding:9px!important}
 }
+
+/* Keep the selected genre's subgenre chooser visible and clear */
+.genre-page #genreThemes{display:block!important;visibility:visible!important;min-height:0}
+.genre-page #genreThemes:empty{display:none!important}
+.genre-page .genre-themes-title{display:block!important;color:var(--muted);margin:8px 0 12px}
+.genre-page .genre-theme-chips{display:flex!important;visibility:visible!important;flex-wrap:wrap;gap:9px}
+.genre-page .genre-theme-chips .tab{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+@media(max-width:900px){.genre-page .genre-theme-chips{flex-wrap:wrap!important;overflow:visible!important}}

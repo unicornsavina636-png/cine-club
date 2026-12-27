@@ -25,13 +25,13 @@
     <div class="drawer-head"><span class="brand">CINÉ <span>CLUB</span></span><button id="drawerClose" class="drawer-close" type="button" aria-label="Закрыть меню">×</button></div>
     <div class="drawer-account"><div class="drawer-cat">🐈‍⬛</div><div><strong id="drawerAccountName">Твоё кино-пространство</strong><small>Твоя личная кинотека</small></div></div>
     <nav class="drawer-nav" aria-label="Основная навигация">
-      <a href="#home">⌂ <span>Главная</span></a>
-      <a href="#trendingSection">✦ <span>Исследовать</span></a>
-      <a href="#librarySection">▣ <span>Моя кинотека</span></a>
-      <a href="#recommendSection">♡ <span>Для тебя</span></a>
-      <a href="#community">♧ <span>Клуб</span></a>
+      <a href="#home" data-page="home">⌂ <span>Главная</span></a>
+      <a href="#trendingSection" data-page="home">✦ <span>Исследовать</span></a>
+      <a href="#librarySection" data-page="library">▣ <span>Моя кинотека</span></a>
+      <a href="#recommendSection" data-page="home">♡ <span>Для тебя</span></a>
+      <a href="#community" data-page="community">♧ <span>Клуб и друзья</span></a>
     </nav>
-    <div class="drawer-bottom"><a href="#community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
+    <div class="drawer-bottom"><a href="#community" data-page="community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
   </aside>
   <div id="authModal" class="auth-modal" aria-hidden="true">
     <div class="auth-backdrop" data-close-auth></div>
@@ -60,7 +60,7 @@
         <p class="eyebrow">YOUR PRIVATE CINEMA</p>
         <h1>Что будем<br><em>смотреть?</em></h1>
         <p class="muted">Твоя личная коллекция историй, к которым хочется возвращаться.</p>
-        <div class="search"><input id="search" placeholder="Найти фильм или сериал…"><button id="searchBtn">Найти</button></div>
+        <div class="search-wrap"><img class="search-cat" src="/public/cine-cat.webp" alt="Чёрная кошечка CINÉ CLUB"><div class="search"><input id="search" placeholder="Найти фильм или сериал…" autocomplete="off"><button id="searchBtn">Найти</button></div></div>
         <p class="hero-note">Мур… Каждая история начинается с одного поиска.</p>
       </section>
       <aside class="featured-panel">

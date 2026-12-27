@@ -247,6 +247,42 @@ function recordWatchActivity(item, action) {
   watchHistory=watchHistory.slice(0,40);
   try { localStorage.setItem(HISTORY_KEY,JSON.stringify(watchHistory)); } catch(error) { console.warn('Не удалось сохранить историю:',error); }
 }
+function renderStatistics() {
+  const overview=document.getElementById('statsOverview');
+  if(!overview)return;
+  const watched=items.filter(item=>item.status==='watched').length;
+  const series=items.filter(item=>item.kind==='tv').length;
+  const films=items.filter(item=>item.kind!=='tv').length;
+  const rated=items.filter(item=>Number(item.my_rating)>0);
+  const avg=rated.length?(rated.reduce((sum,item)=>sum+Number(item.my_rating),0)/rated.length).toFixed(1):'—';
+  const cards=[['В кинотеке',items.length,'фильмов и сериалов'],['Просмотрено',watched,'завершённых историй'],['Фильмы / сериалы',films+' / '+series,'в твоей коллекции'],['Средняя оценка',avg,'из 10 · '+rated.length+' оценок']];
+  overview.innerHTML='';
+  cards.forEach(([label,value,note])=>{const card=el('article',undefined,'stats-metric');card.append(el('span',label),el('strong',String(value)),el('small',note));overview.append(card);});
+  const now=new Date();
+  const monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  const season=now.getMonth()>=2&&now.getMonth()<=4?'Весна':now.getMonth()>=5&&now.getMonth()<=7?'Лето':now.getMonth()>=8&&now.getMonth()<=10?'Осень':'Зима';
+  const note=document.getElementById('statsSeasonNote');if(note)note.textContent=season+' '+now.getFullYear()+' · '+monthNames[now.getMonth()]+' — время новых историй.';
+  const genreScores=new Map();
+  items.forEach(item=>(Array.isArray(item.genres)?item.genres:[]).forEach(genre=>{const key=String(genre).trim();if(key)genreScores.set(key,(genreScores.get(key)||0)+(item.status==='watched'||item.status==='favorite'?3:1));}));
+  const genreBox=document.getElementById('statsGenres');genreBox.innerHTML='';
+  const topGenres=[...genreScores.entries()].sort((x,y)=>y[1]-x[1]).slice(0,6);const maxGenre=topGenres[0]?.[1]||1;
+  topGenres.forEach(([name,value])=>{const row=el('div',undefined,'stats-bar-row');const head=el('div',undefined,'stats-bar-head');head.append(el('strong',name),el('span',String(value)));const track=el('div',undefined,'stats-bar-track');const fill=el('span');fill.style.width=(value/maxGenre*100)+'%';track.append(fill);row.append(head,track);genreBox.append(row);});
+  const genreEmpty=document.getElementById('statsGenresEmpty');if(genreEmpty)genreEmpty.hidden=topGenres.length>0;
+  const ratingBox=document.getElementById('statsRatings');ratingBox.innerHTML='';
+  const ratingCounts=Array.from({length:10},(_,i)=>rated.filter(item=>Number(item.my_rating)===10-i).length);
+  ratingCounts.forEach((value,i)=>{const row=el('div',undefined,'stats-rating-row');row.append(el('span',String(10-i)),el('div',undefined,'stats-rating-track'));const track=row.children[1],fill=el('span');fill.style.width=(rated.length?value/rated.length*100:0)+'%';track.append(fill);row.append(el('small',String(value)));ratingBox.append(row);});
+  const calendar=document.getElementById('statsCalendar');calendar.innerHTML='';
+  const activityDays=new Set(watchHistory.map(entry=>new Date(entry.at).toDateString()));
+  const year=now.getFullYear(),month=now.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+  for(let i=0;i<offset;i++){const blank=el('span',undefined,'stats-day blank');calendar.append(blank);}
+  for(let day=1;day<=days;day++){const date=new Date(year,month,day);const cell=el('span',String(day),'stats-day'+(activityDays.has(date.toDateString())?' active':''));cell.title=date.toLocaleDateString('ru-RU');calendar.append(cell);}
+  const calendarLabel=document.getElementById('statsCalendarLabel');if(calendarLabel)calendarLabel.textContent=monthNames[month]+' '+year;
+  const monthBox=document.getElementById('statsMonths');monthBox.innerHTML='';
+  const monthStats=[];
+  for(let i=5;i>=0;i--){const d=new Date(year,month-i,1);const count=watchHistory.filter(entry=>{const x=new Date(entry.at);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();}).length;monthStats.push({label:d.toLocaleDateString('ru-RU',{month:'short'}),count});}
+  const maxMonth=Math.max(1,...monthStats.map(x=>x.count));
+  monthStats.forEach(stat=>{const col=el('div',undefined,'stats-month-col');const value=el('strong',String(stat.count));const track=el('div',undefined,'stats-month-track');const fill=el('span');fill.style.height=(stat.count/maxMonth*100)+'%';track.append(fill);col.append(value,track,el('small',stat.label));monthBox.append(col);});
+}
 function renderLibraryExtras() {
   const continueBox=document.getElementById('libraryContinue');
   const continueEmpty=document.getElementById('libraryContinueEmpty');
@@ -299,6 +335,7 @@ function render() {
   empty.style.display = shown.length ? 'none' : 'block';
 
   renderLibraryExtras();
+  renderStatistics();
   shown.forEach(item => {
     const card = el('article', undefined, 'card media-card');
     card.tabIndex = 0;
@@ -1282,12 +1319,12 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   shade?.addEventListener('click',shut);
   drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
     const page=link.dataset.page||'home';
-    const pageClasses=['page-library','page-community','page-genres','page-collections'];
+    const pageClasses=['page-library','page-community','page-genres','page-collections','page-stats'];
     document.body.classList.remove(...pageClasses);
-    if(page==='library'||page==='community'||page==='genres'||page==='collections'){
+    if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'){
       event.preventDefault();
       document.body.classList.add('page-'+page);
-      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage'})[page]);
+      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage',stats:'statisticsPage'})[page]);
       shut();window.scrollTo({top:0,behavior:'smooth'});
       if(page==='genres')loadDiscoveryGenres();
       if(page==='collections')setupArrowCarousel('#collectionResults');

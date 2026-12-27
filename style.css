@@ -975,3 +975,15 @@ body.page-genres #genrePage #genreResults > article.media-card .action{width:100
   body.page-genres #genrePage #genreResults{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 7px!important}
 }
 @media(max-width:380px){body.page-genres #genrePage #genreResults{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
+/* CATALOG v34: slightly larger posters while keeping the full-width wall */
+@media(min-width:1401px){
+  body.page-genres #genrePage #genreResults{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:17px 13px!important}
+}
+@media(min-width:1101px) and (max-width:1400px){
+  body.page-genres #genrePage #genreResults{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:16px 12px!important}
+}
+@media(min-width:851px) and (max-width:1100px){
+  body.page-genres #genrePage #genreResults{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:15px 10px!important}
+}

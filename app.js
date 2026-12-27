@@ -648,6 +648,7 @@ async function loadDiscoveryGenres(){
     discoveryGenresLoaded=true;
     renderGenreChips();
     loadGenreResults();
+    loadRussianReleases();
   }catch(error){showMessage(target,'Жанры пока недоступны. Попробуй обновить страницу.');console.error(error);}
 }
 function renderGenreChips(){
@@ -683,6 +684,30 @@ function renderDetailedThemes(){
 }
 let genrePageNumber=1;
 let genreTotalPages=1;
+
+async function loadRussianReleases(){
+  const target=document.getElementById('russianReleases');
+  const title=document.getElementById('russianReleasesTitle');
+  const caption=document.getElementById('russianReleasesCaption');
+  if(!target)return;
+  if(title)title.textContent=discoveryType==='tv'?'Новые российские сериалы':'Российские новинки';
+  if(caption)caption.textContent=discoveryType==='tv'?'Новые сериалы российского производства':'Свежие фильмы российского производства';
+  target.innerHTML='<p class="muted">Подбираем свежие российские релизы…</p>';
+  try{
+    const params=new URLSearchParams({type:discoveryType,sort:'ru_new',country:'RU',page:'1'});
+    const response=await fetch('/api/discover?'+params.toString(),{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось загрузить российские новинки');
+    const results=(data.results||[]).slice(0,8);
+    target.innerHTML='';
+    if(!results.length){showMessage(target,'Пока нет доступных российских новинок.');return;}
+    results.forEach(media=>createMediaCard(media,target));
+  }catch(error){
+    console.error('Russian releases error:',error);
+    showMessage(target,'Не удалось загрузить российские новинки. Попробуй позже.');
+  }
+}
+
 async function loadGenreResults(append=false){
   const target=document.getElementById('genreResults');
   const more=document.getElementById('genreLoadMore');
@@ -753,7 +778,7 @@ function setupDiscoveryCarousels(){
 document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEventListener('click',()=>{
   discoveryType=button.dataset.discoveryType;selectedGenre=null;selectedTheme=null;genrePageNumber=1;
   document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
-  renderGenreChips();loadGenreResults();
+  renderGenreChips();loadGenreResults();loadRussianReleases();
 }));
 ['catalogSort','catalogYear','catalogCountry','catalogRating'].forEach(id=>{
   const control=document.getElementById(id);

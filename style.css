@@ -264,3 +264,15 @@ body.page-library #librarySection,body.page-community .social-section{scroll-mar
 .search-wrap .search{top:61px;left:0;right:0;z-index:3}
 .search-wrap .search input{padding-left:165px!important}
 @media(max-width:760px){.search-wrap{padding-top:52px;min-height:125px}.search-cat{width:155px;max-width:44%;left:3px;top:-12px}.search-wrap .search{top:50px;left:0;right:0}.search-wrap .search input{padding-left:112px!important}}
+
+
+/* Personal controls inside the immersive film page */
+.personal-film-panel{padding:26px 7vw;background:var(--surface-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.personal-film-panel h3{letter-spacing:.08em;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--pink)}
+.personal-film-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px}
+.personal-film-controls label{display:grid;gap:7px;color:var(--muted);font-size:12px}
+.personal-film-controls select,.personal-film-controls textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);padding:11px 12px;font:inherit}
+.personal-film-controls textarea{grid-column:1/-1;min-height:100px;resize:vertical;line-height:1.55}
+.personal-film-controls label:nth-child(3){grid-column:1/-1}
+.personal-film-controls .action{justify-self:start}
+@media(max-width:600px){.personal-film-controls{grid-template-columns:1fr}.personal-film-controls label:nth-child(3),.personal-film-controls textarea{grid-column:1}.personal-film-panel{padding:24px 22px}}

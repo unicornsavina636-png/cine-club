@@ -414,3 +414,52 @@ body.page-genres main,body.page-collections main{min-height:75vh}
  .search-wrap .search input{font-size:14px;padding:14px 15px!important}
  .search-wrap .search button{padding:0 16px;font-size:13px}
 }
+
+
+/* Full-width Kinopoisk-style genre catalog */
+.genre-page.discovery-page{width:100%;max-width:none;margin:0;padding:38px clamp(22px,4.2vw,72px) 90px}
+.catalog-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin:0 0 30px}
+.catalog-heading h1{font:500 clamp(38px,5vw,62px)/1.05 'Playfair Display',serif;letter-spacing:-.035em;margin:8px 0 10px}
+.catalog-heading p.muted{max-width:720px;font-size:14px;line-height:1.6;margin:0}
+.catalog-heading .genre-type-tabs{flex:0 0 auto;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}
+.catalog-heading .genre-type-tabs .tab{min-width:110px}
+.genre-page .genre-discovery{max-width:none;width:100%;padding:0;border:0;border-radius:0;background:transparent}
+.genre-page .genre-toolbar{display:grid;gap:13px;padding:20px 0 23px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.catalog-filter-label{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--muted)}
+.genre-page .genre-chips{display:flex;flex-wrap:wrap;gap:9px;overflow:visible;padding:0}
+.genre-page .genre-chips .tab,.genre-page .genre-theme-chips .tab{padding:10px 17px;border-radius:999px;font-size:12px;white-space:nowrap}
+.genre-page .genre-chips .tab{background:var(--surface-soft);border-color:var(--line)}
+.genre-page .genre-chips .tab.active{background:var(--wine);border-color:var(--wine);color:#fff}
+.genre-page .genre-themes{padding:4px 0 0}
+.genre-page .genre-themes-title{font-size:10px;font-weight:700;letter-spacing:.16em;margin:3px 0 11px}
+.genre-page .genre-theme-chips{display:flex;flex-wrap:wrap;gap:8px}
+.genre-page .genre-theme-chips .tab{background:color-mix(in srgb,var(--wine) 9%,var(--panel));border-color:color-mix(in srgb,var(--wine) 32%,var(--line))}
+.catalog-feed-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:30px 0 20px}
+.catalog-feed-head h2{font:500 clamp(24px,3vw,34px)/1.15 'Playfair Display',serif;margin:5px 0 0}
+.catalog-feed-head>span{font-size:11px;color:var(--muted);text-align:right}
+.genre-results-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 17px;width:100%;align-items:start}
+.genre-results-grid>.card{min-width:0;width:100%;padding:10px;border-radius:16px;background:linear-gradient(155deg,var(--panel),var(--surface-soft));border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.genre-results-grid>.card:hover{transform:translateY(-4px);border-color:var(--pink)}
+.genre-results-grid>.card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.genre-results-grid>.card h3{font-size:14px;line-height:1.35;min-height:38px;margin:0 0 6px}
+.genre-results-grid>.card p{font-size:11px;line-height:1.45;margin:5px 0}
+.genre-results-grid>.card .action{width:100%;margin-top:8px;padding:10px 8px;font-size:11px}
+.genre-results-grid>.muted{grid-column:1/-1;padding:26px 0}
+.genre-load-more{display:block;margin:34px auto 0;padding:13px 30px;border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);color:var(--text);font:600 12px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.genre-load-more:hover{background:var(--wine);border-color:var(--wine);color:#fff}
+.genre-load-more[hidden]{display:none}
+@media(max-width:1250px){.genre-results-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:950px){.genre-results-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){
+ .genre-page.discovery-page{padding:28px 17px 65px}
+ .catalog-heading{align-items:flex-start;flex-direction:column;gap:20px}
+ .catalog-heading .genre-type-tabs{width:100%}
+ .catalog-heading .genre-type-tabs .tab{flex:1}
+ .genre-page .genre-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px;scrollbar-width:thin}
+ .genre-page .genre-theme-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}
+ .catalog-feed-head{align-items:flex-start;flex-direction:column;gap:6px;margin:25px 0 16px}
+ .catalog-feed-head>span{text-align:left}
+ .genre-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}
+ .genre-results-grid>.card{padding:8px;border-radius:13px}
+ .genre-results-grid>.card h3{font-size:12px;min-height:32px}
+}

@@ -200,6 +200,41 @@ function poster(node, url, title) {
   node.append(img);
 }
 
+
+
+// Lightweight taste-based recommendations from the currently loaded popular titles.
+// Recommendations only become personalized when the library contains genre information.
+let latestTrending = [];
+function renderPersonalRecommendations(candidates) {
+  const box = document.getElementById('personalRecommendations');
+  if (!box) return;
+  const taste = new Map();
+  items.forEach(item => {
+    const weight = item.status === 'watched' || item.status === 'favorite' ? 3 : item.status === 'watching' ? 2 : 1;
+    (Array.isArray(item.genres) ? item.genres : []).forEach(genre => {
+      const key = String(genre).trim().toLowerCase();
+      if (key) taste.set(key, (taste.get(key) || 0) + weight);
+    });
+  });
+  const preferences = [...taste.entries()].sort((a,b) => b[1]-a[1]).map(([genre]) => genre);
+  box.innerHTML = '';
+  if (!preferences.length) {
+    showMessage(box, 'Добавь несколько фильмов в кинотеку — и мы начнём подбирать истории по твоим жанрам.');
+    return;
+  }
+  const ranked = (candidates || latestTrending).map(media => {
+    const genres = (Array.isArray(media.genres) ? media.genres : []).map(value => String(value).trim().toLowerCase());
+    const score = genres.reduce((sum, genre) => sum + (taste.get(genre) || 0), 0);
+    return {media,score};
+  }).filter(entry => entry.score > 0 && !isAlreadySaved(entry.media.id, entry.media.media_type === 'tv' ? 'tv' : 'movie'))
+    .sort((a,b) => b.score-a.score).slice(0,4);
+  if (!ranked.length) {
+    showMessage(box, 'Пока не нашли совпадений среди популярных фильмов. Добавляй фильмы и оценки — подборка станет точнее.');
+    return;
+  }
+  ranked.forEach(entry => createMediaCard(entry.media,box));
+}
+
 function render() {
   if (!results || !empty) return;
   const shown = items.filter(item => filter === 'all' || item.status === filter);
@@ -263,6 +298,7 @@ function render() {
 
   empty.style.display = shown.length ? 'none' : 'block';
   if (count) count.textContent = items.length + ' записей';
+  renderPersonalRecommendations(latestTrending);
 }
 
 function showMessage(container, message) {
@@ -341,7 +377,9 @@ async function search() {
       showMessage(trending, 'Ничего не найдено. Попробуй другое название.');
       return;
     }
+    latestTrending = found;
     found.forEach(media => createMediaCard(media, trending));
+    renderPersonalRecommendations(found);
   } catch (error) {
     console.error('Ошибка поиска:', error);
     showMessage(trending, 'Не удалось выполнить поиск: ' + error.message);
@@ -656,3 +694,27 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   currentTheme = themeOrder[(index + 1) % themeOrder.length];
   applyTheme(currentTheme);
 });
+
+
+// Mobile navigation drawer
+(function setupDrawer(){
+  const root=document.body;
+  const toggle=document.getElementById('menuToggle');
+  const close=document.getElementById('drawerClose');
+  const shade=document.getElementById('drawerShade');
+  const drawer=document.getElementById('sideDrawer');
+  const accountAction=document.getElementById('drawerAccountBtn');
+  const accountName=document.getElementById('drawerAccountName');
+  function open(){root.classList.add('drawer-open');drawer?.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');}
+  function shut(){root.classList.remove('drawer-open');drawer?.setAttribute('aria-hidden','true');toggle?.setAttribute('aria-expanded','false');}
+  toggle?.addEventListener('click',open);
+  close?.addEventListener('click',shut);
+  shade?.addEventListener('click',shut);
+  drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',shut));
+  accountAction?.addEventListener('click',()=>{shut();document.getElementById('accountBtn')?.click();});
+  const updateName=()=>{if(accountName)accountName.textContent=currentUser?.email||'Твоё кино-пространство';if(accountAction)accountAction.textContent=currentUser?'Выйти из аккаунта':'Войти в аккаунт';};
+  updateName();
+  const originalUpdate=updateAccountUI;
+  window.updateAccountUI= function(){originalUpdate();updateName();};
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')shut();});
+})();

@@ -549,6 +549,65 @@ function openMediaDetails(media) {
     .then(data=>{if(requestId!==activeMediaRequest)return;renderMediaDetails(data);})
     .catch(error=>{if(requestId!==activeMediaRequest)return;box.innerHTML='';box.append(el('p','Не удалось загрузить подробности: '+error.message,'muted'));});
 }
+
+async function renderFranchiseCollection(data, box) {
+  const collection=data.belongs_to_collection;
+  if(!collection?.id)return;
+  const section=el('section',undefined,'detail-section franchise-section');
+  section.append(el('p','CINÉ CLUB UNIVERSE','eyebrow'),el('h3','Вселенная фильма'));
+  const intro=el('div',undefined,'franchise-intro');
+  if(collection.backdrop_path){const art=el('img');art.src=mediaImage(collection.backdrop_path,'w780');art.alt='';art.loading='lazy';intro.append(art);}
+  const copy=el('div',undefined,'franchise-intro-copy');
+  copy.append(el('span','КИНОКОЛЛЕКЦИЯ','franchise-label'),el('strong',collection.name||'Коллекция фильмов'),el('small','Все части этой истории — в одном месте'));
+  intro.append(copy);section.append(intro);
+  const controls=el('div',undefined,'franchise-controls');
+  const modeLabel=el('label','Порядок просмотра');
+  const mode=el('select');
+  [['release','По выходу'],['story','По хронологии событий']].forEach(([value,label])=>{const option=el('option',label);option.value=value;mode.append(option);});
+  modeLabel.append(mode);controls.append(modeLabel);
+  const progress=el('span','Загружаем список…','franchise-progress');controls.append(progress);
+  const list=el('div',undefined,'franchise-list');
+  section.append(controls,list);box.append(section);
+  try{
+    const response=await fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'Не удалось загрузить коллекцию');
+    const parts=(result.parts||[]).filter(part=>part.release_date||part.title||part.name);
+    const releaseOrder=[...parts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
+    // TMDB supplies release dates, but story chronology is not reliably inferable for every franchise.
+    // Present a second order only when the metadata provides a distinct, meaningful sort key.
+    const storyOrder=[...releaseOrder].sort((a,b)=>Number(a.part_order??a.order??9999)-Number(b.part_order??b.order??9999));
+    const renderList=()=>{
+      list.innerHTML='';
+      const ordered=mode.value==='story'?storyOrder:releaseOrder;
+      const seen=new Set();
+      ordered.forEach((part,index)=>{
+        const id=String(part.id);
+        if(seen.has(id))return;seen.add(id);
+        const row=el('article',undefined,'franchise-item');
+        const posterUrl=part.poster_path?mediaImage(part.poster_path,'w185'):'';
+        if(posterUrl){const image=el('img');image.src=posterUrl;image.alt='';image.loading='lazy';row.append(image);}else row.append(el('div','✦','franchise-placeholder'));
+        const details=el('div',undefined,'franchise-item-copy');
+        const title=part.title||part.name||'Без названия';
+        const date=(part.release_date||'').slice(0,4);
+        details.append(el('span','ЧАСТЬ '+(index+1),'franchise-label'),el('strong',title),el('small',[date,part.runtime?part.runtime+' мин':null].filter(Boolean).join(' · ')||'Дата выхода неизвестна'));
+        row.append(details);
+        if(String(part.id)===String(data.id))row.classList.add('is-current');
+        else{
+          const open=el('button','Открыть','franchise-open');open.type='button';
+          open.addEventListener('click',()=>openMediaDetails({id:part.id,media_type:'movie',title}));
+          row.append(open);
+        }
+        list.append(row);
+      });
+      const watched=ordered.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&item.status==='watched')).length;
+      progress.textContent=watched+' из '+ordered.length+' просмотрено в твоей кинотеке';
+    };
+    mode.addEventListener('change',renderList);renderList();
+    const note=el('p','Порядок «по хронологии» доступен как отдельный режим, когда для частей есть подтверждённые данные. Для коллекций без официальной хронологии используется порядок выхода.','franchise-note');
+    section.append(note);
+  }catch(error){list.append(el('p','Не удалось загрузить коллекцию: '+error.message,'muted'));}
+}
+
 function renderMediaDetails(data) {
   const box=document.getElementById('mediaDetails');if(!box)return;box.innerHTML='';
   const type=data.media_type==='tv'?'tv':'movie', title=data.title||data.name||'Без названия';
@@ -596,6 +655,7 @@ function renderMediaDetails(data) {
     controls.append(statusLabel,ratingLabel,notesLabel,savePersonal);personal.append(controls);
   }
   box.append(personal);
+  if(type==='movie' && data.belongs_to_collection?.id) renderFranchiseCollection(data, box);
   if(type==='tv' && savedItem) renderSeriesProgress(data, savedItem, box);
   const credits=data.credits||{};
   const directors=(credits.crew||[]).filter(p=>p.job==='Director'||p.job==='Creator').slice(0,4);

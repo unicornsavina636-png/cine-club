@@ -1021,6 +1021,42 @@ document.getElementById('profileForm')?.addEventListener('submit',async event=>{
   myProfile=data;paintProfile();profileMessage('Профиль сохранён!');setTimeout(closeProfileEditor,700);
 });
 
+
+async function loadNewReleases(){
+  const target=document.getElementById('newReleases');
+  if(!target)return;
+  showMessage(target,'Подбираем свежие премьеры…');
+  try{
+    const response=await fetch('/api/discover?type=movie&sort=releases',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Ошибка загрузки премьер');
+    const found=(data.results||[]).filter(item=>item.poster_path||item.poster_url).slice(0,14);
+    target.innerHTML='';
+    if(!found.length){showMessage(target,'Свежие премьеры пока не найдены.');return;}
+    found.forEach(media=>createMediaCard(media,target));
+  }catch(error){
+    console.error('Не удалось загрузить премьеры:',error);
+    showMessage(target,'Не удалось загрузить премьеры. Попробуй обновить страницу.');
+  }
+}
+async function loadSeriesPicks(){
+  const target=document.getElementById('seriesPicks');
+  if(!target)return;
+  showMessage(target,'Подбираем популярные сериалы…');
+  try{
+    const response=await fetch('/api/discover?type=tv&sort=popular',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Ошибка загрузки сериалов');
+    const found=(data.results||[]).filter(item=>item.poster_path||item.poster_url).slice(0,14);
+    target.innerHTML='';
+    if(!found.length){showMessage(target,'Популярные сериалы пока не найдены.');return;}
+    found.forEach(media=>createMediaCard(media,target));
+  }catch(error){
+    console.error('Не удалось загрузить сериалы:',error);
+    showMessage(target,'Не удалось загрузить сериалы. Попробуй обновить страницу.');
+  }
+}
+
 render();
 setupDiscoveryCarousels();
 loadTrending();

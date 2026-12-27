@@ -647,55 +647,71 @@ async function loadDiscoveryGenres(){
   }catch(error){showMessage(target,'Жанры пока недоступны. Попробуй обновить страницу.');console.error(error);}
 }
 function renderGenreChips(){
-  const target=document.getElementById('genreChips');if(!target)return;
+  const target=document.getElementById('genreChips');
+  if(!target)return;
   const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
   target.innerHTML='';
   const all=el('button','Все жанры','tab'+(selectedGenre===null?' active':''));
-  all.type='button';all.addEventListener('click',()=>{selectedGenre=null;selectedTheme=null;genrePageNumber=1;renderGenreChips();loadGenreResults();});target.append(all);
+  all.type='button';
+  all.addEventListener('click',()=>{
+    selectedGenre=null;selectedTheme=null;genrePageNumber=1;
+    renderGenreChips();loadGenreResults();
+  });
+  target.append(all);
   genres.forEach(genre=>{
     const button=el('button',genre.name,'tab'+(String(selectedGenre)===String(genre.id)?' active':''));
-    button.type='button';button.addEventListener('click',()=>{selectedGenre=genre.id;selectedTheme=null;genrePageNumber=1;renderGenreChips();loadGenreResults();});target.append(button);
+    button.type='button';
+    button.addEventListener('click',()=>{
+      selectedGenre=genre.id;selectedTheme=null;genrePageNumber=1;
+      renderGenreChips();
+      renderDetailedThemes();
+      loadGenreResults();
+    });
+    target.append(button);
   });
   renderDetailedThemes();
 }
 function renderDetailedThemes(){
   const target=document.getElementById('genreThemes');
   if(!target)return;
-  target.innerHTML='';
+  target.replaceChildren();
+  target.hidden=false;
+  target.style.display='block';
+  target.style.visibility='visible';
   if(selectedGenre===null)return;
   const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
   const genre=genres.find(item=>String(item.id)===String(selectedGenre));
-  if(!genre)return;
+  const genreName=genre?.name||document.querySelector('#genreChips .tab.active')?.textContent||'Жанр';
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
-  const name=normalize(genre.name);
   const aliases={
     'научная фантастика':'Фантастика','фантастика и фэнтези':'Фантастика',
     'мультфильмы':'Мультфильм','анимация':'Мультфильм','приключения':'Приключения',
     'военные':'Военный','военный и политический':'Военный','телевизионный фильм':'Телевизионный фильм',
     'мелодрамы':'Мелодрама','комедии':'Комедия','драмы':'Драма','ужасы':'Ужасы',
     'боевики':'Боевик','криминальные':'Криминал','детективы':'Детектив','триллеры':'Триллер',
-    'семейные':'Семейный','документальные':'Документальный','исторические':'История',
-    'музыкальные':'Музыка','вестерны':'Вестерн'
+    'семейные':'Семейный','документальные':'Документальный','исторические':'История','музыкальные':'Музыка','вестерны':'Вестерн'
   };
-  const key=aliases[name]||genre.name;
+  const key=aliases[normalize(genreName)]||genreName;
   const generic=[
-    ['Популярные истории','popular-stories'],['Современные','modern-stories'],
+    ['Подборка по настроению','popular-stories'],['Современные истории','modern-stories'],
     ['Классика жанра','genre-classics'],['Необычные сюжеты','unusual-stories']
   ];
   const themes=detailedThemes[key]||generic;
-  const heading=el('p','Поджанры · '+genre.name,'genre-themes-title');
+  const heading=el('p','ПОДЖАНРЫ · '+genreName,'genre-themes-title');
   target.append(heading);
   const chips=el('div',undefined,'genre-theme-chips');
-  const all=el('button','Весь жанр','tab'+(selectedTheme===null?' active':''));
-  all.type='button';
-  all.addEventListener('click',()=>{selectedTheme=null;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});
-  chips.append(all);
-  themes.forEach(([label,slug])=>{
-    const button=el('button',label,'tab'+(selectedTheme===slug?' active':''));
+  const makeChip=(label,slug,active,handler)=>{
+    const button=el('button',label,'tab'+(active?' active':''));
     button.type='button';
-    button.addEventListener('click',()=>{selectedTheme=slug;genrePageNumber=1;renderDetailedThemes();loadGenreResults();});
+    button.addEventListener('click',handler);
     chips.append(button);
+  };
+  makeChip('Весь жанр',null,selectedTheme===null,()=>{
+    selectedTheme=null;genrePageNumber=1;renderDetailedThemes();loadGenreResults();
   });
+  themes.forEach(([label,slug])=>makeChip(label,slug,selectedTheme===slug,()=>{
+    selectedTheme=slug;genrePageNumber=1;renderDetailedThemes();loadGenreResults();
+  }));
   target.append(chips);
 }
 let genrePageNumber=1;

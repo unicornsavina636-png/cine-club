@@ -1,4 +1,4 @@
-const CACHE = 'cine-club-v24';
+const CACHE = 'cine-club-v25';
 const ASSETS = ['/', '/index.html', '/style.css', '/app.js', '/public/manifest.webmanifest', '/public/icon.svg', '/public/cine-cat.webp'];
 
 self.addEventListener('install', event => {

@@ -331,3 +331,32 @@ body.page-library #librarySection,body.page-community .social-section{scroll-mar
  .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:148px;padding:9px}
  .genre-discovery{padding:19px 14px;border-radius:18px}
 }
+
+
+/* Arrow-controlled CINÉ CLUB shelves */
+.shelf-controls{display:flex;justify-content:flex-end;gap:9px;margin:-7px 2px 12px;min-height:38px}
+.shelf-arrow{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);font:300 29px/1 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.shelf-arrow:hover:not(:disabled){background:var(--wine);border-color:var(--pink);transform:scale(1.05)}
+.shelf-arrow:disabled{opacity:.28;cursor:default}
+.movie-shelf,#trending,#personalRecommendations{overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-inline:contain}
+.movie-shelf::-webkit-scrollbar,#trending::-webkit-scrollbar,#personalRecommendations::-webkit-scrollbar{display:none}
+.movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:238px;padding:13px;border-radius:19px}
+.movie-shelf>.card img,#trending>.card img,#personalRecommendations>.card img{border-radius:13px}
+.movie-shelf>.card h3,#trending>.card h3,#personalRecommendations>.card h3{font-size:15px;line-height:1.4;min-height:42px}
+.movie-shelf>.card p,#trending>.card p,#personalRecommendations>.card p{font-size:12px;line-height:1.45}
+.movie-shelf>.card .action,#trending>.card .action,#personalRecommendations>.card .action{font-size:12px;padding:11px}
+.genre-chips{flex-wrap:wrap;overflow:visible}
+.genre-chips .tab,.genre-theme-chips .tab{font-size:13px;padding:10px 16px}
+.genre-themes{padding-top:2px}
+.genre-themes-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px}
+.genre-theme-chips{display:flex;flex-wrap:wrap;gap:8px}
+.genre-theme-chips .tab{border-color:color-mix(in srgb,var(--wine) 42%,var(--line));background:color-mix(in srgb,var(--wine) 10%,var(--panel))}
+.genre-theme-chips .tab.active{background:var(--wine);border-color:var(--pink);color:#fff}
+@media(max-width:680px){
+ .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:184px;padding:10px}
+ .shelf-controls{margin:-3px 0 10px}
+ .shelf-arrow{width:38px;height:38px}
+ .genre-chips{flex-wrap:nowrap;overflow-x:auto}
+ .genre-theme-chips{gap:7px}
+ .genre-theme-chips .tab{font-size:12px;padding:9px 12px}
+}

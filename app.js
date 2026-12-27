@@ -594,8 +594,44 @@ async function search() {
 
 let discoveryType='movie';
 let selectedGenre=null;
+let selectedTheme=null;
 let movieGenreList=[];
 let tvGenreList=[];
+const detailedThemes = {
+  'Ужасы': [
+    ['Маньяки и серийные убийцы','serial-killer'],['Слэшеры','slasher'],['Акулы и морские чудовища','sharks'],
+    ['Зомби','zombies'],['Призраки и потустороннее','ghosts'],['Демоны и одержимость','demons'],
+    ['Монстры и мутанты','monsters'],['Психологические ужасы','psychological-horror'],['Ведьмы и проклятия','witches']
+  ],
+  'Боевик': [
+    ['Рукопашные бои','martial-arts'],['Шпионы и агенты','espionage'],['Ограбления','heists'],
+    ['Месть','revenge'],['Выживание','survival-action'],['Военные операции','military-action']
+  ],
+  'Криминал': [
+    ['Мафия и банды','mafia'],['Детективные расследования','detective'],['Ограбления','heists'],
+    ['Серийные убийцы','serial-killer'],['Полицейские истории','police']
+  ],
+  'Фантастика': [
+    ['Космос и другие планеты','space'],['Пришельцы','aliens'],['Путешествия во времени','time-travel'],
+    ['Постапокалипсис','post-apocalyptic'],['Антиутопии','dystopia'],['Искусственный интеллект','artificial-intelligence']
+  ],
+  'Фэнтези': [
+    ['Магия и волшебство','magic'],['Драконы','dragons'],['Мифология','mythology'],
+    ['Тёмное фэнтези','dark-fantasy'],['Ведьмы и колдовство','witches']
+  ],
+  'Мелодрама': [
+    ['Подростковая любовь','teen-romance'],['Романтические комедии','romantic-comedy'],
+    ['Запретная любовь','forbidden-love'],['Трагическая любовь','tragic-romance']
+  ],
+  'Триллер': [
+    ['Психологические','psychological-thriller'],['Выживание','survival-action'],
+    ['Заговоры и преследование','conspiracy'],['Похищения','kidnapping']
+  ],
+  'Приключения': [
+    ['Путешествия и экспедиции','adventure-travel'],['Острова и джунгли','jungle'],
+    ['Сокровища и поиски','treasure-hunt'],['Выживание','survival-action']
+  ]
+};
 async function loadDiscoveryGenres(){
   const target=document.getElementById('genreChips');
   if(!target)return;
@@ -613,53 +649,82 @@ function renderGenreChips(){
   const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
   target.innerHTML='';
   const all=el('button','Все жанры','tab'+(selectedGenre===null?' active':''));
-  all.type='button';all.addEventListener('click',()=>{selectedGenre=null;renderGenreChips();loadGenreResults();});target.append(all);
+  all.type='button';all.addEventListener('click',()=>{selectedGenre=null;selectedTheme=null;renderGenreChips();loadGenreResults();});target.append(all);
   genres.forEach(genre=>{
     const button=el('button',genre.name,'tab'+(String(selectedGenre)===String(genre.id)?' active':''));
-    button.type='button';button.addEventListener('click',()=>{selectedGenre=genre.id;renderGenreChips();loadGenreResults();});target.append(button);
+    button.type='button';button.addEventListener('click',()=>{selectedGenre=genre.id;selectedTheme=null;renderGenreChips();loadGenreResults();});target.append(button);
   });
+  renderDetailedThemes();
+}
+function renderDetailedThemes(){
+  const target=document.getElementById('genreThemes');if(!target)return;
+  target.innerHTML='';
+  if(selectedGenre===null)return;
+  const genres=discoveryType==='tv'?tvGenreList:movieGenreList;
+  const genre=genres.find(item=>String(item.id)===String(selectedGenre));
+  const themes=genre?detailedThemes[genre.name]:null;
+  if(!themes||!themes.length)return;
+  const heading=el('p','Выбери поджанр или тему','genre-themes-title');
+  target.append(heading);
+  const chips=el('div',undefined,'genre-theme-chips');
+  const all=el('button','Весь жанр','tab'+(selectedTheme===null?' active':''));
+  all.type='button';all.addEventListener('click',()=>{selectedTheme=null;renderDetailedThemes();loadGenreResults();});chips.append(all);
+  themes.forEach(([label,slug])=>{
+    const button=el('button',label,'tab'+(selectedTheme===slug?' active':''));
+    button.type='button';button.addEventListener('click',()=>{selectedTheme=slug;renderDetailedThemes();loadGenreResults();});chips.append(button);
+  });
+  target.append(chips);
 }
 async function loadGenreResults(){
   const target=document.getElementById('genreResults');if(!target)return;
-  showMessage(target,'Подбираем фильмы…');
+  showMessage(target,selectedTheme?'Подбираем истории по выбранной теме…':'Подбираем фильмы…');
   try{
     const params=new URLSearchParams({type:discoveryType,sort:'popular'});
     if(selectedGenre!==null)params.set('genre',String(selectedGenre));
+    if(selectedTheme)params.set('theme',selectedTheme);
     const response=await fetch('/api/discover?'+params.toString(),{cache:'no-store'});
     const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить подборку');
     target.innerHTML='';
-    const results=(data.results||[]).slice(0,14);
-    if(!results.length){showMessage(target,'В этой категории пока нет подходящих историй.');return;}
+    const results=(data.results||[]).slice(0,18);
+    if(!results.length){showMessage(target,'В этой теме пока нет подходящих историй. Попробуй соседний поджанр.');return;}
     results.forEach(media=>createMediaCard(media,target));
   }catch(error){console.error('Genre discovery error:',error);showMessage(target,'Не удалось загрузить подборку. Попробуй ещё раз.');}
 }
-async function loadNewReleases(){
-  const target=document.getElementById('newReleases');if(!target)return;
-  try{
-    const response=await fetch('/api/discover?type=movie&sort=releases',{cache:'no-store'});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка загрузки премьер');
-    target.innerHTML='';const results=(data.results||[]).slice(0,14);
-    if(!results.length){showMessage(target,'Пока нет доступных премьер.');return;}
-    results.forEach(media=>createMediaCard(media,target));
-  }catch(error){console.error('New releases error:',error);showMessage(target,'Премьеры временно недоступны.');}
+function setupArrowCarousel(selector){
+  document.querySelectorAll(selector).forEach(track=>{
+    if(track.dataset.arrowCarousel==='ready')return;
+    track.dataset.arrowCarousel='ready';
+    const controls=el('div',undefined,'shelf-controls');
+    const previous=el('button','‹','shelf-arrow shelf-arrow-prev');
+    const next=el('button','›','shelf-arrow shelf-arrow-next');
+    previous.type=next.type='button';
+    previous.setAttribute('aria-label','Листать назад');
+    next.setAttribute('aria-label','Листать вперёд');
+    const update=()=>{
+      const max=track.scrollWidth-track.clientWidth;
+      previous.disabled=track.scrollLeft<=3;
+      next.disabled=track.scrollLeft>=max-3;
+      controls.classList.toggle('is-scrollable',max>8);
+    };
+    previous.addEventListener('click',()=>track.scrollBy({left:-Math.max(track.clientWidth*.82,260),behavior:'smooth'}));
+    next.addEventListener('click',()=>track.scrollBy({left:Math.max(track.clientWidth*.82,260),behavior:'smooth'}));
+    track.addEventListener('scroll',update,{passive:true});
+    controls.append(previous,next);
+    track.parentElement.insertBefore(controls,track);
+    requestAnimationFrame(update);
+    window.addEventListener('resize',update);
+  });
 }
-async function loadSeriesPicks(){
-  const target=document.getElementById('seriesPicks');if(!target)return;
-  try{
-    const response=await fetch('/api/trending',{cache:'no-store'});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка загрузки сериалов');
-    const results=(data.results||[]).filter(media=>media.media_type==='tv').slice(0,14);
-    target.innerHTML='';
-    if(!results.length){showMessage(target,'Популярные сериалы пока недоступны.');return;}
-    results.forEach(media=>createMediaCard(media,target));
-  }catch(error){console.error('Series picks error:',error);showMessage(target,'Не удалось загрузить сериалы.');}
+function setupDiscoveryCarousels(){
+  setupArrowCarousel('.movie-shelf');
+  setupArrowCarousel('#trending');
+  setupArrowCarousel('#personalRecommendations');
 }
 document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEventListener('click',()=>{
-  discoveryType=button.dataset.discoveryType;selectedGenre=null;
+  discoveryType=button.dataset.discoveryType;selectedGenre=null;selectedTheme=null;
   document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
   renderGenreChips();loadGenreResults();
 }));
-
 async function loadTrending() {
   try {
     const response = await fetch('/api/trending', { cache: 'no-store' });
@@ -927,6 +992,7 @@ document.getElementById('profileForm')?.addEventListener('submit',async event=>{
 });
 
 render();
+setupDiscoveryCarousels();
 loadTrending();
 loadNewReleases();
 loadSeriesPicks();

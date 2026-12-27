@@ -780,3 +780,27 @@ body.page-genres main,body.page-collections main{min-height:75vh}
     gap:12px 9px!important;
   }
 }
+
+
+/* Clear, always-visible subgenre panel after a genre is selected */
+.genre-page #genreThemes.has-subgenres{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;
+  margin-top:15px!important;padding:16px 18px 17px!important;
+  border:1px solid color-mix(in srgb,var(--wine) 38%,var(--line))!important;
+  border-radius:16px!important;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--wine) 13%,var(--panel)),var(--panel))!important;
+}
+.genre-page .genre-themes-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.genre-page .genre-themes-heading .genre-themes-title{margin:0!important;color:var(--pink)!important;font-size:10px!important;font-weight:800;letter-spacing:.16em}
+.genre-page .genre-themes-current{font-size:13px;font-weight:700;color:var(--text)}
+.genre-page #genreThemes .genre-theme-chips{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}
+.genre-page #genreThemes .genre-theme-chips .tab{display:inline-flex!important;align-items:center;justify-content:center;min-height:36px;padding:9px 14px!important;border-radius:999px!important;white-space:normal!important;line-height:1.2}
+.genre-page #genreThemes .genre-theme-chips .tab.active{background:var(--wine)!important;border-color:var(--pink)!important;color:#fff!important}
+@media(max-width:680px){
+ .genre-page #genreThemes.has-subgenres{margin-top:11px!important;padding:13px 11px!important}
+ .genre-page .genre-themes-heading{gap:7px;margin-bottom:9px}
+ .genre-page .genre-themes-current{font-size:12px}
+ .genre-page #genreThemes .genre-theme-chips{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
+ .genre-page #genreThemes .genre-theme-chips .tab{min-height:32px;padding:8px 10px!important;font-size:11px!important}
+}

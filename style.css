@@ -701,3 +701,13 @@ body.page-genres main,body.page-collections main{min-height:75vh}
   .genre-page .genre-results-grid>.card {padding:6px!important}
   .genre-page .genre-results-grid>.card h3 {font-size:11px!important}
 }
+
+/* Subgenre chooser must remain visible after selecting a genre */
+.genre-page #genreThemes:not(:empty){display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+.genre-page #genreThemes .genre-theme-chips{display:flex!important;visibility:visible!important;opacity:1!important}
+.genre-page #genreThemes .genre-theme-chips .tab{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+@media(max-width:680px){
+ .genre-page #genreThemes:not(:empty){width:100%!important;min-width:0!important;overflow:hidden!important}
+ .genre-page #genreThemes .genre-theme-chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;padding-bottom:9px!important}
+ .genre-page #genreThemes .genre-theme-chips .tab{flex:0 0 auto!important}
+}

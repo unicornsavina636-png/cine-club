@@ -1174,3 +1174,11 @@ body.page-stats main> #home,body.page-stats main>#trendingSection,body.page-stat
 .franchise-open:hover{border-color:var(--pink);color:var(--pink)}
 .franchise-note{font-size:10px;color:var(--muted);line-height:1.55;margin-top:12px}
 @media(max-width:600px){.franchise-intro{gap:4px}.franchise-intro>img{width:34%;min-height:105px}.franchise-intro-copy{padding:12px}.franchise-controls{align-items:flex-start;flex-direction:column}.franchise-item{gap:9px;padding:8px}.franchise-open{padding:7px 8px}}
+
+
+/* Offline mode status */
+.offline-status{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 14px;background:rgba(83,48,65,.96);color:#fff;font-size:11px;letter-spacing:.03em;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px)}
+.offline-status[hidden]{display:none}
+.offline-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#e8a7b9;box-shadow:0 0 10px rgba(232,167,185,.65)}
+.offline-status.is-pending{background:rgba(75,67,48,.96)}
+.offline-status.is-pending .offline-status-dot{background:#e8c77d;box-shadow:0 0 10px rgba(232,199,125,.55)}

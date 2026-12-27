@@ -321,7 +321,7 @@ function addMediaToLibrary(media, button) {
   save();
   if(button){button.textContent='Добавлено ✓';button.disabled=true;}
 }
-function mediaImage(path, size='w500') { return path ? '/api/poster?path=' + encodeURIComponent('/' + size + path) : ''; }
+function mediaImage(path, size='w500') { return path ? '/api/poster?path=' + encodeURIComponent(path) + '&size=' + encodeURIComponent(size) : ''; }
 function openMediaDetails(media) {
   const modal=document.getElementById('mediaModal'), box=document.getElementById('mediaDetails');
   if(!modal||!box)return;

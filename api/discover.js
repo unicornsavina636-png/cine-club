@@ -43,7 +43,8 @@ module.exports = async (req, res) => {
     'world-news':'world news','politics':'politics','culture-documentary':'culture documentary',
     'travel-show':'travel show','cooking-show':'cooking show','competition-show':'competition show',
     'dating-show':'dating show','love-triangle':'love triangle','interview-show':'interview show',
-    'talk-comedy':'talk show comedy'
+    'talk-comedy':'talk show comedy',
+    'popular-stories':'popular', 'modern-stories':'modern', 'genre-classics':'classic', 'unusual-stories':'unusual'
   };
   const theme = req.query.theme ? String(req.query.theme) : '';
   if (genre && !/^\d{1,5}$/.test(genre)) return res.status(400).json({ error: 'Invalid genre id' });

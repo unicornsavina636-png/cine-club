@@ -29,6 +29,8 @@
       <a href="#trendingSection" data-page="home">✦ <span>Исследовать</span></a>
       <a href="#librarySection" data-page="library">▣ <span>Моя кинотека</span></a>
       <a href="#recommendSection" data-page="home">♡ <span>Для тебя</span></a>
+      <a href="#genrePage" data-page="genres">✧ <span>Категории</span></a>
+      <a href="#collectionsPage" data-page="collections">▤ <span>Коллекции</span></a>
       <a href="#community" data-page="community">♧ <span>Клуб и друзья</span></a>
     </nav>
     <div class="drawer-bottom"><a href="#community" data-page="community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
@@ -79,7 +81,15 @@
         <div class="section-head"><div><p class="eyebrow">SERIES TO BINGE</p><h2>Сериалы, которые смотрят</h2></div><span>Популярные истории на несколько вечеров</span></div>
         <div id="seriesPicks" class="movie-shelf"><p class="muted">Загружаем сериалы…</p></div>
       </section>
-      <section id="genreSection" class="discovery-section genre-discovery">
+
+    <section id="recommendSection" class="recommend-section">
+      <div class="section-head"><div><p class="eyebrow">A LITTLE CINEMA MAGIC</p><h2>Подобрано для тебя</h2></div><span class="recommend-caption">На основе твоей кинотеки</span></div>
+      <div id="personalRecommendations" class="grid"><p class="muted">Добавь фильмы в кинотеку — и здесь появятся рекомендации по твоим вкусам.</p></div>
+    </section>
+
+    <section id="genrePage" class="discovery-page genre-page">
+      <div class="page-intro"><p class="eyebrow">FIND YOUR MOOD</p><h1>Категории кино</h1><p class="muted">Выбирай жанр, а затем уточняй настроение — от маньяков и акул до магии и космоса.</p></div>
+            <section id="genreSection" class="genre-discovery">
         <div class="section-head"><div><p class="eyebrow">FIND YOUR MOOD</p><h2>Выбирай по жанру</h2></div><span>Найди историю под настроение</span></div>
         <div class="genre-toolbar">
           <div class="genre-type-tabs" role="group" aria-label="Тип контента">
@@ -91,9 +101,21 @@
         </div>
         <div id="genreResults" class="movie-shelf"><p class="muted">Выбери жанр — и откроется подборка.</p></div>
       </section>
-    <section id="recommendSection" class="recommend-section">
-      <div class="section-head"><div><p class="eyebrow">A LITTLE CINEMA MAGIC</p><h2>Подобрано для тебя</h2></div><span class="recommend-caption">На основе твоей кинотеки</span></div>
-      <div id="personalRecommendations" class="grid"><p class="muted">Добавь фильмы в кинотеку — и здесь появятся рекомендации по твоим вкусам.</p></div>
+    </section>
+    <section id="collectionsPage" class="discovery-page collections-page">
+      <div class="page-intro"><p class="eyebrow">CURATED CINEMA WORLDS</p><h1>Коллекции</h1><p class="muted">Готовые киноподборки по настроению, сюжетам и целым мирам. Открывай коллекцию, чтобы увидеть фильмы.</p></div>
+      <div class="collection-grid">
+        <button class="collection-tile collection-horror" type="button" data-collection-theme="serial-killer"><span class="collection-kicker">DARK & DANGEROUS</span><strong>Архив кошмаров</strong><small>Маньяки, слэшеры и истории, от которых не уснуть</small></button>
+        <button class="collection-tile collection-sea" type="button" data-collection-theme="sharks"><span class="collection-kicker">DEEP BLUE</span><strong>Глубина страха</strong><small>Акулы, морские чудовища и океанские ловушки</small></button>
+        <button class="collection-tile collection-magic" type="button" data-collection-theme="magic"><span class="collection-kicker">BEYOND REALITY</span><strong>Миры магии</strong><small>Волшебство, заклинания и невозможные миры</small></button>
+        <button class="collection-tile collection-space" type="button" data-collection-theme="space"><span class="collection-kicker">INTO THE UNKNOWN</span><strong>За пределами Земли</strong><small>Космос, другие планеты и неизвестность</small></button>
+        <button class="collection-tile collection-undead" type="button" data-collection-theme="zombies"><span class="collection-kicker">THE LAST DAYS</span><strong>После конца света</strong><small>Зомби, эпидемии и борьба за выживание</small></button>
+        <button class="collection-tile collection-ghosts" type="button" data-collection-theme="ghosts"><span class="collection-kicker">HAUNTED STORIES</span><strong>По ту сторону</strong><small>Призраки, проклятия и потустороннее</small></button>
+      </div>
+      <section class="collection-results-wrap" id="collectionResultsWrap" hidden>
+        <div class="section-head"><div><p class="eyebrow">SELECTED COLLECTION</p><h2 id="collectionResultsTitle">Подборка</h2></div><button id="collectionBack" class="tab" type="button">Все коллекции</button></div>
+        <div id="collectionResults" class="movie-shelf"></div>
+      </section>
     </section>
     <section id="librarySection">
       <div class="section-head"><h2>Моя кинотека</h2><span id="count">0 записей</span></div>

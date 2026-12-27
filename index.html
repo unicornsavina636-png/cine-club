@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=38">
+  <link rel="stylesheet" href="/style.css?v=39">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -164,6 +164,29 @@
         <div class="section-head"><div><p class="eyebrow">RECENT MONTHS</p><h2>Твой ритм просмотра</h2></div></div>
         <div id="statsMonths" class="stats-months"></div>
       </section>
+
+      <section class="wrapped-section" id="wrappedSection">
+        <div class="wrapped-topline"><span>THE YEAR, DIRECTED BY YOU</span><label for="wrappedYear">Год <select id="wrappedYear"><option value="2026">2026</option><option value="2025">2025</option></select></label></div>
+        <div class="wrapped-cover">
+          <div class="wrapped-cover-copy"><p class="eyebrow">CINÉ CLUB ORIGINAL PRESENTS</p><h2>CINÉ CLUB<br><em>WRAPPED</em></h2><p id="wrappedCoverNote">Твой год. Твои истории. Твой главный жанр.</p></div>
+          <div class="wrapped-cover-mark" aria-hidden="true">✦</div>
+          <span class="wrapped-cover-year" id="wrappedCoverYear">2026</span>
+        </div>
+        <div id="wrappedEmpty" class="wrapped-empty" hidden><strong>Эта история ещё пишется.</strong><p>Отмечай просмотренные фильмы и серии в течение года — здесь появятся твои персональные итоги.</p></div>
+        <div id="wrappedContent">
+          <div class="wrapped-metrics" id="wrappedMetrics"></div>
+          <div class="wrapped-feature-grid">
+            <article class="wrapped-feature wrapped-feature-dark" id="wrappedTopFilm"><span class="wrapped-kicker">ТВОЯ ГЛАВНАЯ ИСТОРИЯ</span><strong>—</strong><small>Самый частый просмотр за год</small></article>
+            <article class="wrapped-feature" id="wrappedTopGenre"><span class="wrapped-kicker">ТВОЙ ЖАНР ГОДА</span><strong>—</strong><small>Жанр, который чаще встречался в твоей кинотеке</small></article>
+          </div>
+          <div class="wrapped-columns">
+            <section class="wrapped-panel"><p class="wrapped-kicker">YOUR CINEMA TASTE</p><h3>Жанры твоего года</h3><div id="wrappedGenres" class="wrapped-genre-list"></div></section>
+            <section class="wrapped-panel"><p class="wrapped-kicker">THE PEOPLE BEHIND THE STORIES</p><h3>Лица твоего кино</h3><div class="wrapped-people"><div><small>АКТЁР ГОДА</small><strong id="wrappedActor">Собираем фильмографию…</strong></div><div><small>РЕЖИССЁР ГОДА</small><strong id="wrappedDirector">Собираем фильмографию…</strong></div></div></section>
+          </div>
+          <section class="wrapped-month-panel"><div><p class="wrapped-kicker">YOUR PEAK MOMENT</p><h3>Самый кинематографичный месяц</h3><p id="wrappedPeakMonth">—</p></div><div class="wrapped-month-visual" aria-hidden="true">✧</div></section>
+          <p class="wrapped-disclaimer">Итоги основаны на истории активности CINÉ CLUB на этом устройстве (до 40 последних событий). Актёры и режиссёры определяются по фильмам и сериалам, отмеченным в выбранном году.</p>
+        </div>
+      </section>
       <p class="stats-footnote">Статистика строится по данным твоей кинотеки и активности на этом устройстве. Чем чаще отмечаешь просмотр и серии, тем точнее картина.</p>
     </section>
     <section id="librarySection">
@@ -247,6 +270,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=38"></script>
+  <script src="/app.js?v=39"></script>
 </body>
 </html>

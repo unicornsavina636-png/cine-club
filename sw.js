@@ -1,5 +1,5 @@
-const CACHE = 'cine-club-v5';
-const ASSETS = ['/', '/index.html', '/style.css', '/app.js', '/public/manifest.webmanifest', '/public/icon.svg'];
+const CACHE = 'cine-club-v6';
+const ASSETS = ['/', '/index.html', '/style.css', '/app.js', '/public/manifest.webmanifest', '/public/icon.svg', '/public/cine-cat.webp'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request));
     return;
   }
-  if (['/', '/index.html', '/app.js', '/style.css', '/public/manifest.webmanifest', '/public/icon.svg'].includes(url.pathname)) {
+  if (['/', '/index.html', '/app.js', '/style.css', '/public/manifest.webmanifest', '/public/icon.svg', '/public/cine-cat.webp'].includes(url.pathname)) {
     event.respondWith((async () => {
       try {
         const response = await fetch(request, { cache: 'no-store' });

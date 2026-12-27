@@ -96,16 +96,29 @@ function dbItem(item) {
     series_progress: item.kind === 'tv' ? (item.series_progress || {}) : {}
   };
 }
+const SYNC_PENDING_KEY = 'cine-club-sync-pending-v1';
 async function syncLibrary() {
   if (!supabaseClient || !currentUser) return;
+  if (!navigator.onLine) {
+    localStorage.setItem(SYNC_PENDING_KEY, '1');
+    return;
+  }
   const payload = items.filter(item => item.tmdb_id).map(dbItem);
-  if (!payload.length) return;
-  const { error } = await supabaseClient.from('library_items').upsert(payload, {
-    onConflict: 'user_id,tmdb_id,media_type'
-  });
-  if (error) {
+  if (!payload.length) {
+    localStorage.removeItem(SYNC_PENDING_KEY);
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.from('library_items').upsert(payload, {
+      onConflict: 'user_id,tmdb_id,media_type'
+    });
+    if (error) throw error;
+    localStorage.removeItem(SYNC_PENDING_KEY);
+    updateOfflineStatus();
+  } catch (error) {
+    localStorage.setItem(SYNC_PENDING_KEY, '1');
     console.error('Ошибка синхронизации кинотеки:', error);
-    showAuthMessage('Не удалось синхронизировать кинотеку. Проверь подключение к интернету.', true);
+    if (navigator.onLine) showAuthMessage('Изменения сохранены на устройстве и синхронизируются при восстановлении соединения.', true);
   }
 }
 async function loadAccountLibrary(user) {
@@ -114,7 +127,20 @@ async function loadAccountLibrary(user) {
   const { data, error } = await supabaseClient.from('library_items').select('*').order('created_at', { ascending: false });
   if (error) {
     console.error('Ошибка загрузки кинотеки:', error);
-    showAuthMessage('Не удалось загрузить твою кинотеку.', true);
+    const localCopy = localStorage.getItem(KEY + ':' + user.id);
+    if (localCopy) {
+      try {
+        const cachedItems = JSON.parse(localCopy);
+        if (Array.isArray(cachedItems)) {
+          items = cachedItems;
+          localStorage.setItem(KEY, JSON.stringify(items));
+          render();
+          showAuthMessage('Офлайн-копия твоей кинотеки загружена. Изменения синхронизируются при подключении.', false);
+          return;
+        }
+      } catch (_) {}
+    }
+    showAuthMessage('Не удалось загрузить кинотеку. Подключись к интернету или открой сохранённую кинотеку на этом устройстве.', true);
     return;
   }
   const migrationKey = 'cine-club-import-v1';
@@ -172,6 +198,7 @@ function save() {
     localStorage.setItem(KEY, JSON.stringify(items));
     if (currentUser) {
       localStorage.setItem(KEY + ':' + currentUser.id, JSON.stringify(items));
+      localStorage.setItem(SYNC_PENDING_KEY, '1');
       syncLibrary();
     }
     render();
@@ -1422,6 +1449,26 @@ setupDiscoveryCarousels();
 loadTrending();
 loadNewReleases();
 loadSeriesPicks();
+
+function updateOfflineStatus() {
+  const bar = document.getElementById('offlineStatus');
+  const label = document.getElementById('offlineStatusText');
+  if (!bar) return;
+  const offline = !navigator.onLine;
+  const pending = localStorage.getItem(SYNC_PENDING_KEY) === '1';
+  bar.hidden = !offline && !pending;
+  bar.classList.toggle('is-pending', !offline && pending);
+  if (label) label.textContent = offline
+    ? 'Нет подключения к интернету · офлайн-режим'
+    : pending ? 'Изменения сохранены · ожидают синхронизации' : '';
+}
+window.addEventListener('online', () => {
+  updateOfflineStatus();
+  if (currentUser) syncLibrary();
+});
+window.addEventListener('offline', updateOfflineStatus);
+window.addEventListener('storage', updateOfflineStatus);
+updateOfflineStatus();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

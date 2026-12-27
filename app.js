@@ -726,6 +726,33 @@ document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEve
   document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
   renderGenreChips();loadGenreResults();
 }));
+
+document.querySelectorAll('[data-collection-theme]').forEach(button=>button.addEventListener('click',async()=>{
+  const theme=button.dataset.collectionTheme;
+  const labels={ 'serial-killer':'Архив кошмаров','sharks':'Глубина страха','magic':'Миры магии','space':'За пределами Земли','zombies':'После конца света','ghosts':'По ту сторону' };
+  const wrap=document.getElementById('collectionResultsWrap');
+  const title=document.getElementById('collectionResultsTitle');
+  const target=document.getElementById('collectionResults');
+  if(!wrap||!target)return;
+  title.textContent=labels[theme]||'Коллекция';
+  wrap.hidden=false;
+  showMessage(target,'Собираем фильмы для коллекции…');
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    const response=await fetch('/api/discover?'+new URLSearchParams({type:'movie',theme,sort:'popular'}),{cache:'no-store'});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить коллекцию');
+    target.innerHTML='';
+    const results=(data.results||[]).slice(0,18);
+    if(!results.length){showMessage(target,'Пока не удалось найти фильмы для этой коллекции.');return;}
+    results.forEach(media=>createMediaCard(media,target));
+    setupArrowCarousel('#collectionResults');
+  }catch(error){console.error('Collection load error:',error);showMessage(target,'Не удалось загрузить коллекцию. Попробуй ещё раз.');}
+}));
+document.getElementById('collectionBack')?.addEventListener('click',()=>{
+  const wrap=document.getElementById('collectionResultsWrap');if(wrap)wrap.hidden=true;
+  document.querySelector('.collection-grid')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
 async function loadTrending() {
   try {
     const response = await fetch('/api/trending', { cache: 'no-store' });
@@ -997,7 +1024,6 @@ setupDiscoveryCarousels();
 loadTrending();
 loadNewReleases();
 loadSeriesPicks();
-loadDiscoveryGenres();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1053,18 +1079,20 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   shade?.addEventListener('click',shut);
   drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
     const page=link.dataset.page||'home';
-    if(page==='library'||page==='community'){
+    const pageClasses=['page-library','page-community','page-genres','page-collections'];
+    document.body.classList.remove(...pageClasses);
+    if(page==='library'||page==='community'||page==='genres'||page==='collections'){
       event.preventDefault();
-      document.body.classList.toggle('page-library',page==='library');
-      document.body.classList.toggle('page-community',page==='community');
-      document.body.classList.remove('page-home');
-      const target=document.getElementById(page==='library'?'librarySection':'community');
-      shut();target?.scrollIntoView({behavior:'smooth',block:'start'});
+      document.body.classList.add('page-'+page);
+      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage'})[page]);
+      shut();window.scrollTo({top:0,behavior:'smooth'});
+      if(page==='genres')loadDiscoveryGenres();
+      if(page==='collections')setupArrowCarousel('#collectionResults');
     } else {
-      document.body.classList.remove('page-library','page-community');
       document.body.classList.add('page-home');
       shut();
-      if(link.getAttribute('href')==='#recommendSection'||link.getAttribute('href')==='#trendingSection') document.querySelector(link.getAttribute('href'))?.scrollIntoView({behavior:'smooth',block:'start'});
+      const href=link.getAttribute('href');
+      if(href==='#recommendSection'||href==='#trendingSection') document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
       else window.scrollTo({top:0,behavior:'smooth'});
     }
   }));

@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=35">
+  <link rel="stylesheet" href="/style.css?v=36">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -137,7 +137,11 @@
     </section>
     <section id="librarySection">
       <div class="section-head"><h2>Моя кинотека</h2><span id="count">0 записей</span></div>
-      <nav class="tabs">
+      <nav class="tabs library-type-tabs" aria-label="Тип контента">
+        <button class="tab active" data-library-type="movie" type="button">Фильмы</button>
+        <button class="tab" data-library-type="tv" type="button">Сериалы</button>
+      </nav>
+      <nav class="tabs library-status-tabs" aria-label="Статус просмотра">
         <button class="tab active" data-status="all">Всё</button>
         <button class="tab" data-status="want">Хочу посмотреть</button>
         <button class="tab" data-status="watching">Смотрю</button>
@@ -201,6 +205,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=35"></script>
+  <script src="/app.js?v=36"></script>
 </body>
 </html>

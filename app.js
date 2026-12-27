@@ -635,6 +635,57 @@ const detailedThemes = {
   'Приключения': [
     ['Путешествия и экспедиции','adventure-travel'],['Острова и джунгли','jungle'],
     ['Сокровища и поиски','treasure-hunt'],['Выживание','survival-action']
+  ],
+  'Комедия': [
+    ['Романтические комедии','romantic-comedy'],['Чёрный юмор','dark-comedy'],['Пародии','parody'],
+    ['Ситуационная комедия','sitcom'],['Подростковые комедии','teen-comedy'],['Семейные комедии','family-comedy']
+  ],
+  'Драма': [
+    ['Семейные драмы','family-drama'],['Подростковые истории','coming-of-age'],['Криминальные драмы','crime-drama'],
+    ['Исторические драмы','historical-drama'],['Военные драмы','war-drama'],['Психологические драмы','psychological-drama']
+  ],
+  'Мультфильм': [
+    ['Аниме','anime'],['Приключенческая анимация','animated-adventure'],['Семейная анимация','family-animation'],
+    ['Комедийная анимация','animated-comedy'],['Фэнтези-анимация','animated-fantasy'],['Анимация для взрослых','adult-animation']
+  ],
+  'Семейный': [
+    ['Сказки и волшебство','fairy-tales'],['Животные','animals'],['Семейные приключения','family-adventure'],
+    ['Детская комедия','family-comedy'],['Школьные истории','school']
+  ],
+  'Детектив': [
+    ['Расследования убийств','murder-mystery'],['Полицейские детективы','police'],['Частные сыщики','private-detective'],
+    ['Шпионские загадки','espionage'],['Судебные расследования','legal-drama']
+  ],
+  'Документальный': [
+    ['Природа и животные','nature-documentary'],['Криминальная документалистика','true-crime'],
+    ['История','history-documentary'],['Музыка и артисты','music-documentary'],['Наука и технологии','science-documentary']
+  ],
+  'История': [
+    ['Древний мир','ancient-history'],['Средневековье','medieval'],['Биографии','biography'],
+    ['Войны и сражения','war-drama'],['Исторические личности','historical-figures']
+  ],
+  'Военный': [
+    ['Вторая мировая война','world-war-two'],['Современные конфликты','modern-war'],
+    ['Военная драма','war-drama'],['Военная операция','military-action'],['Сопротивление','resistance']
+  ],
+  'Музыка': [
+    ['Музыкальные биографии','music-biography'],['Концерты','concert-film'],['Мюзиклы','musical'],
+    ['Танцы','dance'],['Музыкальные документальные фильмы','music-documentary']
+  ],
+  'Мелодрама': [
+    ['Подростковая любовь','teen-romance'],['Романтические комедии','romantic-comedy'],
+    ['Запретная любовь','forbidden-love'],['Трагическая любовь','tragic-romance'],['Истории о первой любви','first-love']
+  ],
+  'Вестерн': [
+    ['Классический вестерн','classic-western'],['Ревизионистский вестерн','revisionist-western'],
+    ['Спагетти-вестерн','spaghetti-western'],['Вестерн о мести','revenge']
+  ],
+  'Телевизионный фильм': [
+    ['Телевизионная драма','psychological-drama'],['Телевизионная комедия','family-comedy'],
+    ['Криминальная история','crime-drama']
+  ],
+  'Военная': [
+    ['Исторические сражения','world-war-two'],['Военная драма','war-drama'],['Шпионские операции','espionage']
   ]
 };
 async function loadDiscoveryGenres(){
@@ -648,7 +699,6 @@ async function loadDiscoveryGenres(){
     discoveryGenresLoaded=true;
     renderGenreChips();
     loadGenreResults();
-    loadRussianReleases();
   }catch(error){showMessage(target,'Жанры пока недоступны. Попробуй обновить страницу.');console.error(error);}
 }
 function renderGenreChips(){
@@ -684,29 +734,6 @@ function renderDetailedThemes(){
 }
 let genrePageNumber=1;
 let genreTotalPages=1;
-
-async function loadRussianReleases(){
-  const target=document.getElementById('russianReleases');
-  const title=document.getElementById('russianReleasesTitle');
-  const caption=document.getElementById('russianReleasesCaption');
-  if(!target)return;
-  if(title)title.textContent=discoveryType==='tv'?'Новые российские сериалы':'Российские новинки';
-  if(caption)caption.textContent=discoveryType==='tv'?'Новые сериалы российского производства':'Свежие фильмы российского производства';
-  target.innerHTML='<p class="muted">Подбираем свежие российские релизы…</p>';
-  try{
-    const params=new URLSearchParams({type:discoveryType,sort:'ru_new',country:'RU',page:'1'});
-    const response=await fetch('/api/discover?'+params.toString(),{cache:'no-store'});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'Не удалось загрузить российские новинки');
-    const results=(data.results||[]).slice(0,8);
-    target.innerHTML='';
-    if(!results.length){showMessage(target,'Пока нет доступных российских новинок.');return;}
-    results.forEach(media=>createMediaCard(media,target));
-  }catch(error){
-    console.error('Russian releases error:',error);
-    showMessage(target,'Не удалось загрузить российские новинки. Попробуй позже.');
-  }
-}
 
 async function loadGenreResults(append=false){
   const target=document.getElementById('genreResults');
@@ -778,7 +805,7 @@ function setupDiscoveryCarousels(){
 document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEventListener('click',()=>{
   discoveryType=button.dataset.discoveryType;selectedGenre=null;selectedTheme=null;genrePageNumber=1;
   document.querySelectorAll('[data-discovery-type]').forEach(tab=>tab.classList.toggle('active',tab===button));
-  renderGenreChips();loadGenreResults();loadRussianReleases();
+  renderGenreChips();loadGenreResults();
 }));
 ['catalogSort','catalogYear','catalogCountry','catalogRating'].forEach(id=>{
   const control=document.getElementById(id);
@@ -1090,10 +1117,19 @@ async function loadNewReleases(){
   if(!target)return;
   showMessage(target,'Подбираем свежие премьеры…');
   try{
-    const response=await fetch('/api/discover?type=movie&sort=releases',{cache:'no-store'});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'Ошибка загрузки премьер');
-    const found=(data.results||[]).filter(item=>item.poster_path||item.poster_url).slice(0,14);
+    const [globalResponse, russianResponse]=await Promise.all([
+      fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'releases',page:'1'}),{cache:'no-store'}),
+      fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'ru_new',page:'1'}),{cache:'no-store'})
+    ]);
+    const [globalData,russianData]=await Promise.all([globalResponse.json(),russianResponse.json()]);
+    if(!globalResponse.ok)throw new Error(globalData.error||'Ошибка загрузки премьер');
+    const combined=[...(globalData.results||[]),...(russianResponse.ok?(russianData.results||[]):[])];
+    const seen=new Set();
+    const found=combined.filter(item=>{
+      const key=(item.media_type||'movie')+':'+item.id;
+      if(seen.has(key)||!(item.poster_path||item.poster_url))return false;
+      seen.add(key);return true;
+    }).slice(0,20);
     target.innerHTML='';
     if(!found.length){showMessage(target,'Свежие премьеры пока не найдены.');return;}
     found.forEach(media=>createMediaCard(media,target));

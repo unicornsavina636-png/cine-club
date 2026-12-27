@@ -709,6 +709,7 @@ function setupArrowCarousel(selector){
     previous.addEventListener('click',()=>track.scrollBy({left:-Math.max(track.clientWidth*.82,260),behavior:'smooth'}));
     next.addEventListener('click',()=>track.scrollBy({left:Math.max(track.clientWidth*.82,260),behavior:'smooth'}));
     track.addEventListener('scroll',update,{passive:true});
+    new MutationObserver(update).observe(track,{childList:true});
     controls.append(previous,next);
     track.parentElement.insertBefore(controls,track);
     requestAnimationFrame(update);

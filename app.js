@@ -686,6 +686,41 @@ const detailedThemes = {
   ],
   'Военная': [
     ['Исторические сражения','world-war-two'],['Военная драма','war-drama'],['Шпионские операции','espionage']
+  ],
+  'Боевик и приключения': [
+    ['Шпионские миссии','espionage'],['Рукопашные бои','martial-arts'],['Погони и ограбления','heists'],
+    ['Выживание','survival-action'],['Военные операции','military-action']
+  ],
+  'Анимация': [
+    ['Аниме','anime'],['Комедийная анимация','animated-comedy'],['Приключения','animated-adventure'],
+    ['Фэнтези','animated-fantasy'],['Для взрослых','adult-animation']
+  ],
+  'Детский': [
+    ['Школьные истории','school'],['Животные и питомцы','animals'],['Сказки','fairy-tales'],
+    ['Семейные приключения','family-adventure'],['Детская комедия','family-comedy']
+  ],
+  'Новости': [
+    ['Мировые события','world-news'],['Политика','politics'],['Наука и технологии','science-documentary'],
+    ['Культура','culture-documentary']
+  ],
+  'Реалити': [
+    ['Путешествия','travel-show'],['Кулинария','cooking-show'],['Соревнования','competition-show'],
+    ['Знакомства и отношения','dating-show']
+  ],
+  'Фантастика и фэнтези': [
+    ['Космос и пришельцы','space'],['Магия и волшебство','magic'],['Драконы и мифология','dragons'],
+    ['Антиутопии','dystopia'],['Путешествия во времени','time-travel']
+  ],
+  'Мыльная опера': [
+    ['Семейные саги','family-drama'],['Запретная любовь','forbidden-love'],['Любовные треугольники','love-triangle'],
+    ['Тайны и интриги','conspiracy']
+  ],
+  'Ток-шоу': [
+    ['Интервью','interview-show'],['Юмор','talk-comedy'],['Музыка и артисты','music-documentary']
+  ],
+  'Военный и политический': [
+    ['Военные конфликты','modern-war'],['Политические интриги','politics'],['Шпионаж','espionage'],
+    ['Исторические события','historical-drama']
   ]
 };
 async function loadDiscoveryGenres(){

@@ -393,3 +393,24 @@ body.page-genres main,body.page-collections main{min-height:75vh}
 #collectionResults{display:flex}
 @media(max-width:850px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.discovery-page{padding:34px 18px 65px}.page-intro{text-align:left;margin-bottom:26px}.page-intro>p:last-child{margin:0}.collection-grid{grid-template-columns:1fr;gap:13px}.collection-tile{min-height:185px;padding:22px}.collection-tile strong{font-size:25px}}
+
+
+/* Fix: make the navigation control visible on desktop and mobile */
+.menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 42px;visibility:visible!important;opacity:1!important;position:relative;z-index:20}
+.top{position:relative;z-index:1100}
+.drawer-shade{z-index:1200}
+.side-drawer{z-index:1201}
+.drawer-open .side-drawer{visibility:visible;pointer-events:auto}
+.drawer-open .drawer-shade{pointer-events:auto}
+/* Clean, wider search field without a mascot overlay */
+.search-wrap{position:relative;margin-top:28px;padding:0!important;min-height:0!important;max-width:760px!important;width:100%}
+.search-wrap .search{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;z-index:1;display:flex;align-items:stretch;gap:10px;width:100%;margin:0!important}
+.search-wrap .search input{flex:1 1 auto;min-width:0;width:100%;padding:16px 20px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:13px!important;box-shadow:none!important;color:var(--text)!important}
+.search-wrap .search input::placeholder{color:var(--muted)}
+.search-wrap .search button{flex:0 0 auto;padding:0 24px;border-radius:13px;background:var(--wine);border:0;color:#fff}
+@media(max-width:600px){
+ .search-wrap{max-width:none!important}
+ .search-wrap .search{flex-direction:row}
+ .search-wrap .search input{font-size:14px;padding:14px 15px!important}
+ .search-wrap .search button{padding:0 16px;font-size:13px}
+}

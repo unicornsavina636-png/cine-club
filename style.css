@@ -218,7 +218,7 @@ body{background:radial-gradient(ellipse at 82% 0%,#4a2638 0,transparent 38%),var
 #librarySection,.social-section{display:none}
 body.page-library #librarySection{display:block}
 body.page-community .social-section{display:block}
-body.page-library #home,body.page-library #trendingSection,body.page-library #recommendSection,body.page-community #home,body.page-community #trendingSection,body.page-community #recommendSection{display:none}
+body.page-library #home,body.page-library #trendingSection,body.page-library #newReleasesSection,body.page-library #seriesPicksSection,body.page-library #genreSection,body.page-library #recommendSection,body.page-community #home,body.page-community #trendingSection,body.page-community #newReleasesSection,body.page-community #seriesPicksSection,body.page-community #genreSection,body.page-community #recommendSection{display:none}
 body.page-library main,body.page-community main{min-height:75vh}
 body.page-library #librarySection,body.page-community .social-section{scroll-margin-top:24px}
 .search-wrap{position:relative;margin-top:30px;padding-top:32px}

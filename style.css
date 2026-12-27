@@ -256,3 +256,11 @@ body.page-library #librarySection,body.page-community .social-section{scroll-mar
 .search-wrap .search input:focus{box-shadow:none!important}
 .search-wrap .search button{background:rgba(76,34,53,.45);border:1px solid #d5a5b455;color:#fff;padding:12px 18px;white-space:nowrap}
 @media(max-width:760px){.search-wrap{padding-top:78px;min-height:185px}.search-wrap .search{top:77px;left:5%;right:5%;gap:3px}.search-wrap .search input{font-size:13px;padding:11px 9px}.search-wrap .search button{padding:10px 12px;font-size:12px}.search-cat{width:100%;left:0;top:0}}
+
+
+/* Small lounging mascot: visible, but never dominates the search */
+.search-wrap{padding-top:62px;min-height:150px;max-width:650px}
+.search-cat{width:230px;max-width:42%;height:auto;left:8px;right:auto;top:-18px;object-fit:contain;z-index:4}
+.search-wrap .search{top:61px;left:0;right:0;z-index:3}
+.search-wrap .search input{padding-left:165px!important}
+@media(max-width:760px){.search-wrap{padding-top:52px;min-height:125px}.search-cat{width:155px;max-width:44%;left:3px;top:-12px}.search-wrap .search{top:50px;left:0;right:0}.search-wrap .search input{padding-left:112px!important}}

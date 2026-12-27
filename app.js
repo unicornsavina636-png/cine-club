@@ -603,126 +603,36 @@ let movieGenreList=[];
 let tvGenreList=[];
 let discoveryGenresLoaded=false;
 const detailedThemes = {
-  'Ужасы': [
-    ['Маньяки и серийные убийцы','serial-killer'],['Слэшеры','slasher'],['Акулы и морские чудовища','sharks'],
-    ['Зомби','zombies'],['Призраки и потустороннее','ghosts'],['Демоны и одержимость','demons'],
-    ['Монстры и мутанты','monsters'],['Психологические ужасы','psychological-horror'],['Ведьмы и проклятия','witches']
-  ],
-  'Боевик': [
-    ['Рукопашные бои','martial-arts'],['Шпионы и агенты','espionage'],['Ограбления','heists'],
-    ['Месть','revenge'],['Выживание','survival-action'],['Военные операции','military-action']
-  ],
-  'Криминал': [
-    ['Мафия и банды','mafia'],['Детективные расследования','detective'],['Ограбления','heists'],
-    ['Серийные убийцы','serial-killer'],['Полицейские истории','police']
-  ],
-  'Фантастика': [
-    ['Космос и другие планеты','space'],['Пришельцы','aliens'],['Путешествия во времени','time-travel'],
-    ['Постапокалипсис','post-apocalyptic'],['Антиутопии','dystopia'],['Искусственный интеллект','artificial-intelligence']
-  ],
-  'Фэнтези': [
-    ['Магия и волшебство','magic'],['Драконы','dragons'],['Мифология','mythology'],
-    ['Тёмное фэнтези','dark-fantasy'],['Ведьмы и колдовство','witches']
-  ],
-  'Мелодрама': [
-    ['Подростковая любовь','teen-romance'],['Романтические комедии','romantic-comedy'],
-    ['Запретная любовь','forbidden-love'],['Трагическая любовь','tragic-romance']
-  ],
-  'Триллер': [
-    ['Психологические','psychological-thriller'],['Выживание','survival-action'],
-    ['Заговоры и преследование','conspiracy'],['Похищения','kidnapping']
-  ],
-  'Приключения': [
-    ['Путешествия и экспедиции','adventure-travel'],['Острова и джунгли','jungle'],
-    ['Сокровища и поиски','treasure-hunt'],['Выживание','survival-action']
-  ],
-  'Комедия': [
-    ['Романтические комедии','romantic-comedy'],['Чёрный юмор','dark-comedy'],['Пародии','parody'],
-    ['Ситуационная комедия','sitcom'],['Подростковые комедии','teen-comedy'],['Семейные комедии','family-comedy']
-  ],
-  'Драма': [
-    ['Семейные драмы','family-drama'],['Подростковые истории','coming-of-age'],['Криминальные драмы','crime-drama'],
-    ['Исторические драмы','historical-drama'],['Военные драмы','war-drama'],['Психологические драмы','psychological-drama']
-  ],
-  'Мультфильм': [
-    ['Аниме','anime'],['Приключенческая анимация','animated-adventure'],['Семейная анимация','family-animation'],
-    ['Комедийная анимация','animated-comedy'],['Фэнтези-анимация','animated-fantasy'],['Анимация для взрослых','adult-animation']
-  ],
-  'Семейный': [
-    ['Сказки и волшебство','fairy-tales'],['Животные','animals'],['Семейные приключения','family-adventure'],
-    ['Детская комедия','family-comedy'],['Школьные истории','school']
-  ],
-  'Детектив': [
-    ['Расследования убийств','murder-mystery'],['Полицейские детективы','police'],['Частные сыщики','private-detective'],
-    ['Шпионские загадки','espionage'],['Судебные расследования','legal-drama']
-  ],
-  'Документальный': [
-    ['Природа и животные','nature-documentary'],['Криминальная документалистика','true-crime'],
-    ['История','history-documentary'],['Музыка и артисты','music-documentary'],['Наука и технологии','science-documentary']
-  ],
-  'История': [
-    ['Древний мир','ancient-history'],['Средневековье','medieval'],['Биографии','biography'],
-    ['Войны и сражения','war-drama'],['Исторические личности','historical-figures']
-  ],
-  'Военный': [
-    ['Вторая мировая война','world-war-two'],['Современные конфликты','modern-war'],
-    ['Военная драма','war-drama'],['Военная операция','military-action'],['Сопротивление','resistance']
-  ],
-  'Музыка': [
-    ['Музыкальные биографии','music-biography'],['Концерты','concert-film'],['Мюзиклы','musical'],
-    ['Танцы','dance'],['Музыкальные документальные фильмы','music-documentary']
-  ],
-  'Мелодрама': [
-    ['Подростковая любовь','teen-romance'],['Романтические комедии','romantic-comedy'],
-    ['Запретная любовь','forbidden-love'],['Трагическая любовь','tragic-romance'],['Истории о первой любви','first-love']
-  ],
-  'Вестерн': [
-    ['Классический вестерн','classic-western'],['Ревизионистский вестерн','revisionist-western'],
-    ['Спагетти-вестерн','spaghetti-western'],['Вестерн о мести','revenge']
-  ],
-  'Телевизионный фильм': [
-    ['Телевизионная драма','psychological-drama'],['Телевизионная комедия','family-comedy'],
-    ['Криминальная история','crime-drama']
-  ],
-  'Военная': [
-    ['Исторические сражения','world-war-two'],['Военная драма','war-drama'],['Шпионские операции','espionage']
-  ],
-  'Боевик и приключения': [
-    ['Шпионские миссии','espionage'],['Рукопашные бои','martial-arts'],['Погони и ограбления','heists'],
-    ['Выживание','survival-action'],['Военные операции','military-action']
-  ],
-  'Анимация': [
-    ['Аниме','anime'],['Комедийная анимация','animated-comedy'],['Приключения','animated-adventure'],
-    ['Фэнтези','animated-fantasy'],['Для взрослых','adult-animation']
-  ],
-  'Детский': [
-    ['Школьные истории','school'],['Животные и питомцы','animals'],['Сказки','fairy-tales'],
-    ['Семейные приключения','family-adventure'],['Детская комедия','family-comedy']
-  ],
-  'Новости': [
-    ['Мировые события','world-news'],['Политика','politics'],['Наука и технологии','science-documentary'],
-    ['Культура','culture-documentary']
-  ],
-  'Реалити': [
-    ['Путешествия','travel-show'],['Кулинария','cooking-show'],['Соревнования','competition-show'],
-    ['Знакомства и отношения','dating-show']
-  ],
-  'Фантастика и фэнтези': [
-    ['Космос и пришельцы','space'],['Магия и волшебство','magic'],['Драконы и мифология','dragons'],
-    ['Антиутопии','dystopia'],['Путешествия во времени','time-travel']
-  ],
-  'Мыльная опера': [
-    ['Семейные саги','family-drama'],['Запретная любовь','forbidden-love'],['Любовные треугольники','love-triangle'],
-    ['Тайны и интриги','conspiracy']
-  ],
-  'Ток-шоу': [
-    ['Интервью','interview-show'],['Юмор','talk-comedy'],['Музыка и артисты','music-documentary']
-  ],
-  'Военный и политический': [
-    ['Военные конфликты','modern-war'],['Политические интриги','politics'],['Шпионаж','espionage'],
-    ['Исторические события','historical-drama']
-  ]
+  'Ужасы': [['Маньяки и серийные убийцы','serial-killer'],['Слэшеры','slasher'],['Зомби','zombies'],['Призраки','ghosts'],['Демоны и одержимость','demons'],['Монстры и мутанты','monsters'],['Акулы и морские чудовища','sharks'],['Психологические ужасы','psychological-horror'],['Ведьмы и проклятия','witches'],['Найденная плёнка','found-footage']],
+  'Боевик': [['Рукопашные бои','martial-arts'],['Шпионы и спецагенты','espionage'],['Погони','car-chase'],['Ограбления','heists'],['Месть','revenge'],['Военные операции','military-action'],['Криминальный экшен','crime-action'],['Выживание','survival-action']],
+  'Приключения': [['Путешествия и экспедиции','adventure-travel'],['Острова и джунгли','jungle'],['Поиск сокровищ','treasure-hunt'],['Морские приключения','sea-adventure'],['Археология и древние тайны','archaeology'],['Выживание в дикой природе','wilderness'],['Путешествия во времени','time-travel'],['Семейные приключения','family-adventure']],
+  'Мультфильм': [['Аниме','anime'],['Семейная анимация','family-animation'],['Приключенческие мультфильмы','animated-adventure'],['Комедийная анимация','animated-comedy'],['Фэнтези и магия','animated-fantasy'],['Анимация для взрослых','adult-animation'],['Животные и говорящие герои','animals'],['Супергерои','superhero']],
+  'Комедия': [['Романтическая комедия','romantic-comedy'],['Чёрная комедия','dark-comedy'],['Подростковая комедия','teen-comedy'],['Семейная комедия','family-comedy'],['Пародии и абсурд','parody'],['Комедия положений','situational-comedy'],['Сатира','satire'],['Комедии о дружбе','buddy-comedy'],['Комедии о взрослении','coming-of-age']],
+  'Криминал': [['Мафия и криминальные семьи','mafia'],['Банды и уличная жизнь','gangs'],['Ограбления и аферы','heists'],['Серийные убийцы','serial-killer'],['Полицейские операции','police'],['Тюремные истории','prison'],['Криминальные авторитеты','crime-boss'],['Нуар и подполье','film-noir'],['Наркокартели','cartels']],
+  'Документальный': [['Настоящие преступления','true-crime'],['Природа и животные','nature-documentary'],['История и цивилизации','history-documentary'],['Музыка и знаменитости','music-documentary'],['Наука и технологии','science-documentary'],['Путешествия','travel-documentary'],['Биографии','biography'],['Общество и расследования','social-documentary']],
+  'Драма': [['Семейные драмы','family-drama'],['Подростки и взросление','coming-of-age'],['Психологические драмы','psychological-drama'],['Любовь и отношения','relationship-drama'],['Криминальные драмы','crime-drama'],['Исторические драмы','historical-drama'],['Социальные драмы','social-drama'],['Спортивные драмы','sports-drama'],['Судьбы и биографии','biography']],
+  'Семейный': [['Сказки и волшебство','fairy-tales'],['Животные и питомцы','animals'],['Семейные приключения','family-adventure'],['Школьные истории','school'],['Детская комедия','family-comedy'],['Дружба и взросление','coming-of-age'],['Анимация для всей семьи','family-animation']],
+  'Фэнтези': [['Магия и волшебные школы','magic'],['Драконы и мифические существа','dragons'],['Мифология и легенды','mythology'],['Тёмное фэнтези','dark-fantasy'],['Ведьмы и колдовство','witches'],['Сказочные королевства','fairy-tales'],['Героическое фэнтези','heroic-fantasy'],['Городское фэнтези','urban-fantasy']],
+  'История': [['Древний мир','ancient-history'],['Средневековье','medieval'],['Королевские династии','royalty'],['Исторические личности','historical-figures'],['Биографии','biography'],['Войны и сражения','war-drama'],['XX век','twentieth-century'],['Исторические расследования','historical-mystery']],
+  'Детектив': [['Расследование убийства','murder-mystery'],['Классический детектив','classic-detective'],['Частные сыщики','private-detective'],['Полицейские расследования','police'],['Шпионские загадки','espionage'],['Судебные дела','legal-drama'],['Исчезновения и тайны','missing-person'],['Кто убийца?','whodunit']],
+  'Мелодрама': [['Подростковая любовь','teen-romance'],['Первая любовь','first-love'],['Запретная любовь','forbidden-love'],['Любовный треугольник','love-triangle'],['Трагическая любовь','tragic-romance'],['Романтические комедии','romantic-comedy'],['Истории о браке','marriage-stories'],['Любовь на расстоянии','long-distance-love']],
+  'Фантастика': [['Космос и другие планеты','space'],['Пришельцы','aliens'],['Путешествия во времени','time-travel'],['Постапокалипсис','post-apocalyptic'],['Антиутопии','dystopia'],['Искусственный интеллект','artificial-intelligence'],['Киберпанк','cyberpunk'],['Параллельные миры','parallel-universe'],['Научные эксперименты','science-experiment']],
+  'Телевизионный фильм': [['Телевизионная драма','psychological-drama'],['Телевизионная комедия','family-comedy'],['Криминальная история','crime-drama'],['Романтическая история','romantic-comedy'],['Детектив','murder-mystery']],
+  'Триллер': [['Психологический триллер','psychological-thriller'],['Шпионаж и заговоры','conspiracy'],['Похищения','kidnapping'],['Преследование','stalking'],['Выживание','survival-action'],['Судебный триллер','legal-drama'],['Мистический триллер','supernatural-thriller'],['Семейные тайны','domestic-thriller'],['Политический триллер','political-thriller']],
+  'Военный': [['Вторая мировая война','world-war-two'],['Современные конфликты','modern-war'],['Военная драма','war-drama'],['Спецоперации','military-action'],['Сопротивление и партизаны','resistance'],['Военная авиация','military-aviation'],['Военно-морские истории','naval-war'],['Шпионы военного времени','espionage']],
+  'Вестерн': [['Классический вестерн','classic-western'],['Спагетти-вестерн','spaghetti-western'],['Ревизионистский вестерн','revisionist-western'],['Вестерн о мести','revenge'],['Дикий Запад и бандиты','outlaws'],['Пограничные города','frontier']],
+  'Музыка': [['Музыкальные биографии','music-biography'],['Концерты','concert-film'],['Мюзиклы','musical'],['Танцы','dance'],['Музыкальные документальные фильмы','music-documentary'],['Рок и музыкальные группы','rock-music'],['Поп-звёзды','pop-music'],['Закулисье сцены','backstage-music']],
+  'Боевик и приключения': [['Шпионские миссии','espionage'],['Рукопашные бои','martial-arts'],['Погони и ограбления','heists'],['Выживание','survival-action'],['Военные операции','military-action'],['Экспедиции','adventure-travel']],
+  'Анимация': [['Аниме','anime'],['Комедийная анимация','animated-comedy'],['Приключения','animated-adventure'],['Фэнтези','animated-fantasy'],['Анимация для взрослых','adult-animation'],['Семейные мультфильмы','family-animation']],
+  'Детский': [['Школьные истории','school'],['Животные и питомцы','animals'],['Сказки','fairy-tales'],['Семейные приключения','family-adventure'],['Детская комедия','family-comedy']],
+  'Новости': [['Мировые события','world-news'],['Политика','politics'],['Наука и технологии','science-documentary'],['Культура','culture-documentary'],['Экономика','business-news']],
+  'Реалити': [['Путешествия','travel-show'],['Кулинария','cooking-show'],['Соревнования','competition-show'],['Знакомства и отношения','dating-show'],['Преображения','makeover-show'],['Повседневная жизнь','docu-reality']],
+  'Фантастика и фэнтези': [['Космос и пришельцы','space'],['Магия и волшебство','magic'],['Драконы и мифология','dragons'],['Антиутопии','dystopia'],['Путешествия во времени','time-travel'],['Параллельные миры','parallel-universe']],
+  'Мыльная опера': [['Семейные саги','family-drama'],['Запретная любовь','forbidden-love'],['Любовные треугольники','love-triangle'],['Тайны и интриги','conspiracy'],['Богатые семьи','wealthy-family']],
+  'Ток-шоу': [['Интервью','interview-show'],['Юмор','talk-comedy'],['Музыка и артисты','music-documentary'],['Знаменитости','celebrity-talk'],['Обсуждение событий','current-affairs']],
+  'Военный и политический': [['Военные конфликты','modern-war'],['Политические интриги','politics'],['Шпионаж','espionage'],['Исторические события','historical-drama'],['Государственные заговоры','conspiracy']]
 };
+
 async function loadDiscoveryGenres(){
   const target=document.getElementById('genreChips');
   if(!target||discoveryGenresLoaded)return;

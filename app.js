@@ -19,6 +19,139 @@ const searchInput = document.getElementById('search');
 const searchButton = document.getElementById('searchBtn');
 const trending = document.getElementById('trending');
 
+const SUPABASE_URL = 'https://lslifalvklofsbzawxro.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VsU8b1Kt6IULSEIwUmLqkA_VxS0zkF7';
+const supabaseClient = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+let currentUser = null;
+let authMode = 'login';
+let lastLoadedUser = null;
+
+const authModal = document.getElementById('authModal');
+const accountButton = document.getElementById('accountBtn');
+const accountLabel = document.getElementById('accountLabel');
+const authForm = document.getElementById('authForm');
+const authMessage = document.getElementById('authMessage');
+
+function showAuthMessage(message, isError) {
+  if (!authMessage) return;
+  authMessage.textContent = message || '';
+  authMessage.classList.toggle('error', Boolean(isError));
+}
+function openAuth() {
+  if (!authModal) return;
+  authModal.classList.add('open');
+  authModal.setAttribute('aria-hidden', 'false');
+  showAuthMessage('');
+}
+function closeAuth() {
+  if (!authModal) return;
+  authModal.classList.remove('open');
+  authModal.setAttribute('aria-hidden', 'true');
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === 'signup';
+  document.getElementById('authTitle').textContent = signup ? 'Создать аккаунт' : 'Добро пожаловать';
+  document.getElementById('authHint').textContent = signup
+    ? 'Создай аккаунт CINÉ CLUB и храни свою кинотеку на всех устройствах.'
+    : 'Войди, чтобы открыть свою личную кинотеку.';
+  document.getElementById('authName').style.display = signup ? 'block' : 'none';
+  document.getElementById('authName').parentElement.style.display = signup ? 'grid' : 'none';
+  document.getElementById('authSubmit').textContent = signup ? 'Создать аккаунт' : 'Войти';
+  document.getElementById('authMode').textContent = signup ? 'У меня уже есть аккаунт' : 'Создать аккаунт';
+  document.getElementById('forgotPassword').style.display = signup ? 'none' : 'block';
+  document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+  showAuthMessage('');
+}
+function updateAccountUI() {
+  if (!accountButton) return;
+  if (currentUser) {
+    accountLabel.textContent = currentUser.email || 'Мой аккаунт';
+    accountButton.textContent = 'Выйти';
+  } else {
+    accountLabel.textContent = 'Гость';
+    accountButton.textContent = 'Войти';
+  }
+}
+function dbItem(item) {
+  return {
+    user_id: currentUser.id,
+    tmdb_id: Number(item.tmdb_id),
+    media_type: item.kind === 'tv' ? 'tv' : 'movie',
+    title: item.title || 'Без названия',
+    poster_path: item.poster_url || null,
+    overview: item.overview || '',
+    release_date: item.year || null,
+    genres: Array.isArray(item.genres) ? item.genres : [],
+    status: item.status || 'want',
+    rating: item.my_rating ? Number(item.my_rating) : null,
+    notes: item.notes || ''
+  };
+}
+async function syncLibrary() {
+  if (!supabaseClient || !currentUser) return;
+  const payload = items.filter(item => item.tmdb_id).map(dbItem);
+  if (!payload.length) return;
+  const { error } = await supabaseClient.from('library_items').upsert(payload, {
+    onConflict: 'user_id,tmdb_id,media_type'
+  });
+  if (error) {
+    console.error('Ошибка синхронизации кинотеки:', error);
+    showAuthMessage('Не удалось синхронизировать кинотеку. Проверь подключение к интернету.', true);
+  }
+}
+async function loadAccountLibrary(user) {
+  if (!supabaseClient || !user || lastLoadedUser === user.id) return;
+  lastLoadedUser = user.id;
+  const { data, error } = await supabaseClient.from('library_items').select('*').order('created_at', { ascending: false });
+  if (error) {
+    console.error('Ошибка загрузки кинотеки:', error);
+    showAuthMessage('Не удалось загрузить твою кинотеку.', true);
+    return;
+  }
+  const migrationKey = 'cine-club-import-v1';
+  const importedUser = localStorage.getItem(migrationKey);
+  if ((!data || data.length === 0) && items.length > 0 && !importedUser) {
+    const shouldImport = confirm('Нашли кинотеку, сохранённую на этом устройстве. Перенести её в аккаунт?');
+    if (shouldImport) await syncLibrary();
+    else {
+      items = [];
+      localStorage.setItem(KEY, '[]');
+      render();
+    }
+    localStorage.setItem(migrationKey, user.id);
+    return;
+  }
+  items = (data || []).map(row => ({
+    id: row.id,
+    tmdb_id: row.tmdb_id,
+    title: row.title,
+    year: row.release_date || '',
+    kind: row.media_type,
+    status: row.status,
+    poster_url: row.poster_path || '',
+    overview: row.overview || '',
+    genres: Array.isArray(row.genres) ? row.genres : [],
+    rating: 0,
+    my_rating: row.rating ? Number(row.rating) : null,
+    notes: row.notes || ''
+  }));
+  localStorage.setItem(KEY, JSON.stringify(items));
+  localStorage.setItem(migrationKey, user.id);
+  render();
+}
+async function startSocialLogin(provider) {
+  if (!supabaseClient) return showAuthMessage('Сервис аккаунтов пока не загрузился. Обнови страницу.', true);
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) showAuthMessage(error.message, true);
+}
+
+
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined && text !== null) node.textContent = text;
@@ -30,6 +163,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
     render();
+    if (currentUser) syncLibrary();
   } catch (error) {
     console.error('Не удалось сохранить кинотеку:', error);
     alert('Не удалось сохранить изменения. Возможно, память браузера заполнена.');
@@ -114,6 +248,7 @@ function render() {
     del.type = 'button';
     del.addEventListener('click', () => {
       items = items.filter(entry => entry.id !== item.id);
+      if (currentUser && supabaseClient) supabaseClient.from('library_items').delete().eq('user_id', currentUser.id).eq('tmdb_id', item.tmdb_id).eq('media_type', item.kind === 'tv' ? 'tv' : 'movie');
       save();
     });
 
@@ -165,6 +300,7 @@ function createMediaCard(media, container) {
       poster_url: posterUrl,
       genres: Array.isArray(media.genres) ? media.genres : [],
       rating: Number(media.rating || media.vote_average || 0),
+      overview: media.overview || '',
       my_rating: null
     });
     save();
@@ -244,6 +380,81 @@ searchButton.addEventListener('click', search);
 searchInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') search();
 });
+
+
+if (accountButton) accountButton.addEventListener('click', async () => {
+  if (!currentUser) return openAuth();
+  if (!confirm('Выйти из аккаунта CINÉ CLUB?')) return;
+  if (supabaseClient) await supabaseClient.auth.signOut();
+});
+document.getElementById('authClose')?.addEventListener('click', closeAuth);
+document.querySelectorAll('[data-close-auth]').forEach(node => node.addEventListener('click', closeAuth));
+document.getElementById('authMode')?.addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+document.getElementById('googleAuth')?.addEventListener('click', () => startSocialLogin('google'));
+document.getElementById('appleAuth')?.addEventListener('click', () => startSocialLogin('apple'));
+document.getElementById('forgotPassword')?.addEventListener('click', async () => {
+  if (!supabaseClient) return showAuthMessage('Сервис аккаунтов пока не загрузился.', true);
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) return showAuthMessage('Сначала введи email.', true);
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  showAuthMessage(error ? error.message : 'Если аккаунт существует, письмо для сброса пароля отправлено.');
+});
+authForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabaseClient) return showAuthMessage('Сервис аккаунтов пока не загрузился. Обнови страницу.', true);
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const displayName = document.getElementById('authName').value.trim();
+  const submit = document.getElementById('authSubmit');
+  submit.disabled = true;
+  showAuthMessage('Подключаемся…');
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email, password,
+        options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin }
+      });
+      if (error) throw error;
+      if (data.session) {
+        showAuthMessage('Аккаунт создан. Добро пожаловать!');
+      } else {
+        showAuthMessage('Проверь почту и подтверди адрес, чтобы завершить регистрацию.');
+      }
+    } else {
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      closeAuth();
+    }
+  } catch (error) {
+    showAuthMessage(error.message || 'Не удалось выполнить вход.', true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    const previousUser = currentUser && currentUser.id;
+    currentUser = session?.user || null;
+    updateAccountUI();
+    if (currentUser) {
+      loadAccountLibrary(currentUser);
+      if (event === 'SIGNED_IN') closeAuth();
+    } else if (previousUser) {
+      lastLoadedUser = null;
+      items = [];
+      localStorage.setItem(KEY, '[]');
+      render();
+    }
+  });
+  supabaseClient.auth.getSession().then(({ data }) => {
+    currentUser = data.session?.user || null;
+    updateAccountUI();
+    if (currentUser) loadAccountLibrary(currentUser);
+  });
+} else {
+  updateAccountUI();
+}
+setAuthMode('login');
 
 render();
 loadTrending();

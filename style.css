@@ -842,3 +842,61 @@ body.page-genres #genreResults{
   body.page-genres #genrePage{padding:28px 17px 65px!important}
   body.page-genres #genreResults{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Dense full-width film wall: more titles, intentionally smaller posters */
+body.page-genres main,
+body.page-genres #genrePage,
+body.page-genres #genreSection,
+body.page-genres .genre-discovery,
+body.page-genres #genreResults{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+}
+body.page-genres main{margin:0!important;padding:0!important}
+body.page-genres #genrePage{
+  margin:0!important;
+  padding:30px clamp(16px,2.4vw,38px) 72px!important;
+}
+body.page-genres #genreResults{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;
+  align-items:start!important;
+  gap:20px 14px!important;
+}
+body.page-genres #genreResults>.card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:7px!important;
+  border-radius:12px!important;
+}
+body.page-genres #genreResults>.card img{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  aspect-ratio:2/3!important;
+  height:auto!important;
+  object-fit:cover!important;
+  margin:0 0 8px!important;
+  border-radius:8px!important;
+}
+body.page-genres #genreResults>.card h3{
+  font-size:12px!important;
+  line-height:1.3!important;
+  min-height:0!important;
+  margin:0 0 5px!important;
+}
+body.page-genres #genreResults>.card p{font-size:10px!important;line-height:1.35!important}
+body.page-genres #genreResults>.card .action{font-size:10px!important;padding:8px 5px!important}
+@media(min-width:1600px){
+  body.page-genres #genreResults{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important}
+}
+@media(max-width:900px){
+  body.page-genres #genreResults{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))!important;gap:15px 10px!important}
+}
+@media(max-width:560px){
+  body.page-genres #genrePage{padding:24px 12px 55px!important}
+  body.page-genres #genreResults{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 9px!important}
+}

@@ -503,3 +503,67 @@ body.page-genres main,body.page-collections main{min-height:75vh}
 .russian-releases-section .genre-results-grid>.card img{width:100%!important;max-width:none!important;aspect-ratio:2/3!important;height:auto!important;object-fit:cover}
 @media(max-width:1050px){.russian-releases-section .genre-results-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.russian-releases-section .genre-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}}
+
+
+/* CINÉ CLUB — large, edge-to-edge poster experience */
+.genre-page .genre-results-grid,
+.russian-releases-section .genre-results-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:34px 28px!important;
+  width:100%;
+}
+.genre-page .genre-results-grid>.card,
+.russian-releases-section .genre-results-grid>.card{
+  width:100%!important;
+  min-width:0;
+  padding:14px!important;
+  border-radius:19px;
+}
+.genre-page .genre-results-grid>.card img,
+.russian-releases-section .genre-results-grid>.card img{
+  display:block;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  aspect-ratio:2/3!important;
+  object-fit:cover;
+  border-radius:13px;
+}
+.genre-page .genre-results-grid>.card h3,
+.russian-releases-section .genre-results-grid>.card h3{
+  font-size:17px!important;
+  line-height:1.4;
+  min-height:48px;
+}
+.genre-page .genre-results-grid>.card p,
+.russian-releases-section .genre-results-grid>.card p{font-size:13px!important}
+.movie-shelf>.card,#trending>.card,#personalRecommendations>.card{
+  flex:0 0 270px!important;
+  padding:14px!important;
+}
+.movie-shelf>.card img,#trending>.card img,#personalRecommendations>.card img{
+  width:100%!important;
+  aspect-ratio:2/3!important;
+  height:auto!important;
+  object-fit:cover;
+}
+.detail-similar>.card{flex:0 0 220px}
+@media(min-width:1600px){
+  .genre-page .genre-results-grid,
+  .russian-releases-section .genre-results-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:36px 30px!important}
+  .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:290px!important}
+}
+@media(max-width:900px){
+  .genre-page .genre-results-grid,
+  .russian-releases-section .genre-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 16px!important}
+  .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:225px!important}
+}
+@media(max-width:560px){
+  .genre-page .genre-results-grid,
+  .russian-releases-section .genre-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 10px!important}
+  .genre-page .genre-results-grid>.card,
+  .russian-releases-section .genre-results-grid>.card{padding:8px!important}
+  .genre-page .genre-results-grid>.card h3,
+  .russian-releases-section .genre-results-grid>.card h3{font-size:13px!important;min-height:36px}
+  .movie-shelf>.card,#trending>.card,#personalRecommendations>.card{flex-basis:175px!important;padding:9px!important}
+}

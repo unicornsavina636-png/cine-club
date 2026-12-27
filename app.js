@@ -337,6 +337,32 @@ function renderWrapped(year) {
   const mostSeen=[...byId.values()].sort((a,b)=>b.eventCount-a.eventCount)[0];
   const topFilmBox=document.getElementById('wrappedTopFilm');
   if(topFilmBox){topFilmBox.querySelector('strong').textContent=mostSeen?.title||'—';topFilmBox.querySelector('small').textContent=mostSeen?.eventCount>1?'Чаще всего возвращалась к этой истории':'Одна из главных историй твоего года';}
+
+  const ratedYearItems=yearItems.filter(item=>Number(item.my_rating)>0||Number(item.rating)>0);
+  const bestRated=[...ratedYearItems].sort((a,b)=>(Number(b.my_rating)||Number(b.rating)||0)-(Number(a.my_rating)||Number(a.rating)||0))[0];
+  const discovery=document.getElementById('wrappedDiscovery');
+  if(discovery){discovery.querySelector('strong').textContent=bestRated?.title||'Пока без оценки';discovery.querySelector('small').textContent=bestRated?(Number(bestRated.my_rating)>0?'Твоя оценка · '+Number(bestRated.my_rating)+'/10':'Рейтинг TMDB · '+Number(bestRated.rating).toFixed(1)+'/10'):'Оцени фильмы в своей кинотеке';}
+  const bestSeries=[...yearItems].filter(item=>item.kind==='tv').sort((a,b)=>(Number(b.my_rating)||Number(b.rating)||0)-(Number(a.my_rating)||Number(a.rating)||0))[0];
+  const seriesBox=document.getElementById('wrappedBestSeries');
+  if(seriesBox){seriesBox.querySelector('strong').textContent=bestSeries?.title||'Год без сериалов';seriesBox.querySelector('small').textContent=bestSeries?(Number(bestSeries.my_rating)>0?'Твоя оценка · '+Number(bestSeries.my_rating)+'/10':'Самый высокооценённый сериал в подборке'):'Добавь просмотренный сериал';}
+  const persona=document.getElementById('wrappedPersona');
+  if(persona){
+    const personaMap={'Ужасы':'Повелительница тёмных историй','Триллер':'Охотница за напряжением','Драма':'Ценительница сильных эмоций','Комедия':'Коллекционер хорошего настроения','Фантастика':'Исследовательница других миров','Фэнтези':'Путешественница по волшебным мирам','Мелодрама':'Романтик больших историй','Детектив':'Расследовательница сюжетов','Боевик':'Любительница адреналина','Приключения':'Искательница приключений','Музыка':'Поклонница историй в ритме музыки','Анимация':'Ценительница анимационных миров'};
+    persona.textContent=personaMap[topGenre]|| (genres.length?'Киноманка с характером · '+topGenre:'Твой стиль ещё формируется');
+  }
+  const achievementBox=document.getElementById('wrappedAchievements');
+  if(achievementBox){
+    achievementBox.innerHTML='';
+    const awards=[];
+    if(yearItems.length>=10)awards.push(['✦','Десятка историй','10 и более просмотренных историй']);
+    if(yearItems.length>=25)awards.push(['✧','Киномарафон','25 и более историй за год']);
+    if(genres.length>=5)awards.push(['◇','Без жанровых границ','5 и более разных жанров']);
+    if(seriesCount>=3)awards.push(['▤','Сериальный запой','3 и более завершённых сериала']);
+    if(activeDays>=12)awards.push(['☾','Кино — это привычка','12 и более дней с просмотрами']);
+    if(!awards.length)awards.push(['✧','Первый кадр','Твоя коллекция достижений только начинается']);
+    awards.forEach(([symbol,title,note])=>{const row=el('div',undefined,'wrapped-award');row.append(el('span',symbol,'wrapped-award-symbol'));const copy=el('div');copy.append(el('strong',title),el('small',note));row.append(copy);achievementBox.append(row);});
+  }
+
   const monthCounts=new Map();
   viewEvents.forEach(entry=>{const month=new Date(Number(entry.at)||0).getMonth();monthCounts.set(month,(monthCounts.get(month)||0)+1);});
   const peak=[...monthCounts.entries()].sort((a,b)=>b[1]-a[1])[0];

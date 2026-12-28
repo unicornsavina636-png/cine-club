@@ -272,10 +272,23 @@ async function renderPersonalRecommendations(candidates) {
       if(key)taste.set(key,(taste.get(key)||0)+weight);
     });
   });
+  const feedback=getRecommendationFeedback();
+  // Feedback teaches the genre profile too: likes strengthen genres,
+  // dislikes gently lower their weight for future suggestions.
+  Object.values(feedback).forEach(entry=>{
+    if(!entry||typeof entry==='string'||!Array.isArray(entry.genres))return;
+    const value=entry.value==='like'?2:entry.value==='dislike'?-2:0;
+    if(!value)return;
+    entry.genres.forEach(genre=>{
+      const name=typeof genre==='string'
+        ?genre.trim().toLowerCase()
+        :genreNameById.get(Number(genre));
+      if(name)taste.set(name,(taste.get(name)||0)+value);
+    });
+  });
   const hasTaste=taste.size>0;
   const preferredKind=kindCounts.tv>kindCounts.movie?'tv':'movie';
-  const feedback=getRecommendationFeedback();
-  const feedbackPool=pool.filter(media=>feedback[(media.media_type==='tv'?'tv':'movie')+':'+media.id]!=='dislike');
+  const feedbackPool=pool.filter(media=>getRecommendationFeedbackValue(feedback[(media.media_type==='tv'?'tv':'movie')+':'+media.id])!=='dislike');
   const ranked=feedbackPool.map((media,index)=>{
     const kind=media.media_type==='tv'?'tv':'movie';
     const names=[
@@ -300,7 +313,7 @@ async function renderPersonalRecommendations(candidates) {
   box.innerHTML='';
   const caption=document.querySelector('#recommendSection .recommend-caption');
   if(caption)caption.textContent=hasTaste
-    ?'Подборка по твоим вкусам · у каждой истории есть причина оказаться здесь'
+    ?'Подборка учится на твоих просмотрах и оценках · каждый выбор влияет на следующие рекомендации'
     :'Популярные истории для знакомства · со временем подборка станет персональной';
   selected.forEach(entry=>{
     const media=entry.media;
@@ -833,9 +846,19 @@ function getRecommendationFeedback(){
   try{return JSON.parse(localStorage.getItem(RECOMMENDATION_FEEDBACK_KEY)||'{}')||{};}
   catch(error){return {};}
 }
+function getRecommendationFeedbackValue(entry){
+  return typeof entry==='string'?entry:(entry&&entry.value)||'';
+}
 function setRecommendationFeedback(media,kind,value){
   const feedback=getRecommendationFeedback();
-  feedback[kind+':'+media.id]=value;
+  const key=kind+':'+media.id;
+  if(!value)delete feedback[key];
+  else feedback[key]={
+    value,
+    title:media.title||media.name||'',
+    genres:Array.isArray(media.genres)?media.genres:(Array.isArray(media.genre_ids)?media.genre_ids:[]),
+    kind
+  };
   try{localStorage.setItem(RECOMMENDATION_FEEDBACK_KEY,JSON.stringify(feedback));}
   catch(error){console.warn('Could not save recommendation feedback:',error);}
 }
@@ -888,7 +911,7 @@ function createMediaCard(media, container, recommendationReason) {
     reason.setAttribute('aria-label','Почему рекомендовано: '+recommendationReason);
     card.append(reason);
     const feedback=getRecommendationFeedback();
-    const feedbackValue=feedback[kind+':'+media.id]||'';
+    const feedbackValue=getRecommendationFeedbackValue(feedback[kind+':'+media.id]);
     const feedbackRow=el('div',undefined,'recommendation-feedback');
     const like=el('button',feedbackValue==='like'?'♥ Нравится':'♡ Нравится','recommendation-feedback-btn');
     like.type='button';

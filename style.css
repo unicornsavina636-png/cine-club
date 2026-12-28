@@ -1394,3 +1394,35 @@ body.seasonal-holiday .featured-panel{position:relative;z-index:3}
   letter-spacing:.01em;
 }
 .recommendation-reason::first-letter{color:var(--pink)}
+
+
+/* Recommendation feedback controls */
+.recommendation-feedback{
+  display:flex;
+  gap:8px;
+  margin:0 0 10px;
+}
+.recommendation-feedback-btn{
+  flex:1;
+  min-height:34px;
+  padding:7px 9px;
+  border:1px solid color-mix(in srgb,var(--pink) 28%,transparent);
+  border-radius:10px;
+  background:rgba(20,12,19,.48);
+  color:var(--text-muted,var(--muted));
+  font:inherit;
+  font-size:11px;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.recommendation-feedback-btn:hover{
+  border-color:var(--pink);
+  color:var(--text);
+  transform:translateY(-1px);
+}
+.recommendation-feedback-btn.is-selected{
+  background:color-mix(in srgb,var(--pink) 20%,transparent);
+  border-color:var(--pink);
+  color:var(--pink);
+}

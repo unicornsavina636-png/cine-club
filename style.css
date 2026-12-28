@@ -1182,3 +1182,19 @@ body.page-stats main> #home,body.page-stats main>#trendingSection,body.page-stat
 .offline-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#e8a7b9;box-shadow:0 0 10px rgba(232,167,185,.65)}
 .offline-status.is-pending{background:rgba(75,67,48,.96)}
 .offline-status.is-pending .offline-status-dot{background:#e8c77d;box-shadow:0 0 10px rgba(232,199,125,.55)}
+
+/* v43 — streaming-style home and seasonal cinema shelf */
+main{max-width:1760px;width:100%;padding:18px clamp(22px,3.5vw,68px) 80px}
+.home-layout{grid-template-columns:minmax(290px,.72fr) minmax(0,1.28fr);gap:clamp(22px,3vw,54px);margin-top:18px;min-height:520px}
+.hero{padding:42px 0;max-width:560px}.featured-panel{padding:0;min-height:500px}
+.featured-art{min-height:500px;border-radius:28px;background-size:cover;background-position:center;padding:clamp(24px,3vw,48px)}
+.featured-copy{max-width:560px}.featured-copy h2{font-size:clamp(34px,4.2vw,64px);line-height:1.02;max-width:620px}
+.featured-copy>span{letter-spacing:.18em}.featured-meta{max-width:510px;line-height:1.55}
+.featured-controls{position:absolute;z-index:2;right:26px;bottom:24px;display:flex;align-items:center;gap:12px;color:#f5eaf0;font-size:11px;letter-spacing:.12em}
+.featured-controls button{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff55;background:#211923a8;color:#fff;font-size:25px;cursor:pointer}
+.featured-controls button:hover{background:#87435b}
+#trendingSection,#newReleasesSection,#seriesPicksSection,#seasonalSection,#recommendSection{margin-top:54px}
+.seasonal-section{padding:24px 26px 28px;border:1px solid #604052;border-radius:24px;background:linear-gradient(115deg,#34202d,#1e1820 62%,#211925);overflow:hidden}
+.seasonal-section .section-head h2{font-size:clamp(23px,2.4vw,32px)}.seasonal-section .eyebrow{margin-bottom:5px}
+@media(max-width:900px){.home-layout{grid-template-columns:1fr;gap:12px}.hero{padding:26px 0 8px;max-width:760px}.featured-panel,.featured-art{min-height:410px}.featured-art{padding:28px}.featured-copy h2{font-size:clamp(32px,7vw,52px)}}
+@media(max-width:600px){main{padding:12px 16px 55px}.home-layout{margin-top:8px}.hero h1{font-size:clamp(43px,13vw,64px)}.featured-panel,.featured-art{min-height:390px}.featured-art{border-radius:20px;padding:22px}.featured-controls{right:16px;bottom:14px}.seasonal-section{padding:18px 14px;border-radius:18px}.seasonal-section .section-head{align-items:flex-start;flex-direction:column;gap:4px}#trendingSection,#newReleasesSection,#seriesPicksSection,#seasonalSection,#recommendSection{margin-top:38px}}

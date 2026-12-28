@@ -239,33 +239,32 @@ function poster(node, url, title) {
 // Recommendations only become personalized when the library contains genre information.
 let latestTrending = [];
 function renderPersonalRecommendations(candidates) {
-  const box = document.getElementById('personalRecommendations');
-  if (!box) return;
-  const taste = new Map();
-  items.forEach(item => {
-    const weight = item.status === 'watched' || item.status === 'favorite' ? 3 : item.status === 'watching' ? 2 : 1;
-    (Array.isArray(item.genres) ? item.genres : []).forEach(genre => {
-      const key = String(genre).trim().toLowerCase();
-      if (key) taste.set(key, (taste.get(key) || 0) + weight);
+  const box=document.getElementById('personalRecommendations');
+  if(!box)return;
+  const pool=(candidates||latestTrending||[]).filter(media=>media&&media.id&&!isAlreadySaved(media.id,media.media_type==='tv'?'tv':'movie'));
+  const taste=new Map();
+  items.forEach(item=>{
+    const weight=item.status==='watched'||item.status==='favorite'?3:item.status==='watching'?2:1;
+    (Array.isArray(item.genres)?item.genres:[]).forEach(genre=>{
+      const key=String(genre).trim().toLowerCase();
+      if(key)taste.set(key,(taste.get(key)||0)+weight);
     });
   });
-  const preferences = [...taste.entries()].sort((a,b) => b[1]-a[1]).map(([genre]) => genre);
-  box.innerHTML = '';
-  if (!preferences.length) {
-    showMessage(box, 'Добавь несколько фильмов в кинотеку — и мы начнём подбирать истории по твоим жанрам.');
-    return;
-  }
-  const ranked = (candidates || latestTrending).map(media => {
-    const genres = (Array.isArray(media.genres) ? media.genres : []).map(value => String(value).trim().toLowerCase());
-    const score = genres.reduce((sum, genre) => sum + (taste.get(genre) || 0), 0);
+  const hasTaste=taste.size>0;
+  let ranked=pool.map(media=>{
+    const genres=(Array.isArray(media.genres)?media.genres:[]).map(value=>String(value).trim().toLowerCase());
+    const score=genres.reduce((sum,genre)=>sum+(taste.get(genre)||0),0);
     return {media,score};
-  }).filter(entry => entry.score > 0 && !isAlreadySaved(entry.media.id, entry.media.media_type === 'tv' ? 'tv' : 'movie'))
-    .sort((a,b) => b.score-a.score).slice(0,4);
-  if (!ranked.length) {
-    showMessage(box, 'Пока не нашли совпадений среди популярных фильмов. Добавляй фильмы и оценки — подборка станет точнее.');
-    return;
-  }
-  ranked.forEach(entry => createMediaCard(entry.media,box));
+  });
+  if(hasTaste)ranked=ranked.filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score);
+  else ranked.sort((a,b)=>(Number(b.media.popularity)||0)-(Number(a.media.popularity)||0));
+  let selected=ranked.slice(0,4).map(entry=>entry.media);
+  if(!selected.length)selected=pool.slice(0,4);
+  box.innerHTML='';
+  const caption=document.querySelector('#recommendSection .recommend-caption');
+  if(caption)caption.textContent=hasTaste?'Подборка по твоим жанрам и киноистории':'Популярные истории · персонализация появится со временем';
+  if(!selected.length){showMessage(box,'Подборка скоро появится — попробуй обновить страницу.');return;}
+  selected.forEach(media=>createMediaCard(media,box));
 }
 
 function recordWatchActivity(item, action) {
@@ -863,7 +862,6 @@ async function search() {
     }
     found.forEach(media => createMediaCard(media, trending));
     renderPersonalRecommendations(found);
-    renderPersonalRecommendations(found);
   } catch (error) {
     console.error('Ошибка поиска:', error);
     showMessage(trending, 'Не удалось выполнить поиск: ' + error.message);
@@ -1140,23 +1138,45 @@ document.getElementById('featuredPrev')?.addEventListener('click',()=>moveHomeSp
 document.getElementById('featuredNext')?.addEventListener('click',()=>moveHomeSpotlight(1));
 let seasonalMode='movie';
 let seasonalConfig=null;
+function getSeasonalConfig(date=new Date()){
+ const month=date.getMonth()+1,day=date.getDate();
+ if((month===12&&day>=1)||(month===1&&day<=7))return {key:'holiday',title:'Зимняя магия · Новый год и Рождество',subtitle:'Праздничные фильмы, рождественские серии и истории для долгих вечеров',themes:['christmas','new-year','winter'],searches:['новогодние фильмы','рождественские фильмы','новогодние серии сериалов']};
+ if(month===10&&day>=15||month===11&&day<=2)return {key:'halloween',title:'Ночь историй · Halloween',subtitle:'Хэллоуин, мистика, ведьмы и истории с мурашками',themes:['halloween','mystery','ghosts'],searches:['фильмы на хэллоуин','мистические фильмы','сериалы хэллоуин серии']};
+ if(month===1||month===2)return {key:'winter',title:'Зимние вечера',subtitle:'Снежные истории, уютные фильмы и приключения',themes:['winter','family','adventure'],searches:['зимние фильмы','снежные приключения']};
+ if(month>=3&&month<=5)return {key:'spring',title:'Весеннее настроение',subtitle:'Романтика, обновление и лёгкие истории',themes:['spring','romance','family'],searches:['весенние фильмы','романтические фильмы']};
+ if(month>=6&&month<=8)return {key:'summer',title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',themes:['summer','beach','adventure'],searches:['летние фильмы','фильмы о путешествиях']};
+ return {key:'autumn',title:'Осень · Время загадок',subtitle:'Атмосферные истории, тайны и уютные вечера',themes:['autumn','mystery','psychological-thriller'],searches:['осенние фильмы','детективные фильмы']};
+}
 async function loadSeasonalShelf(mode=seasonalMode){
  const target=document.getElementById('seasonalShelf');if(!target)return;
- seasonalMode=mode;
- const m=new Date().getMonth();
- seasonalConfig=m===11||m===0?{title:'Зимняя магия · Новый год и Рождество',subtitle:'Праздничные фильмы, зимние истории и сериалы для долгих вечеров',themes:['christmas','new-year','winter']}:m<=3?{title:'Весеннее настроение',subtitle:'Романтика, обновление и лёгкие истории',themes:['spring','romance','family']}:m<=7?{title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',themes:['summer','beach','adventure']}: {title:'Осень · Время загадок',subtitle:'Хэллоуин, тайны и уютные вечера',themes:['halloween','autumn','mystery']};
+ seasonalMode=mode;seasonalConfig=getSeasonalConfig();
+ document.body.classList.toggle('seasonal-holiday',seasonalConfig.key==='holiday');
+ document.body.classList.toggle('seasonal-halloween',seasonalConfig.key==='halloween');
+ document.body.dataset.seasonalMood=seasonalConfig.key;
  document.getElementById('seasonalTitle').textContent=seasonalConfig.title;
  document.getElementById('seasonalSubtitle').textContent=seasonalConfig.subtitle;
  document.querySelectorAll('.seasonal-tab').forEach(button=>{const active=button.dataset.seasonType===mode;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));});
- target.innerHTML='<p class="muted">Собираем подборку…</p>';
+ target.innerHTML='<p class="muted">Собираем сезонную коллекцию…</p>';
  try{
   const types=mode==='mix'?['movie','tv']:[mode];
-  const responses=await Promise.all(types.flatMap(type=>seasonalConfig.themes.map(theme=>fetch('/api/discover?'+new URLSearchParams({type,sort:'popular',theme}),{cache:'no-store'}))));
-  const batches=await Promise.all(responses.map(async r=>r.ok?(await r.json()).results||[]:[]));
-  const seen=new Set();const found=batches.flat().filter(x=>{const key=(x.id||'')+':'+(x.media_type||mode);if(seen.has(key)||!(x.poster_path||x.poster_url))return false;seen.add(key);return true;}).slice(0,18);
-  target.innerHTML='';if(!found.length){showMessage(target,'Подборка пока обновляется. Попробуй другую вкладку.');return;}
-  found.forEach(x=>createMediaCard(x,target));
- }catch(e){console.error('Seasonal shelf error:',e);showMessage(target,'Не удалось загрузить сезонную подборку.');}
+  const themeRequests=types.flatMap(type=>seasonalConfig.themes.map(theme=>fetch('/api/discover?'+new URLSearchParams({type,sort:'popular',theme}),{cache:'no-store'})));
+  const themeResponses=await Promise.all(themeRequests);
+  let batches=await Promise.all(themeResponses.map(async response=>response.ok?(await response.json()).results||[]:[]));
+  let found=batches.flat();
+  if(found.length<8){
+   const searchResults=await Promise.all(seasonalConfig.searches.map(query=>fetch('/api/search?q='+encodeURIComponent(query),{cache:'no-store'}).then(response=>response.ok?response.json():{results:[]}).catch(()=>({results:[]}))));
+   found=found.concat(searchResults.flatMap(data=>(data.results||[]).filter(item=>types.includes(item.media_type))));
+  }
+  const seen=new Set();found=found.filter(item=>{const key=item.media_type+':'+item.id;if(seen.has(key)||!(item.poster_path||item.poster_url))return false;seen.add(key);return true;});
+  if(found.length<8){
+   const fallback=await fetch('/api/trending',{cache:'no-store'}).then(response=>response.ok?response.json():{results:[]}).catch(()=>({results:[]}));
+   found=found.concat((fallback.results||[]).filter(item=>types.includes(item.media_type)));
+  }
+  const unique=new Set();found=found.filter(item=>{const key=item.media_type+':'+item.id;if(unique.has(key))return false;unique.add(key);return true;}).slice(0,18);
+  target.innerHTML='';
+  if(!unique.size){showMessage(target,'Подборка пока обновляется. Попробуй другую вкладку.');return;}
+  unique.forEach(item=>createMediaCard(item,target));
+ }catch(error){console.error('Seasonal shelf error:',error);showMessage(target,'Не удалось загрузить сезонную подборку.');}
 }
 document.querySelectorAll('.seasonal-tab').forEach(button=>button.addEventListener('click',()=>loadSeasonalShelf(button.dataset.seasonType)));
 
@@ -1173,7 +1193,14 @@ async function loadTrending() {
       showMessage(trending, 'Пока нет популярных фильмов и сериалов.');
       return;
     }
+    latestTrending=found;
+    homeSpotlightItems=found.filter(media=>media.backdrop_path);
+    if(homeSpotlightItems.length){
+      homeSpotlightIndex=Math.floor(Math.random()*homeSpotlightItems.length);
+      renderHomeSpotlight();
+    }
     found.forEach(media => createMediaCard(media, trending));
+    renderPersonalRecommendations(found);
   } catch (error) {
     console.error('Не удалось загрузить популярное:', error);
     showMessage(trending, 'Популярное пока недоступно. Поиск при этом можно использовать.');

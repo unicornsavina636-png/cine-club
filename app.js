@@ -293,13 +293,31 @@ async function renderPersonalRecommendations(candidates) {
 
   // Keep the shelf full: show the closest genre matches first, then fill
   // remaining slots with well-rated popular titles the user hasn't saved.
-  const selected=ranked.slice(0,6).map(entry=>entry.media);
+  const selected=ranked.slice(0,6);
   box.innerHTML='';
   const caption=document.querySelector('#recommendSection .recommend-caption');
   if(caption)caption.textContent=hasTaste
-    ?'По жанрам твоей кинотеки · рекомендации обновляются вместе с твоими просмотрами'
-    :'Популярные истории для знакомства · подборка станет персональной, когда появится твоя киноистория';
-  selected.forEach(media=>createMediaCard(media,box));
+    ?'Подборка по твоим вкусам · у каждой истории есть причина оказаться здесь'
+    :'Популярные истории для знакомства · со временем подборка станет персональной';
+  selected.forEach(entry=>{
+    const media=entry.media;
+    const names=[
+      ...(Array.isArray(media.genres)?media.genres:[]).map(value=>String(value).trim().toLowerCase()),
+      ...(Array.isArray(media.genre_ids)?media.genre_ids.map(id=>genreNameById.get(Number(id))).filter(Boolean):[])
+    ];
+    const matched=[...new Set(names)].filter(name=>(taste.get(name)||0)>0).sort((a,b)=>(taste.get(b)||0)-(taste.get(a)||0));
+    let reason;
+    if(matched.length){
+      const genre=matched[0];
+      const count=taste.get(genre)||0;
+      reason=count>=5?'Ты часто выбираешь '+genre:'Потому что тебе нравится '+genre;
+    }else if(hasTaste){
+      reason='Новая история за пределами привычных жанров';
+    }else{
+      reason=Number(media.vote_average||media.rating)>=7.5?'Высокая оценка зрителей':'Популярная история для знакомства';
+    }
+    createMediaCard(media,box,reason);
+  });
 }
 
 function recordWatchActivity(item, action) {
@@ -807,7 +825,7 @@ document.getElementById('mediaClose')?.addEventListener('click',closeMediaDetail
 document.querySelectorAll('[data-close-media]').forEach(node=>node.addEventListener('click',closeMediaDetails));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMediaDetails();});
 
-function createMediaCard(media, container) {
+function createMediaCard(media, container, recommendationReason) {
   const title = media.title || media.name || 'Без названия';
   const date = media.release_date || media.first_air_date || '';
   const year = date.slice(0, 4);
@@ -851,6 +869,11 @@ function createMediaCard(media, container) {
     add.textContent = 'Добавлено ✓';
     add.disabled = true;
   });
+  if(recommendationReason){
+    const reason=el('p', '✦ '+recommendationReason, 'recommendation-reason');
+    reason.setAttribute('aria-label','Почему рекомендовано: '+recommendationReason);
+    card.append(reason);
+  }
   card.append(add);
   container.append(card);
 }

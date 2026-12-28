@@ -1,7 +1,7 @@
-const CACHE = 'cine-club-v53';
+const CACHE = 'cine-club-v54';
 const CORE_ASSETS = [
-  '/', '/index.html', '/style.css', '/style.css?v=53',
-  '/app.js', '/app.js?v=53',
+  '/', '/index.html', '/style.css', '/style.css?v=54',
+  '/app.js', '/app.js?v=54',
   '/public/manifest.webmanifest', '/public/icon.svg', '/public/cine-cat.webp'
 ];
 

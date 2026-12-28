@@ -290,7 +290,7 @@ async function renderPersonalRecommendations(candidates) {
     const feedbackBoost=feedback[kind+':'+media.id]==='like'?100:0;
     return {media,score:genreScore+kindBonus+feedbackBoost,popularity,rating,index};
   }).sort((a,b)=>{
-    if(hasTaste&&b.score!==a.score)return b.score-a.score;
+    if(b.score!==a.score)return b.score-a.score;
     return (b.popularity-a.popularity)||(b.rating-a.rating)||(a.index-b.index);
   });
 

@@ -238,12 +238,34 @@ function poster(node, url, title) {
 // Lightweight taste-based recommendations from the currently loaded popular titles.
 // Recommendations only become personalized when the library contains genre information.
 let latestTrending = [];
-function renderPersonalRecommendations(candidates) {
+let recommendationGenresPromise=null;
+async function renderPersonalRecommendations(candidates) {
   const box=document.getElementById('personalRecommendations');
   if(!box)return;
   const pool=(candidates||latestTrending||[]).filter(media=>media&&media.id&&!isAlreadySaved(media.id,media.media_type==='tv'?'tv':'movie'));
+  if(!pool.length){showMessage(box,'Подборка скоро появится — попробуй обновить страницу.');return;}
+
+  // TMDB trending/search items carry genre_ids; convert them to the same
+  // localized genre names stored with titles in the user's library.
+  if(!movieGenreList.length&&!tvGenreList.length){
+    if(!recommendationGenresPromise){
+      recommendationGenresPromise=fetch('/api/genres',{cache:'force-cache'})
+        .then(response=>response.ok?response.json():null)
+        .then(data=>{if(data){movieGenreList=data.movie||[];tvGenreList=data.tv||[];}})
+        .catch(error=>console.warn('Recommendation genres unavailable:',error));
+    }
+    await recommendationGenresPromise;
+  }
+  const genreNameById=new Map();
+  [...movieGenreList,...tvGenreList].forEach(genre=>{
+    if(genre&&genre.id!=null&&genre.name)genreNameById.set(Number(genre.id),String(genre.name).trim().toLowerCase());
+  });
+
   const taste=new Map();
+  const kindCounts={movie:0,tv:0};
   items.forEach(item=>{
+    const kind=item.kind==='tv'?'tv':'movie';
+    kindCounts[kind]++;
     const weight=item.status==='watched'||item.status==='favorite'?3:item.status==='watching'?2:1;
     (Array.isArray(item.genres)?item.genres:[]).forEach(genre=>{
       const key=String(genre).trim().toLowerCase();
@@ -251,19 +273,32 @@ function renderPersonalRecommendations(candidates) {
     });
   });
   const hasTaste=taste.size>0;
-  let ranked=pool.map(media=>{
-    const genres=(Array.isArray(media.genres)?media.genres:[]).map(value=>String(value).trim().toLowerCase());
-    const score=genres.reduce((sum,genre)=>sum+(taste.get(genre)||0),0);
-    return {media,score};
+  const preferredKind=kindCounts.tv>kindCounts.movie?'tv':'movie';
+  const ranked=pool.map((media,index)=>{
+    const kind=media.media_type==='tv'?'tv':'movie';
+    const names=[
+      ...(Array.isArray(media.genres)?media.genres:[]).map(value=>String(value).trim().toLowerCase()),
+      ...(Array.isArray(media.genre_ids)?media.genre_ids.map(id=>genreNameById.get(Number(id))).filter(Boolean):[])
+    ];
+    const uniqueGenres=[...new Set(names)];
+    const genreScore=uniqueGenres.reduce((sum,genre)=>sum+(taste.get(genre)||0),0);
+    const kindBonus=hasTaste&&kind===preferredKind?0.35:0;
+    const popularity=Number(media.popularity)||0;
+    const rating=Number(media.vote_average||media.rating)||0;
+    return {media,score:genreScore+kindBonus,popularity,rating,index};
+  }).sort((a,b)=>{
+    if(hasTaste&&b.score!==a.score)return b.score-a.score;
+    return (b.popularity-a.popularity)||(b.rating-a.rating)||(a.index-b.index);
   });
-  if(hasTaste)ranked=ranked.filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score);
-  else ranked.sort((a,b)=>(Number(b.media.popularity)||0)-(Number(a.media.popularity)||0));
-  let selected=ranked.slice(0,4).map(entry=>entry.media);
-  if(!selected.length)selected=pool.slice(0,4);
+
+  // Keep the shelf full: show the closest genre matches first, then fill
+  // remaining slots with well-rated popular titles the user hasn't saved.
+  const selected=ranked.slice(0,6).map(entry=>entry.media);
   box.innerHTML='';
   const caption=document.querySelector('#recommendSection .recommend-caption');
-  if(caption)caption.textContent=hasTaste?'Подборка по твоим жанрам и киноистории':'Популярные истории · персонализация появится со временем';
-  if(!selected.length){showMessage(box,'Подборка скоро появится — попробуй обновить страницу.');return;}
+  if(caption)caption.textContent=hasTaste
+    ?'По жанрам твоей кинотеки · рекомендации обновляются вместе с твоими просмотрами'
+    :'Популярные истории для знакомства · подборка станет персональной, когда появится твоя киноистория';
   selected.forEach(media=>createMediaCard(media,box));
 }
 

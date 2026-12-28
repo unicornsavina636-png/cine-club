@@ -652,6 +652,10 @@ async function renderFranchiseCollection(data, box) {
   section.append(el('p','CINÉ CLUB UNIVERSE','eyebrow'),el('h3','Вселенная фильма'));
   const intro=el('div',undefined,'franchise-intro');
   if(collection.backdrop_path){const art=el('img');art.src=mediaImage(collection.backdrop_path,'w780');art.alt='';art.loading='lazy';intro.append(art);}
+  const universeOpen=el('button','Загрузить карту вселенной ↗','action franchise-universe-open');
+  universeOpen.type='button';
+  universeOpen.addEventListener('click',()=>openUniverse(collection,data));
+  section.append(universeOpen);
   const copy=el('div',undefined,'franchise-intro-copy');
   copy.append(el('span','КИНОКОЛЛЕКЦИЯ','franchise-label'),el('strong',collection.name||'Коллекция фильмов'),el('small','Все части этой истории — в одном месте'));
   intro.append(copy);section.append(intro);
@@ -697,6 +701,82 @@ async function renderFranchiseCollection(data, box) {
     section.append(note);
   }catch(error){list.append(el('p','Не удалось загрузить коллекцию: '+error.message,'muted'));}
 }
+
+let activeUniverseCollection=null;
+let activeUniverseParts=[];
+function openUniverse(collection,currentMedia){
+  activeUniverseCollection={...collection};
+  document.body.classList.remove('page-library','page-community','page-genres','page-collections','page-stats');
+  document.body.classList.add('page-universe');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const title=document.getElementById('universeTitle');
+  const description=document.getElementById('universeDescription');
+  const count=document.getElementById('universeCount');
+  const progress=document.getElementById('universeProgress');
+  const list=document.getElementById('universeFilmList');
+  const hero=document.getElementById('universeHero');
+  if(title)title.textContent=collection.name||'Киновселенная';
+  if(description)description.textContent='Все фильмы этой истории в одном месте. Выбирай порядок, отмечай просмотренное и продолжай своё путешествие.';
+  if(count)count.textContent='Загружаем части вселенной…';
+  if(progress)progress.textContent='';
+  if(hero&&collection.backdrop_path)hero.style.backgroundImage='linear-gradient(90deg,rgba(13,9,15,.9),rgba(13,9,15,.56)),url("'+mediaImage(collection.backdrop_path,'w1280')+'")';
+  if(list)list.innerHTML='<div class="universe-empty">Собираем карту вселенной…</div>';
+  fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'})
+    .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');return data;})
+    .then(data=>{
+      activeUniverseParts=(data.parts||[]).filter(part=>part.id&& (part.title||part.name));
+      renderUniverseParts(currentMedia?.id);
+    })
+    .catch(error=>{if(list)list.innerHTML='';list?.append(el('p','Не удалось загрузить вселенную: '+error.message,'muted'));});
+}
+function renderUniverseParts(currentId){
+  const list=document.getElementById('universeFilmList');
+  if(!list)return;
+  const order=document.querySelector('[data-universe-order].active')?.dataset.universeOrder||'release';
+  const ordered=[...activeUniverseParts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
+  const watched=ordered.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&['watched','favorite'].includes(item.status)));
+  const count=document.getElementById('universeCount');
+  const progress=document.getElementById('universeProgress');
+  if(count)count.textContent=ordered.length+' '+(ordered.length===1?'фильм':'фильмов')+' во вселенной';
+  if(progress)progress.textContent=watched.length+' из '+ordered.length+' просмотрено';
+  const note=document.getElementById('universeOrderNote');
+  if(note)note.textContent=order==='story'
+    ?'Хронологический порядок событий пока не подтверждён для этой коллекции. Чтобы не выдавать даты премьер за сюжетную хронологию, показываем проверенный порядок выхода.'
+    :'Официальный порядок премьер — по датам выхода.';
+  list.innerHTML='';
+  if(!ordered.length){list.append(el('p','В этой коллекции пока нет фильмов.','muted'));return;}
+  ordered.forEach((part,index)=>{
+    const title=part.title||part.name||'Без названия';
+    const item=items.find(entry=>String(entry.tmdb_id)===String(part.id)&&entry.kind==='movie');
+    const card=el('article',undefined,'universe-film-card');
+    const number=el('span',String(index+1).padStart(2,'0'),'universe-film-number');
+    const posterWrap=el('div',undefined,'universe-film-poster');
+    if(part.poster_path){const image=el('img');image.src=mediaImage(part.poster_path,'w342');image.alt=title;image.loading='lazy';posterWrap.append(image);}
+    else posterWrap.append(el('span','✦','universe-poster-placeholder'));
+    const copy=el('div',undefined,'universe-film-copy');
+    copy.append(el('span',item?'В ТВОЕЙ КИНОТЕКЕ':'ЧАСТЬ '+(index+1),'universe-film-kicker'),el('h3',title),el('p',[(part.release_date||'').slice(0,4),part.vote_average?'★ '+Number(part.vote_average).toFixed(1):null].filter(Boolean).join(' · ')||'Дата выхода неизвестна'));
+    const status=el('span',item?(item.status==='watched'||item.status==='favorite'?'Просмотрено':'Добавлено в кинотеку'):'Ещё не добавлено','universe-film-status');
+    copy.append(status);
+    const actions=el('div',undefined,'universe-film-actions');
+    const open=el('button','Подробнее','tab');open.type='button';open.addEventListener('click',()=>openMediaDetails({id:part.id,media_type:'movie',title}));
+    actions.append(open);
+    if(!item){const add=el('button','+ В кинотеку','action');add.type='button';add.addEventListener('click',()=>{addMediaToLibrary({id:part.id,media_type:'movie',title,poster_path:part.poster_path,release_date:part.release_date,vote_average:part.vote_average,genre_ids:part.genre_ids||[]},add);});actions.append(add);}
+    else if(item.status!=='watched'&&item.status!=='favorite'){const done=el('button','Отметить просмотренным','tab');done.type='button';done.addEventListener('click',()=>{item.status='watched';recordWatchActivity(item,'Отмечено просмотренным');save();renderUniverseParts(currentId);});actions.append(done);}
+    card.append(number,posterWrap,copy,actions);
+    if(String(part.id)===String(currentId))card.classList.add('is-current');
+    if(item&&(item.status==='watched'||item.status==='favorite'))card.classList.add('is-watched');
+    list.append(card);
+  });
+}
+document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab===button));
+  renderUniverseParts();
+}));
+document.getElementById('universeBackHome')?.addEventListener('click',()=>{
+  document.body.classList.remove('page-universe');
+  document.getElementById('mediaModal')?.classList.add('open');
+  document.getElementById('mediaModal')?.setAttribute('aria-hidden','false');
+});
 
 function renderMediaDetails(data) {
   const box=document.getElementById('mediaDetails');if(!box)return;box.innerHTML='';
@@ -1751,12 +1831,12 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   shade?.addEventListener('click',shut);
   drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
     const page=link.dataset.page||'home';
-    const pageClasses=['page-library','page-community','page-genres','page-collections','page-stats'];
+    const pageClasses=['page-library','page-community','page-genres','page-collections','page-stats','page-universe'];
     document.body.classList.remove(...pageClasses);
-    if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'){
+    if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'||page==='universe'){
       event.preventDefault();
       document.body.classList.add('page-'+page);
-      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage',stats:'statisticsPage'})[page]);
+      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage',stats:'statisticsPage',universe:'universePage'})[page]);
       shut();window.scrollTo({top:0,behavior:'smooth'});
       if(page==='genres')loadDiscoveryGenres();
       if(page==='collections')setupArrowCarousel('#collectionResults');

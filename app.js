@@ -1127,7 +1127,12 @@ let homeSpotlightItems=[],homeSpotlightIndex=0;
 function renderHomeSpotlight(){
  const media=homeSpotlightItems[homeSpotlightIndex],art=document.getElementById('featuredArt');if(!media||!art)return;
  const title=media.title||media.name||'История дня',date=(media.release_date||media.first_air_date||'').slice(0,4);
- art.style.backgroundImage='linear-gradient(90deg,rgba(13,9,14,.9),rgba(13,9,14,.48) 55%,rgba(13,9,14,.12)),linear-gradient(0deg,rgba(13,9,14,.9),transparent 70%),url("'+mediaImage(media.backdrop_path,'w1280')+'")';
+ const imageUrl=media.backdrop_path?mediaImage(media.backdrop_path,'w1280'):'';
+ if(imageUrl&&art.dataset.spotlightImage!==imageUrl){
+   const probe=new Image();
+   probe.onload=()=>{if(homeSpotlightItems[homeSpotlightIndex]===media){art.style.backgroundImage='linear-gradient(90deg,rgba(13,9,14,.9),rgba(13,9,14,.48) 55%,rgba(13,9,14,.12)),linear-gradient(0deg,rgba(13,9,14,.9),transparent 70%),url("'+imageUrl+'")';art.dataset.spotlightImage=imageUrl;}};
+   probe.src=imageUrl;
+ }
  document.getElementById('featuredTitle').textContent=title;
  document.getElementById('featuredMeta').textContent=[date,media.overview||'История, которую стоит открыть сегодня.'].filter(Boolean).join(' · ').slice(0,155);
  document.getElementById('featuredLink').onclick=e=>{e.preventDefault();openMediaDetails(media);};

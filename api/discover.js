@@ -13,6 +13,20 @@ module.exports = async (req, res) => {
   if (country && !/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: 'Invalid country' });
   if (minRating && !/^(?:[0-9](?:\.\d)?|10)$/.test(minRating)) return res.status(400).json({ error: 'Invalid rating' });
   const themeTerms = {
+    christmas: 'christmas',
+    'new-year': 'new year',
+    winter: 'winter',
+    halloween: 'halloween',
+    witches: 'witch',
+    ghosts: 'ghost',
+    mystery: 'mystery',
+    spring: 'spring',
+    summer: 'summer',
+    beach: 'beach',
+    autumn: 'autumn',
+    family: 'family',
+    romance: 'romance',
+    adventure: 'adventure',
     superhero: 'superhero',
     'serial-killer': 'serial killer', slasher: 'slasher', sharks: 'shark',
     zombies: 'zombie', ghosts: 'ghost', demons: 'demon', monsters: 'monster',

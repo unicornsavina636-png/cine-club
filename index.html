@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=47">
+  <link rel="stylesheet" href="/style.css?v=48">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -33,7 +33,7 @@
       <a href="#genrePage" data-page="genres" aria-label="Категории"><i class="drawer-icon">✧</i><span>Категории</span></a>
       <a href="#collectionsPage" data-page="collections" aria-label="Коллекции"><i class="drawer-icon">▤</i><span>Коллекции</span></a>
       <a href="#statisticsPage" data-page="stats" aria-label="Статистика"><i class="drawer-icon">▥</i><span>Статистика</span></a>
-      <a href="#community" data-page="community" aria-label="Клуб и друзья"><i class="drawer-icon">♧</i><span>Клуб и друзья</span></a>
+      <a href="#community" data-page="community" aria-label="Клуб и друзья"><i class="drawer-icon">♠</i><span>Клуб и друзья</span></a>
     </nav>
     <div class="drawer-bottom"><a href="#community" data-page="community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
   </aside>
@@ -73,7 +73,7 @@
 <button class="seasonal-tab is-active" type="button" data-season-type="movie" role="tab" aria-selected="true">Фильмы</button>
 <button class="seasonal-tab" type="button" data-season-type="tv" role="tab" aria-selected="false">Сериалы</button>
 <button class="seasonal-tab" type="button" data-season-type="mix" role="tab" aria-selected="false">Всё настроение</button>
-</div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
+</div><div id="seasonalThemes" class="seasonal-themes" aria-label="Тематические подборки"></div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
     <section id="trendingSection">
       <div class="section-head"><h2>Популярное сейчас</h2><span>Выбор зрителей</span></div>
       <div id="trending" class="grid"><p class="muted">Подборка загружается…</p></div>
@@ -282,6 +282,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=47"></script>
+  <script src="/app.js?v=48"></script>
 </body>
 </html>

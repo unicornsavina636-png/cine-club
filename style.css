@@ -1247,3 +1247,16 @@ main{max-width:1760px;width:100%;padding:18px clamp(22px,3.5vw,68px) 80px}
   }
   .top .account-label { max-width: 220px; }
 }
+
+/* v46 — editorial seasonal discovery tabs */
+.seasonal-section{position:relative;padding:clamp(20px,2.4vw,34px);border:1px solid rgba(190,126,153,.28);border-radius:26px;background:radial-gradient(ellipse at 92% 0%,rgba(139,70,100,.22),transparent 42%),linear-gradient(125deg,#30202b 0%,#211922 58%,#19151c 100%);box-shadow:0 18px 48px rgba(8,4,10,.12)}
+.seasonal-section .section-head{align-items:flex-end;margin-bottom:20px;gap:14px}
+.seasonal-section .section-head h2{font-family:'Playfair Display',serif;font-size:clamp(25px,2.8vw,36px);font-weight:500;letter-spacing:-.02em}
+.seasonal-section .section-head>span{max-width:330px;text-align:right;line-height:1.5;color:#c5aeba;font-size:12px}
+.seasonal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.seasonal-tab{border:1px solid rgba(214,165,184,.23);border-radius:999px;padding:9px 16px;background:rgba(15,12,17,.32);color:#d7c6ce;font:inherit;font-size:12px;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.seasonal-tab:hover{border-color:rgba(226,168,190,.65);color:#fff}
+.seasonal-tab.is-active{background:#87435b;border-color:#a35b76;color:#fff;box-shadow:0 5px 18px rgba(135,67,91,.25)}
+.seasonal-section .movie-shelf{scroll-padding-left:2px;gap:15px}
+.seasonal-section .movie-shelf>.media-card{flex:0 0 clamp(132px,13vw,178px);max-width:178px}
+@media(max-width:600px){.seasonal-section{padding:18px 14px;border-radius:20px}.seasonal-section .section-head{align-items:flex-start;flex-direction:column}.seasonal-section .section-head>span{text-align:left}.seasonal-tabs{gap:6px}.seasonal-tab{padding:8px 12px;font-size:11px}.seasonal-section .movie-shelf>.media-card{flex-basis:132px}}

@@ -95,6 +95,7 @@ module.exports = async (req, res) => {
     'wealthy-family': 'wealthy family',
     'celebrity-talk': 'celebrity interview',
     'current-affairs': 'current affairs',
+    christmas:'christmas','new-year':'new year',winter:'winter',spring:'spring',summer:'summer',beach:'beach',autumn:'autumn',halloween:'halloween',romance:'romance',family:'family',mystery:'mystery'
   };
   const theme = req.query.theme ? String(req.query.theme) : '';
   if (genre && !/^\d{1,5}$/.test(genre)) return res.status(400).json({ error: 'Invalid genre id' });

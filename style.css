@@ -1351,3 +1351,16 @@ body.seasonal-holiday .seasonal-section .section-head>span{color:#e4cfc5}
 .drawer-cat .cine-cat-mark{width:34px;height:38px}
 @media(max-width:650px){.featured-cat{width:46px;height:54px;right:16px;top:14px}body.seasonal-holiday:after{font-size:12px;letter-spacing:18px;line-height:28vh}}
 @media(prefers-reduced-motion:reduce){body.seasonal-holiday:after{animation:none}}
+
+/* v53 — keep seasonal cinema on the home page only */
+body.page-library #seasonalSection,body.page-community #seasonalSection,
+body.page-genres #seasonalSection,body.page-collections #seasonalSection,
+body.page-stats #seasonalSection,body.page-universe #seasonalSection,
+body.page-profile #seasonalSection{display:none!important}
+.featured-art{background-color:#140d13;background-repeat:no-repeat;background-size:cover;background-position:center;transition:none!important}
+.featured-art .featured-cat{z-index:4}
+body.seasonal-holiday:after{content:"❄       ✧          ❅             ❄          ✦       ❄             ✧       ❅          ❄";position:fixed;inset:-10vh -2vw 0;z-index:1;pointer-events:none;overflow:hidden;white-space:pre-wrap;color:rgba(255,239,229,.62);font-size:clamp(20px,2vw,29px);letter-spacing:clamp(15px,3vw,48px);line-height:25vh;text-shadow:0 0 13px rgba(255,225,205,.36);animation:cine-snowflake-drift 32s linear infinite}
+body.seasonal-holiday .top,body.seasonal-holiday main{position:relative;z-index:2}
+body.seasonal-holiday .featured-panel,body.seasonal-holiday .featured-art{position:relative;z-index:3}
+@media(max-width:650px){body.seasonal-holiday:after{font-size:19px;letter-spacing:12px;line-height:26vh}}
+@media(prefers-reduced-motion:reduce){body.seasonal-holiday:after{animation:none}}

@@ -1426,3 +1426,11 @@ body.seasonal-holiday .featured-panel{position:relative;z-index:3}
   border-color:var(--pink);
   color:var(--pink);
 }
+
+
+/* Feedback-trained recommendations: keep buttons clear and compact */
+.recommendation-feedback-btn{min-width:0;white-space:nowrap}
+@media(max-width:520px){
+  .recommendation-feedback{gap:6px}
+  .recommendation-feedback-btn{font-size:10px;padding:7px 5px}
+}

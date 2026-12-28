@@ -1328,3 +1328,26 @@ body.seasonal-holiday .seasonal-section .eyebrow{color:#d7c89e}
 body.seasonal-holiday .seasonal-section .section-head h2{color:#f3eee1}
 body.seasonal-holiday .seasonal-section .section-head>span{color:#c9d4c8}
 @media(prefers-reduced-motion:reduce){body.seasonal-holiday:before{animation:none}}
+
+/* v50 — burgundy tartan Christmas mood, delicate snowflakes and refined cat mascot */
+@keyframes cine-snowflake-drift{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}100%{transform:translate3d(24px,108vh,0) rotate(190deg)}}
+body.seasonal-holiday{background-color:#160d13}
+body.seasonal-holiday:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.24;background-image:url("/public/winter-burgundy.svg");background-size:cover;background-position:center top}
+body.seasonal-holiday:after{content:"❄      ✧          ❅                 ✦       ❄              ✧          ❅";position:fixed;inset:-8vh 0 0;z-index:1;pointer-events:none;white-space:pre-wrap;overflow:hidden;color:rgba(255,235,222,.55);font-size:clamp(13px,1.3vw,19px);letter-spacing:clamp(20px,4vw,70px);line-height:24vh;text-shadow:0 0 12px rgba(255,220,190,.3);animation:cine-snowflake-drift 42s linear infinite}
+body.seasonal-holiday .top,body.seasonal-holiday main{position:relative;z-index:2}
+body.seasonal-holiday .featured-panel,body.seasonal-holiday .featured-art{position:relative;z-index:3}
+body.seasonal-holiday .seasonal-section{position:relative;isolation:isolate;border:1px solid rgba(212,171,139,.52);background:linear-gradient(112deg,rgba(48,9,22,.94),rgba(70,13,28,.9) 52%,rgba(25,12,19,.96)),url("/public/winter-burgundy.svg") center/cover;box-shadow:0 24px 70px rgba(5,2,6,.34),inset 0 1px rgba(255,239,222,.13)}
+body.seasonal-holiday .seasonal-section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(30,5,14,.2),transparent 60%),url("/public/winter-burgundy.svg") center/cover;opacity:.5}
+body.seasonal-holiday .seasonal-section .section-head h2{color:#f8e9df;text-shadow:0 2px 18px #12060a}
+body.seasonal-holiday .seasonal-section .eyebrow{color:#d8b49b}
+body.seasonal-holiday .seasonal-section .section-head>span{color:#e4cfc5}
+.recommend-section{padding:10px 0 8px}
+.recommend-section .section-head{margin-bottom:10px;align-items:flex-end}
+.recommend-section .section-head h2{margin-bottom:0}
+#personalRecommendations{margin-top:0;gap:14px}
+.featured-cat{display:grid;place-items:center;right:26px;top:18px;width:62px;height:72px;font-size:0;filter:drop-shadow(0 7px 12px rgba(0,0,0,.45))}
+.cine-cat-mark{display:block;width:100%;height:100%;overflow:visible}
+.drawer-cat{display:grid;place-items:center}
+.drawer-cat .cine-cat-mark{width:34px;height:38px}
+@media(max-width:650px){.featured-cat{width:46px;height:54px;right:16px;top:14px}body.seasonal-holiday:after{font-size:12px;letter-spacing:18px;line-height:28vh}}
+@media(prefers-reduced-motion:reduce){body.seasonal-holiday:after{animation:none}}

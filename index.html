@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=42">
+  <link rel="stylesheet" href="/style.css?v=43">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -19,7 +19,8 @@
     <button id="menuToggle" class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
     <a class="brand-lockup" href="#home" aria-label="CINÉ CLUB — главная"><div class="brand">CINÉ <span>CLUB</span></div><p>Твоя личная кинотека</p></a>
     <div class="account-area"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Сменить тему" title="Тема: фирменная">◐ <span>Тема</span></button><span id="accountLabel" class="account-label">Гость</span><button id="accountBtn" class="account-btn" type="button">Войти</button></div>
-  </header>\n  <div id="offlineStatus" class="offline-status" role="status" aria-live="polite" hidden><span class="offline-status-dot"></span><span id="offlineStatusText">Нет подключения к интернету · офлайн-режим</span></div>
+  </header>
+  <div id="offlineStatus" class="offline-status" role="status" aria-live="polite" hidden><span class="offline-status-dot"></span><span id="offlineStatusText">Нет подключения к интернету · офлайн-режим</span></div>
   <div id="drawerShade" class="drawer-shade"></div>
   <aside id="sideDrawer" class="side-drawer" aria-hidden="true">
     <div class="drawer-head"><span class="brand">CINÉ <span>CLUB</span></span><button id="drawerClose" class="drawer-close" type="button" aria-label="Закрыть меню">×</button></div>
@@ -66,10 +67,9 @@
         <div class="search-wrap"><div class="search"><input id="search" placeholder="Найти фильм или сериал…" autocomplete="off"><button id="searchBtn">Найти</button></div></div>
         <p class="hero-note">Мур… Каждая история начинается с одного поиска.</p>
       </section>
-      <aside class="featured-panel">
-        <div class="featured-art"><span class="featured-kicker">CINÉ CLUB SELECTION · СЕГОДНЯ</span><span class="featured-cat">🐈‍⬛</span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2 id="featuredTitle">Истории, которые остаются.</h2><p id="featuredMeta" class="featured-meta">Твоя следующая история уже ждёт.</p><a id="featuredLink" href="#trendingSection">Смотреть фильм <span>↗</span></a></div></div>
-      </aside>
+      <aside class="featured-panel"><div class="featured-art" id="featuredArt"><span class="featured-kicker">CINÉ CLUB SELECTION · СЕГОДНЯ</span><span class="featured-cat">🐈‍⬛</span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2 id="featuredTitle">Истории, которые остаются.</h2><p id="featuredMeta" class="featured-meta">Твоя следующая история уже ждёт.</p><a id="featuredLink" href="#trendingSection">Смотреть фильм <span>↗</span></a></div><div class="featured-controls"><button id="featuredPrev" type="button" aria-label="Предыдущий фильм">‹</button><span id="featuredPosition">01 / 01</span><button id="featuredNext" type="button" aria-label="Следующий фильм">›</button></div></div></aside>
     </div>
+    <section id="seasonalSection" class="discovery-section seasonal-section"><div class="section-head"><div><p class="eyebrow">CINÉ CLUB · SEASONAL MOOD</p><h2 id="seasonalTitle">Сезонное настроение</h2></div><span id="seasonalSubtitle">Истории под это время года</span></div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
     <section id="trendingSection">
       <div class="section-head"><h2>Популярное сейчас</h2><span>Выбор зрителей</span></div>
       <div id="trending" class="grid"><p class="muted">Подборка загружается…</p></div>
@@ -278,6 +278,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=42"></script>
+  <script src="/app.js?v=43"></script>
 </body>
 </html>

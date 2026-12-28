@@ -754,6 +754,45 @@ function renderMediaDetails(data) {
   if(cast.length){const section=el('section',undefined,'detail-section');section.append(el('h3','В ролях'));const row=el('div',undefined,'cast-row');cast.forEach(person=>{const card=el('button',undefined,'cast-card');card.type='button';const img=el('img');img.src=person.profile_path?mediaImage(person.profile_path,'w185'):'/public/icon.svg';img.alt=person.name;img.loading='lazy';card.append(img,el('strong',person.name),el('small',person.character||''));card.addEventListener('click',()=>openPersonDetails(person.id));row.append(card);});section.append(row);box.append(section);}
   const trailer=(data.videos?.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key);
   if(trailer){const section=el('section',undefined,'detail-section');section.append(el('h3','Трейлер'));const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key);frame.title='Трейлер: '+title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;section.append(frame);box.append(section);}
+  // Soundtrack discovery links: use title + year to avoid generic search results.
+  const soundtrackSection=el('section',undefined,'detail-section soundtrack-section');
+  soundtrackSection.append(el('p','CINÉ CLUB · MUSIC FILES','eyebrow'),el('h3','Музыка из этой истории'));
+  soundtrackSection.append(el('p','Саундтрек, главные темы и плейлисты — открой музыку фильма или сериала в любимом сервисе.','muted'));
+  const soundtrackQuery=encodeURIComponent((title+' '+date.slice(0,4)+' soundtrack').trim());
+  const musicLinks=el('div',undefined,'soundtrack-links');
+  [
+    ['YouTube','https://www.youtube.com/results?search_query='+soundtrackQuery],
+    ['Spotify','https://open.spotify.com/search/'+soundtrackQuery],
+    ['Apple Music','https://music.apple.com/search?term='+soundtrackQuery]
+  ].forEach(([label,url])=>{
+    const link=el('a',label+' ↗','soundtrack-link');
+    link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    musicLinks.append(link);
+  });
+  soundtrackSection.append(musicLinks);
+  box.append(soundtrackSection);
+
+  const ratingSection=el('section',undefined,'detail-section external-ratings-section');
+  ratingSection.append(el('p','CINÉ CLUB · RATINGS','eyebrow'),el('h3','Рейтинги'));
+  const ratingGrid=el('div',undefined,'external-rating-grid');
+  const tmdbRating=el('div',undefined,'external-rating-card');
+  tmdbRating.append(el('span','TMDB','rating-source'),el('strong',data.vote_average?Number(data.vote_average).toFixed(1)+'/10':'—','rating-value'),el('small',data.vote_count?Number(data.vote_count).toLocaleString('ru-RU')+' оценок':'Оценка сообщества','rating-note'));
+  ratingGrid.append(tmdbRating);
+  if(data.imdb_id){
+    const imdb=el('a',undefined,'external-rating-card');
+    imdb.href='https://www.imdb.com/title/'+encodeURIComponent(data.imdb_id)+'/';
+    imdb.target='_blank';imdb.rel='noopener noreferrer';
+    imdb.append(el('span','IMDb','rating-source'),el('strong','Открыть ↗','rating-value'),el('small','Карточка и рейтинг','rating-note'));
+    ratingGrid.append(imdb);
+  }
+  const kp=el('a',undefined,'external-rating-card');
+  kp.href='https://www.kinopoisk.ru/index.php?kp_query='+encodeURIComponent(title+' '+date.slice(0,4));
+  kp.target='_blank';kp.rel='noopener noreferrer';
+  kp.append(el('span','КИНОПОИСК','rating-source'),el('strong','Найти фильм ↗','rating-value'),el('small','Открыть рейтинг и отзывы','rating-note'));
+  ratingGrid.append(kp);
+  ratingSection.append(ratingGrid);
+  box.append(ratingSection);
+
   const similar=(data.recommendations?.results||data.similar?.results||[]).filter(x=>x.poster_path).slice(0,8);
   if(similar.length){const section=el('section',undefined,'detail-section');section.append(el('h3','Похожие истории'));const grid=el('div',undefined,'detail-similar');similar.forEach(item=>{item.media_type=type;createMediaCard(item,grid);});section.append(grid);box.append(section);}
 }

@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=45">
+  <link rel="stylesheet" href="/style.css?v=46">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -69,7 +69,11 @@
       </section>
       <aside class="featured-panel"><div class="featured-art" id="featuredArt"><span class="featured-kicker">CINÉ CLUB SELECTION · СЕГОДНЯ</span><span class="featured-cat">🐈‍⬛</span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2 id="featuredTitle">Истории, которые остаются.</h2><p id="featuredMeta" class="featured-meta">Твоя следующая история уже ждёт.</p><a id="featuredLink" href="#trendingSection">Смотреть фильм <span>↗</span></a></div><div class="featured-controls"><button id="featuredPrev" type="button" aria-label="Предыдущий фильм">‹</button><span id="featuredPosition">01 / 01</span><button id="featuredNext" type="button" aria-label="Следующий фильм">›</button></div></div></aside>
     </div>
-    <section id="seasonalSection" class="discovery-section seasonal-section"><div class="section-head"><div><p class="eyebrow">CINÉ CLUB · SEASONAL MOOD</p><h2 id="seasonalTitle">Сезонное настроение</h2></div><span id="seasonalSubtitle">Истории под это время года</span></div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
+    <section id="seasonalSection" class="discovery-section seasonal-section"><div class="section-head"><div><p class="eyebrow">CINÉ CLUB · SEASONAL MOOD</p><h2 id="seasonalTitle">Сезонное настроение</h2></div><span id="seasonalSubtitle">Истории под это время года</span></div><div class="seasonal-tabs" role="tablist" aria-label="Сезонные подборки">
+<button class="seasonal-tab is-active" type="button" data-season-type="movie" role="tab" aria-selected="true">Фильмы</button>
+<button class="seasonal-tab" type="button" data-season-type="tv" role="tab" aria-selected="false">Сериалы</button>
+<button class="seasonal-tab" type="button" data-season-type="mix" role="tab" aria-selected="false">Всё настроение</button>
+</div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
     <section id="trendingSection">
       <div class="section-head"><h2>Популярное сейчас</h2><span>Выбор зрителей</span></div>
       <div id="trending" class="grid"><p class="muted">Подборка загружается…</p></div>
@@ -278,6 +282,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=45"></script>
+  <script src="/app.js?v=46"></script>
 </body>
 </html>

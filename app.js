@@ -778,9 +778,10 @@ function renderMediaDetails(data) {
   const tmdbRating=el('div',undefined,'external-rating-card');
   tmdbRating.append(el('span','TMDB','rating-source'),el('strong',data.vote_average?Number(data.vote_average).toFixed(1)+'/10':'—','rating-value'),el('small',data.vote_count?Number(data.vote_count).toLocaleString('ru-RU')+' оценок':'Оценка сообщества','rating-note'));
   ratingGrid.append(tmdbRating);
-  if(data.imdb_id){
+  const imdbId=data.imdb_id||data.external_ids?.imdb_id;
+  if(imdbId){
     const imdb=el('a',undefined,'external-rating-card');
-    imdb.href='https://www.imdb.com/title/'+encodeURIComponent(data.imdb_id)+'/';
+    imdb.href='https://www.imdb.com/title/'+encodeURIComponent(imdbId)+'/';
     imdb.target='_blank';imdb.rel='noopener noreferrer';
     imdb.append(el('span','IMDb','rating-source'),el('strong','Открыть ↗','rating-value'),el('small','Карточка и рейтинг','rating-note'));
     ratingGrid.append(imdb);

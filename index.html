@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=59">
+  <link rel="stylesheet" href="/style.css?v=60">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -32,6 +32,7 @@
       <a href="#recommendSection" data-page="home" aria-label="Для тебя"><i class="drawer-icon">♡</i><span>Для тебя</span></a>
       <a href="#genrePage" data-page="genres" aria-label="Категории"><i class="drawer-icon">✧</i><span>Категории</span></a>
       <a href="#collectionsPage" data-page="collections" aria-label="Коллекции"><i class="drawer-icon">▤</i><span>Коллекции</span></a>
+      <a href="#universePage" data-page="universe" aria-label="CINÉ CLUB Universe"><i class="drawer-icon">✧</i><span>CINÉ CLUB Universe</span></a>
       <a href="#statisticsPage" data-page="stats" aria-label="Статистика"><i class="drawer-icon">▥</i><span>Статистика</span></a>
       <a href="#community" data-page="community" aria-label="Клуб и друзья"><i class="drawer-icon">♠</i><span>Клуб и друзья</span></a>
     </nav>
@@ -135,6 +136,25 @@
         <div class="section-head"><div><p class="eyebrow">SELECTED COLLECTION</p><h2 id="collectionResultsTitle">Подборка</h2></div><button id="collectionBack" class="tab" type="button">Все коллекции</button></div>
         <div id="collectionResults" class="movie-shelf"></div>
       </section>
+    </section>
+    <section id="universePage" class="universe-page">
+      <div class="universe-hero" id="universeHero">
+        <p class="eyebrow">CINÉ CLUB · UNIVERSE</p>
+        <span class="universe-overline">ONE STORY. MANY WORLDS.</span>
+        <h1 id="universeTitle">Киновселенные</h1>
+        <p id="universeDescription">Собери все части любимой истории и выбери свой порядок просмотра.</p>
+        <div class="universe-hero-meta"><span id="universeCount">Выбери фильм, чтобы открыть его вселенную</span><span id="universeProgress">Твой прогресс появится здесь</span></div>
+      </div>
+      <div class="universe-toolbar">
+        <div><p class="eyebrow">YOUR VIEWING JOURNEY</p><h2>Порядок просмотра</h2></div>
+        <div class="universe-order-tabs" role="group" aria-label="Порядок просмотра">
+          <button type="button" class="tab active" data-universe-order="release">По дате выхода</button>
+          <button type="button" class="tab" data-universe-order="story">По хронологии</button>
+        </div>
+      </div>
+      <p id="universeOrderNote" class="universe-order-note">Официальный порядок премьер — по датам выхода.</p>
+      <div id="universeFilmList" class="universe-film-list"><div class="universe-empty">Открой фильм из франшизы и нажми «Загрузить карту вселенной».</div></div>
+      <button id="universeBackHome" class="tab universe-back" type="button">← Вернуться к фильму</button>
     </section>
     <section id="statisticsPage" class="statistics-page">
       <div class="stats-hero">
@@ -278,6 +298,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=59"></script>
+  <script src="/app.js?v=60"></script>
 </body>
 </html>

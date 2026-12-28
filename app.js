@@ -1148,42 +1148,36 @@ function getSeasonalConfig(date=new Date()){
  if(month>=6&&month<=8)return {key:'summer',title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',collections:[{id:'main',label:'Летняя коллекция',theme:'summer',query:'летние фильмы'},{id:'beach',label:'Море и пляж',theme:'beach',query:'фильмы про море и пляж'},{id:'adventure',label:'Путешествия',theme:'adventure',query:'фильмы о путешествиях'}]};
  return {key:'autumn',title:'Осень · Время загадок',subtitle:'Атмосферные истории, тайны и уютные вечера',collections:[{id:'main',label:'Осенняя коллекция',theme:'autumn',query:'осенние фильмы'},{id:'mystery',label:'Загадки',theme:'mystery',query:'детективные фильмы'},{id:'thriller',label:'Триллеры',theme:'psychological-thriller',query:'атмосферные триллеры'}]};
 }
-async function loadSeasonalShelf(mode=seasonalMode,category=seasonalCategory){
+async function loadSeasonalShelf(){
  const target=document.getElementById('seasonalShelf');if(!target)return;
- seasonalMode=mode;seasonalConfig=getSeasonalConfig();
+ seasonalMode='movie';seasonalConfig=getSeasonalConfig();
  const choices=seasonalConfig.collections||[];
- if(!choices.some(item=>item.id===category))category=choices[0]?.id||'main';
- seasonalCategory=category;
+ const selected=choices.find(item=>item.id==='main')||choices[0];
  document.body.classList.toggle('seasonal-holiday',seasonalConfig.key==='holiday');
  document.body.classList.toggle('seasonal-halloween',seasonalConfig.key==='halloween');
  document.body.dataset.seasonalMood=seasonalConfig.key;
- document.getElementById('seasonalTitle').textContent=seasonalConfig.title;
- document.getElementById('seasonalSubtitle').textContent=seasonalConfig.subtitle;
- document.querySelectorAll('.seasonal-tab').forEach(button=>{const active=button.dataset.seasonType===mode;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));});
- const themeBox=document.getElementById('seasonalThemes');
- if(themeBox){themeBox.innerHTML='';choices.forEach(choice=>{const button=document.createElement('button');button.type='button';button.className='seasonal-theme'+(choice.id===category?' is-active':'');button.textContent=choice.label;button.setAttribute('aria-pressed',String(choice.id===category));button.addEventListener('click',()=>loadSeasonalShelf(seasonalMode,choice.id));themeBox.append(button);});}
- const selected=choices.find(item=>item.id===category)||choices[0];
- target.innerHTML='<p class="muted">Собираем '+selected.label.toLowerCase()+'…</p>';
+ const title=document.getElementById('seasonalTitle');if(title)title.textContent=seasonalConfig.title;
+ const subtitle=document.getElementById('seasonalSubtitle');if(subtitle)subtitle.textContent=seasonalConfig.subtitle;
+ if(!selected){showMessage(target,'Сезонная подборка скоро появится.');return;}
+ target.innerHTML='<p class="muted">Собираем сезонную коллекцию…</p>';
  try{
-  const types=mode==='mix'?['movie','tv']:[mode];
-  const requests=types.map(type=>fetch('/api/discover?'+new URLSearchParams({type,sort:'popular',theme:selected.theme}),{cache:'no-store'}).then(response=>response.ok?response.json():{results:[]}).catch(()=>({results:[]})));
-  const batches=await Promise.all(requests);
-  let found=batches.flatMap(data=>data.results||[]);
+  const response=await fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'popular',theme:selected.theme}),{cache:'no-store'});
+  const data=response.ok?await response.json():{results:[]};
+  let found=data.results||[];
   if(found.length<8){
-   const searched=await fetch('/api/search?q='+encodeURIComponent(selected.query),{cache:'no-store'}).then(response=>response.ok?response.json():{results:[]}).catch(()=>({results:[]}));
-   found=found.concat((searched.results||[]).filter(item=>types.includes(item.media_type)));
+   const searched=await fetch('/api/search?q='+encodeURIComponent(selected.query),{cache:'no-store'}).then(r=>r.ok?r.json():{results:[]}).catch(()=>({results:[]}));
+   found=found.concat((searched.results||[]).filter(item=>item.media_type==='movie'));
   }
   if(found.length<8){
-   const fallback=await fetch('/api/trending',{cache:'no-store'}).then(response=>response.ok?response.json():{results:[]}).catch(()=>({results:[]}));
-   found=found.concat((fallback.results||[]).filter(item=>types.includes(item.media_type)));
+   const fallback=await fetch('/api/trending',{cache:'no-store'}).then(r=>r.ok?r.json():{results:[]}).catch(()=>({results:[]}));
+   found=found.concat((fallback.results||[]).filter(item=>item.media_type==='movie'));
   }
-  const seen=new Set();found=found.filter(item=>{const key=item.media_type+':'+item.id;if(seen.has(key)||!(item.poster_path||item.poster_url))return false;seen.add(key);return true;}).slice(0,18);
+  const seen=new Set();found=found.filter(item=>{const key='movie:'+item.id;if(seen.has(key)||!(item.poster_path||item.poster_url))return false;seen.add(key);return true;}).slice(0,18);
   target.innerHTML='';
-  if(!seen.size){showMessage(target,'Подборка пока обновляется. Попробуй другую тему.');return;}
+  if(!seen.size){showMessage(target,'Подборка пока обновляется.');return;}
   found.forEach(item=>createMediaCard(item,target));
  }catch(error){console.error('Seasonal shelf error:',error);showMessage(target,'Не удалось загрузить сезонную подборку.');}
 }
-document.querySelectorAll('.seasonal-tab').forEach(button=>button.addEventListener('click',()=>loadSeasonalShelf(button.dataset.seasonType)));
 
 async function loadTrending() {
   try {

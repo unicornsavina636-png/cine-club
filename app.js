@@ -704,8 +704,10 @@ async function renderFranchiseCollection(data, box) {
 
 let activeUniverseCollection=null;
 let activeUniverseParts=[];
+let activeUniverseCurrentMedia=null;
 function openUniverse(collection,currentMedia){
   activeUniverseCollection={...collection};
+  activeUniverseCurrentMedia=currentMedia||null;
   document.body.classList.remove('page-library','page-community','page-genres','page-collections','page-stats');
   document.body.classList.add('page-universe');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -732,7 +734,7 @@ function openUniverse(collection,currentMedia){
 function renderUniverseParts(currentId){
   const list=document.getElementById('universeFilmList');
   if(!list)return;
-  const order=document.querySelector('[data-universe-order].active')?.dataset.universeOrder||'release';
+  const order='release';
   const ordered=[...activeUniverseParts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
   const watched=ordered.filter(part=>items.some(item=>String(item.tmdb_id)===String(part.id)&&item.kind==='movie'&&['watched','favorite'].includes(item.status)));
   const count=document.getElementById('universeCount');
@@ -740,9 +742,7 @@ function renderUniverseParts(currentId){
   if(count)count.textContent=ordered.length+' '+(ordered.length===1?'фильм':'фильмов')+' во вселенной';
   if(progress)progress.textContent=watched.length+' из '+ordered.length+' просмотрено';
   const note=document.getElementById('universeOrderNote');
-  if(note)note.textContent=order==='story'
-    ?'Хронологический порядок событий пока не подтверждён для этой коллекции. Чтобы не выдавать даты премьер за сюжетную хронологию, показываем проверенный порядок выхода.'
-    :'Официальный порядок премьер — по датам выхода.';
+  if(note)note.textContent='Официальный порядок премьер — по датам выхода. Хронологический порядок событий добавим для вселенных, где он подтверждён по сюжету.';
   list.innerHTML='';
   if(!ordered.length){list.append(el('p','В этой коллекции пока нет фильмов.','muted'));return;}
   ordered.forEach((part,index)=>{
@@ -769,13 +769,17 @@ function renderUniverseParts(currentId){
   });
 }
 document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEventListener('click',()=>{
+  if(button.dataset.universeOrder==='story')return;
   document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab===button));
   renderUniverseParts();
 }));
 document.getElementById('universeBackHome')?.addEventListener('click',()=>{
   document.body.classList.remove('page-universe');
-  document.getElementById('mediaModal')?.classList.add('open');
-  document.getElementById('mediaModal')?.setAttribute('aria-hidden','false');
+  const modal=document.getElementById('mediaModal');
+  modal?.classList.remove('open');
+  modal?.setAttribute('aria-hidden','true');
+  document.body.classList.remove('media-open');
+  if(activeUniverseCurrentMedia)openMediaDetails(activeUniverseCurrentMedia);
 });
 
 function renderMediaDetails(data) {

@@ -274,7 +274,9 @@ async function renderPersonalRecommendations(candidates) {
   });
   const hasTaste=taste.size>0;
   const preferredKind=kindCounts.tv>kindCounts.movie?'tv':'movie';
-  const ranked=pool.map((media,index)=>{
+  const feedback=getRecommendationFeedback();
+  const feedbackPool=pool.filter(media=>feedback[(media.media_type==='tv'?'tv':'movie')+':'+media.id]!=='dislike');
+  const ranked=feedbackPool.map((media,index)=>{
     const kind=media.media_type==='tv'?'tv':'movie';
     const names=[
       ...(Array.isArray(media.genres)?media.genres:[]).map(value=>String(value).trim().toLowerCase()),
@@ -285,7 +287,8 @@ async function renderPersonalRecommendations(candidates) {
     const kindBonus=hasTaste&&kind===preferredKind?0.35:0;
     const popularity=Number(media.popularity)||0;
     const rating=Number(media.vote_average||media.rating)||0;
-    return {media,score:genreScore+kindBonus,popularity,rating,index};
+    const feedbackBoost=feedback[kind+':'+media.id]==='like'?100:0;
+    return {media,score:genreScore+kindBonus+feedbackBoost,popularity,rating,index};
   }).sort((a,b)=>{
     if(hasTaste&&b.score!==a.score)return b.score-a.score;
     return (b.popularity-a.popularity)||(b.rating-a.rating)||(a.index-b.index);
@@ -825,6 +828,17 @@ document.getElementById('mediaClose')?.addEventListener('click',closeMediaDetail
 document.querySelectorAll('[data-close-media]').forEach(node=>node.addEventListener('click',closeMediaDetails));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMediaDetails();});
 
+const RECOMMENDATION_FEEDBACK_KEY='cine-club-recommendation-feedback-v1';
+function getRecommendationFeedback(){
+  try{return JSON.parse(localStorage.getItem(RECOMMENDATION_FEEDBACK_KEY)||'{}')||{};}
+  catch(error){return {};}
+}
+function setRecommendationFeedback(media,kind,value){
+  const feedback=getRecommendationFeedback();
+  feedback[kind+':'+media.id]=value;
+  try{localStorage.setItem(RECOMMENDATION_FEEDBACK_KEY,JSON.stringify(feedback));}
+  catch(error){console.warn('Could not save recommendation feedback:',error);}
+}
 function createMediaCard(media, container, recommendationReason) {
   const title = media.title || media.name || 'Без названия';
   const date = media.release_date || media.first_air_date || '';
@@ -873,6 +887,29 @@ function createMediaCard(media, container, recommendationReason) {
     const reason=el('p', '✦ '+recommendationReason, 'recommendation-reason');
     reason.setAttribute('aria-label','Почему рекомендовано: '+recommendationReason);
     card.append(reason);
+    const feedback=getRecommendationFeedback();
+    const feedbackValue=feedback[kind+':'+media.id]||'';
+    const feedbackRow=el('div',undefined,'recommendation-feedback');
+    const like=el('button',feedbackValue==='like'?'♥ Нравится':'♡ Нравится','recommendation-feedback-btn');
+    like.type='button';
+    like.setAttribute('aria-pressed',String(feedbackValue==='like'));
+    if(feedbackValue==='like')like.classList.add('is-selected');
+    like.addEventListener('click',event=>{
+      event.stopPropagation();
+      setRecommendationFeedback(media,kind,feedbackValue==='like'?'':'like');
+      renderPersonalRecommendations(latestTrending);
+    });
+    const dislike=el('button',feedbackValue==='dislike'?'✓ Не моё':'Не моё','recommendation-feedback-btn');
+    dislike.type='button';
+    dislike.setAttribute('aria-pressed',String(feedbackValue==='dislike'));
+    if(feedbackValue==='dislike')dislike.classList.add('is-selected');
+    dislike.addEventListener('click',event=>{
+      event.stopPropagation();
+      setRecommendationFeedback(media,kind,feedbackValue==='dislike'?'':'dislike');
+      renderPersonalRecommendations(latestTrending);
+    });
+    feedbackRow.append(like,dislike);
+    card.append(feedbackRow);
   }
   card.append(add);
   container.append(card);

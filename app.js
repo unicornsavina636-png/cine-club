@@ -842,6 +842,7 @@ async function search() {
     ).slice(0, 12);
 
     trending.innerHTML = '';
+    homeSpotlightItems=found.filter(media=>media.backdrop_path).slice(0,8);homeSpotlightIndex=0;renderHomeSpotlight();
     if (!found.length) {
       showMessage(trending, 'Ничего не найдено. Попробуй другое название.');
       return;
@@ -1122,6 +1123,32 @@ document.getElementById('collectionBack')?.addEventListener('click',()=>{
   const wrap=document.getElementById('collectionResultsWrap');if(wrap)wrap.hidden=true;
   document.querySelector('.collection-grid')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
+
+
+let homeSpotlightItems=[],homeSpotlightIndex=0;
+function renderHomeSpotlight(){
+ const media=homeSpotlightItems[homeSpotlightIndex],art=document.getElementById('featuredArt');if(!media||!art)return;
+ const title=media.title||media.name||'История дня',date=(media.release_date||media.first_air_date||'').slice(0,4);
+ art.style.backgroundImage='linear-gradient(90deg,rgba(13,9,14,.9),rgba(13,9,14,.48) 55%,rgba(13,9,14,.12)),linear-gradient(0deg,rgba(13,9,14,.9),transparent 70%),url("'+mediaImage(media.backdrop_path,'w1280')+'")';
+ document.getElementById('featuredTitle').textContent=title;
+ document.getElementById('featuredMeta').textContent=[date,media.overview||'История, которую стоит открыть сегодня.'].filter(Boolean).join(' · ').slice(0,155);
+ document.getElementById('featuredLink').onclick=e=>{e.preventDefault();openMediaDetails(media);};
+ const pos=document.getElementById('featuredPosition');if(pos)pos.textContent=String(homeSpotlightIndex+1).padStart(2,'0')+' / '+String(homeSpotlightItems.length).padStart(2,'0');
+}
+function moveHomeSpotlight(n){if(!homeSpotlightItems.length)return;homeSpotlightIndex=(homeSpotlightIndex+n+homeSpotlightItems.length)%homeSpotlightItems.length;renderHomeSpotlight();}
+document.getElementById('featuredPrev')?.addEventListener('click',()=>moveHomeSpotlight(-1));
+document.getElementById('featuredNext')?.addEventListener('click',()=>moveHomeSpotlight(1));
+async function loadSeasonalShelf(){
+ const target=document.getElementById('seasonalShelf');if(!target)return;
+ const m=new Date().getMonth();
+ const season=m===11||m===0?{title:'Зимняя магия · Новый год и Рождество',subtitle:'Праздничные фильмы, зимние истории и специальные эпизоды',themes:['christmas','new-year','winter']}:m<=3?{title:'Весеннее настроение',subtitle:'Романтика, обновление и лёгкие истории',themes:['spring','romance','family']}:m<=7?{title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',themes:['summer','beach','adventure']}: {title:'Осень · Время загадок',subtitle:'Хэллоуин, тайны и уютные вечера',themes:['halloween','autumn','mystery']};
+ document.getElementById('seasonalTitle').textContent=season.title;document.getElementById('seasonalSubtitle').textContent=season.subtitle;
+ try{const responses=await Promise.all(season.themes.map(theme=>fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'popular',theme}),{cache:'no-store'})));
+ const batches=await Promise.all(responses.map(async r=>r.ok?(await r.json()).results||[]:[]));const seen=new Set();
+ const found=batches.flat().filter(x=>{const key=x.id+':'+x.media_type;if(seen.has(key)||!(x.poster_path||x.poster_url))return false;seen.add(key);return true;}).slice(0,18);
+ target.innerHTML='';if(!found.length){showMessage(target,'Сезонная подборка скоро появится.');return;}found.forEach(x=>createMediaCard(x,target));
+ }catch(e){console.error('Seasonal shelf error:',e);showMessage(target,'Не удалось загрузить сезонную подборку.');}
+}
 
 async function loadTrending() {
   try {
@@ -1447,6 +1474,7 @@ async function loadSeriesPicks(){
 render();
 setupDiscoveryCarousels();
 loadTrending();
+loadSeasonalShelf();
 loadNewReleases();
 loadSeriesPicks();
 

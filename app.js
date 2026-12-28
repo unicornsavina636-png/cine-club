@@ -1138,17 +1138,27 @@ function renderHomeSpotlight(){
 function moveHomeSpotlight(n){if(!homeSpotlightItems.length)return;homeSpotlightIndex=(homeSpotlightIndex+n+homeSpotlightItems.length)%homeSpotlightItems.length;renderHomeSpotlight();}
 document.getElementById('featuredPrev')?.addEventListener('click',()=>moveHomeSpotlight(-1));
 document.getElementById('featuredNext')?.addEventListener('click',()=>moveHomeSpotlight(1));
-async function loadSeasonalShelf(){
+let seasonalMode='movie';
+let seasonalConfig=null;
+async function loadSeasonalShelf(mode=seasonalMode){
  const target=document.getElementById('seasonalShelf');if(!target)return;
+ seasonalMode=mode;
  const m=new Date().getMonth();
- const season=m===11||m===0?{title:'Зимняя магия · Новый год и Рождество',subtitle:'Праздничные фильмы, зимние истории и специальные эпизоды',themes:['christmas','new-year','winter']}:m<=3?{title:'Весеннее настроение',subtitle:'Романтика, обновление и лёгкие истории',themes:['spring','romance','family']}:m<=7?{title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',themes:['summer','beach','adventure']}: {title:'Осень · Время загадок',subtitle:'Хэллоуин, тайны и уютные вечера',themes:['halloween','autumn','mystery']};
- document.getElementById('seasonalTitle').textContent=season.title;document.getElementById('seasonalSubtitle').textContent=season.subtitle;
- try{const responses=await Promise.all(season.themes.map(theme=>fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'popular',theme}),{cache:'no-store'})));
- const batches=await Promise.all(responses.map(async r=>r.ok?(await r.json()).results||[]:[]));const seen=new Set();
- const found=batches.flat().filter(x=>{const key=x.id+':'+x.media_type;if(seen.has(key)||!(x.poster_path||x.poster_url))return false;seen.add(key);return true;}).slice(0,18);
- target.innerHTML='';if(!found.length){showMessage(target,'Сезонная подборка скоро появится.');return;}found.forEach(x=>createMediaCard(x,target));
+ seasonalConfig=m===11||m===0?{title:'Зимняя магия · Новый год и Рождество',subtitle:'Праздничные фильмы, зимние истории и сериалы для долгих вечеров',themes:['christmas','new-year','winter']}:m<=3?{title:'Весеннее настроение',subtitle:'Романтика, обновление и лёгкие истории',themes:['spring','romance','family']}:m<=7?{title:'Лето в кадре',subtitle:'Каникулы, приключения и тёплые вечера',themes:['summer','beach','adventure']}: {title:'Осень · Время загадок',subtitle:'Хэллоуин, тайны и уютные вечера',themes:['halloween','autumn','mystery']};
+ document.getElementById('seasonalTitle').textContent=seasonalConfig.title;
+ document.getElementById('seasonalSubtitle').textContent=seasonalConfig.subtitle;
+ document.querySelectorAll('.seasonal-tab').forEach(button=>{const active=button.dataset.seasonType===mode;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));});
+ target.innerHTML='<p class="muted">Собираем подборку…</p>';
+ try{
+  const types=mode==='mix'?['movie','tv']:[mode];
+  const responses=await Promise.all(types.flatMap(type=>seasonalConfig.themes.map(theme=>fetch('/api/discover?'+new URLSearchParams({type,sort:'popular',theme}),{cache:'no-store'}))));
+  const batches=await Promise.all(responses.map(async r=>r.ok?(await r.json()).results||[]:[]));
+  const seen=new Set();const found=batches.flat().filter(x=>{const key=(x.id||'')+':'+(x.media_type||mode);if(seen.has(key)||!(x.poster_path||x.poster_url))return false;seen.add(key);return true;}).slice(0,18);
+  target.innerHTML='';if(!found.length){showMessage(target,'Подборка пока обновляется. Попробуй другую вкладку.');return;}
+  found.forEach(x=>createMediaCard(x,target));
  }catch(e){console.error('Seasonal shelf error:',e);showMessage(target,'Не удалось загрузить сезонную подборку.');}
 }
+document.querySelectorAll('.seasonal-tab').forEach(button=>button.addEventListener('click',()=>loadSeasonalShelf(button.dataset.seasonType)));
 
 async function loadTrending() {
   try {

@@ -1279,3 +1279,15 @@ body.seasonal-holiday .seasonal-section:before{
 }
 body.seasonal-halloween .seasonal-section{border-color:rgba(190,117,77,.38);background:radial-gradient(ellipse at 90% 0%,rgba(151,76,45,.28),transparent 42%),linear-gradient(130deg,#30202a,#1b171e 70%)}
 @media(prefers-reduced-motion:reduce){body.seasonal-holiday:before{animation:none}}
+
+/* v48 — themed seasonal collections and restored ornamental navigation */
+.seasonal-themes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
+.seasonal-themes::-webkit-scrollbar{display:none}
+.seasonal-theme{flex:0 0 auto;border:1px solid rgba(214,165,184,.24);border-radius:999px;padding:8px 13px;background:rgba(15,12,17,.25);color:#d8c6cf;font:inherit;font-size:11px;cursor:pointer;transition:all .18s ease}
+.seasonal-theme:hover{border-color:rgba(226,168,190,.65);color:#fff}
+.seasonal-theme.is-active{background:rgba(145,70,98,.32);border-color:#b87891;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.drawer-icon{display:inline-grid!important;place-items:center;flex:0 0 24px;width:24px;height:24px;font-style:normal;font-size:19px;line-height:1;color:var(--pink);opacity:.92}
+.drawer-nav a{gap:14px}
+.drawer-nav a:hover .drawer-icon{transform:translateY(-1px) scale(1.08);color:var(--text)}
+.drawer-nav a:nth-child(2) .drawer-icon,.drawer-nav a:nth-child(5) .drawer-icon{font-size:20px}
+@media(max-width:760px){.drawer-icon{display:inline-grid!important}}

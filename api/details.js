@@ -5,12 +5,13 @@ module.exports = async (req, res) => {
   const type = req.query.type === 'tv' ? 'tv' : 'movie';
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'A valid TMDB id is required' });
   try {
-    const response = await fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?language=ru-RU&append_to_response=credits,videos,recommendations,similar', {
+    const response = await fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?language=ru-RU&append_to_response=credits,videos,recommendations,similar,external_ids,translations', {
       headers: { Authorization: 'Bearer ' + token, accept: 'application/json' }
     });
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json(data);
-    return res.status(200).json({ ...data, media_type: type });
+    const localized = (data.translations?.translations || []).find(entry => entry.iso_639_1 === 'ru' && entry.data);
+    return res.status(200).json({ ...data, ...(localized ? { localized_overview: localized.data.overview || '' } : {}), media_type: type });
   } catch (error) {
     return res.status(500).json({ error: 'TMDB details request failed' });
   }

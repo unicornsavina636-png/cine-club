@@ -659,13 +659,15 @@ async function renderFranchiseCollection(data, box) {
   const copy=el('div',undefined,'franchise-intro-copy');
   copy.append(el('span','КИНОКОЛЛЕКЦИЯ','franchise-label'),el('strong',collection.name||'Коллекция фильмов'),el('small','Все части этой истории — в одном месте'));
   intro.append(copy);section.append(intro);
+  const isMarvel=(data.production_companies||[]).some(company=>Number(company.id)===420)||/marvel|мстител|железн.*человек|человек-паук/i.test((collection.name||'')+' '+(data.title||data.original_title||''));
   const controls=el('div',undefined,'franchise-controls');
-  controls.append(el('span',isMarvel?'Киновселенная Marvel · общий список':'Рекомендуемый порядок · по дате выхода','franchise-order-label'));
+  controls.append(el('span',isMarvel?'Киновселенная Marvel · общий список':'Порядок выхода частей','franchise-order-label'));
   const progress=el('span','Загружаем список…','franchise-progress');controls.append(progress);
   const list=el('div',undefined,'franchise-list');
   section.append(controls,list);box.append(section);
   try{
-    const response=await fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'});
+    const endpoint=isMarvel?'/api/marvel':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
+    const response=await fetch(endpoint,{cache:'force-cache'});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Не удалось загрузить коллекцию');
     const parts=(result.parts||result.results||[]).filter(part=>part.release_date||part.title||part.name);
     const orderedParts=[...parts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
@@ -697,7 +699,7 @@ async function renderFranchiseCollection(data, box) {
       progress.textContent=watched+' из '+orderedParts.length+' просмотрено в твоей кинотеке';
     };
     renderList();
-    const note=el('p',isMarvel?'Общий каталог фильмов Marvel Studios. Сюжетная хронология будет добавлена отдельно после проверки порядка событий.':'Это официальный порядок выхода частей. Для отдельных киновселенных добавим проверенный хронологический порядок событий отдельно, чтобы не путать даты премьер и сюжетную последовательность.','franchise-note');
+    const note=el('p',isMarvel?'Собран общий каталог фильмов Marvel Studios. Сейчас список отсортирован по дате премьеры; сюжетную хронологию добавим отдельным проверенным режимом.':'Это порядок выхода частей по датам премьер. Он не подменяет сюжетную хронологию.','franchise-note');
     section.append(note);
   }catch(error){list.append(el('p','Не удалось загрузить коллекцию: '+error.message,'muted'));}
 }

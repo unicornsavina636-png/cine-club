@@ -652,7 +652,7 @@ async function renderFranchiseCollection(data, box) {
   section.append(el('p','CINÉ CLUB UNIVERSE','eyebrow'),el('h3','Вселенная фильма'));
   const intro=el('div',undefined,'franchise-intro');
   if(collection.backdrop_path){const art=el('img');art.src=mediaImage(collection.backdrop_path,'w780');art.alt='';art.loading='lazy';intro.append(art);}
-  const universeOpen=el('button','Загрузить карту вселенной ↗','action franchise-universe-open');
+  const universeOpen=el('button','Открыть киновселенную ↗','action franchise-universe-open');
   universeOpen.type='button';
   universeOpen.addEventListener('click',()=>openUniverse(collection,data));
   section.append(universeOpen);
@@ -660,14 +660,14 @@ async function renderFranchiseCollection(data, box) {
   copy.append(el('span','КИНОКОЛЛЕКЦИЯ','franchise-label'),el('strong',collection.name||'Коллекция фильмов'),el('small','Все части этой истории — в одном месте'));
   intro.append(copy);section.append(intro);
   const controls=el('div',undefined,'franchise-controls');
-  controls.append(el('span','Рекомендуемый порядок · по дате выхода','franchise-order-label'));
+  controls.append(el('span',isMarvel?'Киновселенная Marvel · общий список':'Рекомендуемый порядок · по дате выхода','franchise-order-label'));
   const progress=el('span','Загружаем список…','franchise-progress');controls.append(progress);
   const list=el('div',undefined,'franchise-list');
   section.append(controls,list);box.append(section);
   try{
     const response=await fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Не удалось загрузить коллекцию');
-    const parts=(result.parts||[]).filter(part=>part.release_date||part.title||part.name);
+    const parts=(result.parts||result.results||[]).filter(part=>part.release_date||part.title||part.name);
     const orderedParts=[...parts].sort((a,b)=>String(a.release_date||'9999').localeCompare(String(b.release_date||'9999')));
     // TMDB supplies release dates; story chronology is not inferred unless verified separately.
     const renderList=()=>{
@@ -697,7 +697,7 @@ async function renderFranchiseCollection(data, box) {
       progress.textContent=watched+' из '+orderedParts.length+' просмотрено в твоей кинотеке';
     };
     renderList();
-    const note=el('p','Это официальный порядок выхода частей. Для отдельных киновселенных добавим проверенный хронологический порядок событий отдельно, чтобы не путать даты премьер и сюжетную последовательность.','franchise-note');
+    const note=el('p',isMarvel?'Общий каталог фильмов Marvel Studios. Сюжетная хронология будет добавлена отдельно после проверки порядка событий.':'Это официальный порядок выхода частей. Для отдельных киновселенных добавим проверенный хронологический порядок событий отдельно, чтобы не путать даты премьер и сюжетную последовательность.','franchise-note');
     section.append(note);
   }catch(error){list.append(el('p','Не удалось загрузить коллекцию: '+error.message,'muted'));}
 }
@@ -723,7 +723,9 @@ function openUniverse(collection,currentMedia){
   if(progress)progress.textContent='';
   if(hero&&collection.backdrop_path)hero.style.backgroundImage='linear-gradient(90deg,rgba(13,9,15,.9),rgba(13,9,15,.56)),url("'+mediaImage(collection.backdrop_path,'w1280')+'")';
   if(list)list.innerHTML='<div class="universe-empty">Собираем карту вселенной…</div>';
-  fetch('/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU',{cache:'force-cache'})
+  const isMarvel=(data.production_companies||[]).some(company=>Number(company.id)===420)||/marvel|мстител|железн.*человек|человек-паук/i.test((collection.name||'')+' '+(data.title||data.original_title||''));
+  const collectionEndpoint=isMarvel?'/api/marvel':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
+  fetch(collectionEndpoint,{cache:'force-cache'})
     .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');return data;})
     .then(data=>{
       activeUniverseParts=(data.parts||[]).filter(part=>part.id&& (part.title||part.name));
@@ -801,7 +803,7 @@ function renderMediaDetails(data) {
   const countryNames=(data.production_countries||[]).map(country=>country.name).filter(Boolean);
   if(countryNames.length)copy.append(el('p','Страна: '+countryNames.join(', '),'muted'));
   if(data.original_title&&data.original_title!==title)copy.append(el('p','Оригинальное название: '+data.original_title,'muted'));
-  copy.append(el('p',data.overview||'Описание пока не добавлено.','media-overview'));
+  copy.append(el('p',data.localized_overview||data.overview||'Описание пока не добавлено.','media-overview'));
   layout.append(copy);hero.append(layout);box.append(hero);
 
   const savedItem=items.find(item=>String(item.tmdb_id)===String(data.id)&&item.kind===type);
@@ -840,12 +842,12 @@ function renderMediaDetails(data) {
   if(trailer){const section=el('section',undefined,'detail-section');section.append(el('h3','Трейлер'));const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key);frame.title='Трейлер: '+title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;section.append(frame);box.append(section);}
   // Soundtrack discovery links: use title + year to avoid generic search results.
   const soundtrackSection=el('section',undefined,'detail-section soundtrack-section');
-  soundtrackSection.append(el('p','CINÉ CLUB · MUSIC FILES','eyebrow'),el('h3','Музыка из этой истории'));
+  soundtrackSection.append(el('p','CINÉ CLUB · МУЗЫКА','eyebrow'),el('h3','Музыка из этой истории'));
   soundtrackSection.append(el('p','Саундтрек, главные темы и плейлисты — открой музыку фильма или сериала в любимом сервисе.','muted'));
   const soundtrackQuery=encodeURIComponent((title+' '+date.slice(0,4)+' soundtrack').trim());
   const musicLinks=el('div',undefined,'soundtrack-links');
   [
-    ['YouTube','https://www.youtube.com/results?search_query='+soundtrackQuery],
+    ['YouTube · саундтреки','https://www.youtube.com/results?search_query='+soundtrackQuery],
     ['Spotify','https://open.spotify.com/search/'+soundtrackQuery],
     ['Apple Music','https://music.apple.com/search?term='+soundtrackQuery]
   ].forEach(([label,url])=>{
@@ -857,7 +859,7 @@ function renderMediaDetails(data) {
   box.append(soundtrackSection);
 
   const ratingSection=el('section',undefined,'detail-section external-ratings-section');
-  ratingSection.append(el('p','CINÉ CLUB · RATINGS','eyebrow'),el('h3','Рейтинги'));
+  ratingSection.append(el('p','CINÉ CLUB · ОЦЕНКИ','eyebrow'),el('h3','Рейтинги'));
   const ratingGrid=el('div',undefined,'external-rating-grid');
   const tmdbRating=el('div',undefined,'external-rating-card');
   tmdbRating.append(el('span','TMDB','rating-source'),el('strong',data.vote_average?Number(data.vote_average).toFixed(1)+'/10':'—','rating-value'),el('small',data.vote_count?Number(data.vote_count).toLocaleString('ru-RU')+' оценок':'Оценка сообщества','rating-note'));

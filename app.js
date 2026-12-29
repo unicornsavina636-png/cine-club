@@ -723,12 +723,12 @@ function openUniverse(collection,currentMedia){
   if(progress)progress.textContent='';
   if(hero&&collection.backdrop_path)hero.style.backgroundImage='linear-gradient(90deg,rgba(13,9,15,.9),rgba(13,9,15,.56)),url("'+mediaImage(collection.backdrop_path,'w1280')+'")';
   if(list)list.innerHTML='<div class="universe-empty">Собираем карту вселенной…</div>';
-  const isMarvel=(data.production_companies||[]).some(company=>Number(company.id)===420)||/marvel|мстител|железн.*человек|человек-паук/i.test((collection.name||'')+' '+(data.title||data.original_title||''));
+  const isMarvel=(currentMedia?.production_companies||[]).some(company=>Number(company.id)===420)||/marvel|мстител|железн.*человек|человек-паук/i.test((collection.name||'')+' '+(currentMedia?.title||currentMedia?.original_title||''));
   const collectionEndpoint=isMarvel?'/api/marvel':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
   fetch(collectionEndpoint,{cache:'force-cache'})
     .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');return data;})
     .then(data=>{
-      activeUniverseParts=(data.parts||[]).filter(part=>part.id&& (part.title||part.name));
+      activeUniverseParts=(data.parts||data.results||[]).filter(part=>part.id&& (part.title||part.name));
       renderUniverseParts(currentMedia?.id);
     })
     .catch(error=>{if(list)list.innerHTML='';list?.append(el('p','Не удалось загрузить вселенную: '+error.message,'muted'));});

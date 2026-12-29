@@ -1344,7 +1344,7 @@ document.querySelectorAll('[data-discovery-type]').forEach(button=>button.addEve
 
 document.querySelectorAll('[data-collection-theme]').forEach(button=>button.addEventListener('click',async()=>{
   const theme=button.dataset.collectionTheme;
-  const labels={ 'serial-killer':'Архив кошмаров','sharks':'Глубина страха','magic':'Миры магии','space':'За пределами Земли','zombies':'После конца света','ghosts':'По ту сторону' };
+  const labels={ 'serial-killer':'Архив кошмаров','sharks':'Глубина страха','magic':'Миры магии','space':'За пределами Земли','zombies':'После конца света','ghosts':'По ту сторону','detective':'Следствие ведут','heists':'Большое ограбление','revenge':'Жажда мести','romance':'Любовь и страсть' };
   const wrap=document.getElementById('collectionResultsWrap');
   const title=document.getElementById('collectionResultsTitle');
   const target=document.getElementById('collectionResults');

@@ -622,7 +622,7 @@ function isAlreadySaved(id, kind) {
 
 let activeMediaRequest = 0;
 function addMediaToLibrary(media, button) {
-  const title = media.title || media.name || 'Без названия';
+  const title = media.localized_title || media.title || media.name || 'Без названия';
   const date = media.release_date || media.first_air_date || '';
   const kind = media.media_type === 'tv' ? 'tv' : 'movie';
   const posterUrl = media.poster_url || (media.poster_path ? '/api/poster?path=' + encodeURIComponent(media.poster_path) : '');
@@ -683,7 +683,7 @@ async function renderFranchiseCollection(data, box) {
         const posterUrl=part.poster_path?mediaImage(part.poster_path,'w185'):'';
         if(posterUrl){const image=el('img');image.src=posterUrl;image.alt='';image.loading='lazy';row.append(image);}else row.append(el('div','✦','franchise-placeholder'));
         const details=el('div',undefined,'franchise-item-copy');
-        const title=part.title||part.name||'Без названия';
+        const title=part.localized_title||part.title||part.name||'Без названия';
         const date=(part.release_date||'').slice(0,4);
         details.append(el('span','ЧАСТЬ '+(index+1),'franchise-label'),el('strong',title),el('small',[date,part.runtime?part.runtime+' мин':null].filter(Boolean).join(' · ')||'Дата выхода неизвестна'));
         row.append(details);

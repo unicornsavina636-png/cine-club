@@ -1606,3 +1606,8 @@ body.seasonal-holiday .top,body.seasonal-holiday main{position:relative;z-index:
 @media(max-width:1050px){.universe-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.universe-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.universe-catalog-grid{grid-template-columns:1fr}}
+
+/* CINÉ CLUB Universe — cinematic artwork covers */
+.universe-world{background-size:cover;background-position:center 38%;background-repeat:no-repeat;box-shadow:inset 0 -70px 80px rgba(0,0,0,.22)}
+.universe-world:before{background:linear-gradient(0deg,rgba(8,7,12,.96) 0%,rgba(8,7,12,.56) 42%,rgba(8,7,12,.12) 100%),linear-gradient(90deg,rgba(8,7,12,.2),transparent 80%)}
+.universe-world strong,.universe-world span,.universe-world small{position:relative;text-shadow:0 2px 14px rgba(0,0,0,.65)}

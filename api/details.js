@@ -11,7 +11,8 @@ module.exports = async (req, res) => {
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json(data);
     const localized = (data.translations?.translations || []).find(entry => entry.iso_639_1 === 'ru' && entry.data);
-    return res.status(200).json({ ...data, ...(localized ? { localized_overview: localized.data.overview || '' } : {}), media_type: type });
+    const localizedTitle = type === 'tv' ? localized?.data?.name : localized?.data?.title;
+    return res.status(200).json({ ...data, ...(localized ? { localized_overview: localized.data.overview || '' } : {}), ...(localizedTitle ? { localized_title: localizedTitle } : {}), media_type: type });
   } catch (error) {
     return res.status(500).json({ error: 'TMDB details request failed' });
   }

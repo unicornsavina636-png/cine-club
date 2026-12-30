@@ -1592,3 +1592,10 @@ body.seasonal-holiday .top,body.seasonal-holiday main{position:relative;z-index:
 .russian-shorts-section{margin-top:62px;padding:24px 0 8px;border-top:1px solid var(--line)}
 @media(max-width:850px){.universe-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.universe-catalog-grid{grid-template-columns:1fr}.universe-world{min-height:185px}.collection-tile{min-height:190px}}
+
+/* Russian short films live as a proper catalogue category */
+.catalog-special-categories{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.catalog-special-categories>span{font-size:9px;letter-spacing:.18em;color:var(--muted);font-weight:700}
+.special-category-chip{display:inline-flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid rgba(190,126,151,.36);border-radius:999px;background:linear-gradient(120deg,rgba(111,51,75,.25),rgba(40,25,37,.58));color:var(--text);font:inherit;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.special-category-chip:hover{background:rgba(132,62,90,.35);border-color:rgba(218,160,182,.7);transform:translateY(-1px)}
+.special-category-chip span{color:var(--accent)}

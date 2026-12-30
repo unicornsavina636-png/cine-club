@@ -752,7 +752,7 @@ function renderUniverseParts(currentId){
   if(count)count.textContent=ordered.length+' '+(ordered.length===1?'фильм':'фильмов')+' во вселенной';
   if(progress)progress.textContent=watched.length+' из '+ordered.length+' просмотрено';
   const note=document.getElementById('universeOrderNote');
-  if(note)note.textContent=storyMode?'Сюжетная последовательность событий MCU. В отдельных фильмах сцены после титров могут относиться к более поздним событиям.':'Порядок премьер — по датам выхода. Переключись на «По сюжету», чтобы смотреть историю MCU последовательно.';
+  if(note)note.textContent=storyMode?'Сюжетная последовательность событий MCU. Сцены после титров могут относиться к более поздним событиям.':(activeUniverseIsMarvel?'Порядок премьер — по датам выхода. Переключись на «По сюжету», чтобы увидеть хронологию MCU.':'Подборка фильмов этой вселенной. Порядок — по дате выхода.');
   list.innerHTML='';
   if(!ordered.length){list.append(el('p','В этой коллекции пока нет фильмов.','muted'));return;}
   ordered.forEach((part,index)=>{
@@ -794,7 +794,7 @@ async function openCuratedUniverse(key){
   if(hero){hero.style.backgroundImage='';hero.className='universe-hero universe-hero-'+key;}
   if(list)list.innerHTML='<div class="universe-empty">Собираем карту вселенной…</div>';
   document.querySelectorAll('[data-universe-order]').forEach(button=>{button.disabled=button.dataset.universeOrder==='story'&&!activeUniverseIsMarvel;button.classList.toggle('active',button.dataset.universeOrder==='release');});
-  try{const response=await fetch(key==='marvel'?'/api/marvel?order=story':'/api/universes?universe='+encodeURIComponent(key),{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));renderUniverseParts();}
+  try{const response=await fetch(key==='marvel'?'/api/marvel?order=story':'/api/universes?universe='+encodeURIComponent(key),{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));const firstArt=activeUniverseParts.find(part=>part.backdrop_path);if(hero&&firstArt)hero.style.backgroundImage='linear-gradient(90deg,rgba(13,9,15,.88),rgba(13,9,15,.34)),url("'+mediaImage(firstArt.backdrop_path,'w1280')+'")';renderUniverseParts();}
   catch(error){if(list){list.innerHTML='';list.append(el('p','Не удалось загрузить вселенную: '+error.message,'muted'));}}
 }
 document.querySelectorAll('[data-universe-key]').forEach(button=>button.addEventListener('click',()=>openCuratedUniverse(button.dataset.universeKey)));

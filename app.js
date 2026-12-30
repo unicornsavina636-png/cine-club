@@ -666,7 +666,7 @@ async function renderFranchiseCollection(data, box) {
   const list=el('div',undefined,'franchise-list');
   section.append(controls,list);box.append(section);
   try{
-    const endpoint=isMarvel?'/api/marvel':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
+    const endpoint=isMarvel?'/api/marvel?order=story':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
     const response=await fetch(endpoint,{cache:'force-cache'});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Не удалось загрузить коллекцию');
     const parts=(result.parts||result.results||[]).filter(part=>part.release_date||part.title||part.name);
@@ -730,7 +730,7 @@ function openUniverse(collection,currentMedia){
   activeUniverseIsMarvel=isMarvel;
   document.querySelectorAll('[data-universe-order="story"]').forEach(button=>{button.disabled=!isMarvel;button.textContent=isMarvel?'По сюжету':'Хронология · только Marvel';});
   document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab.dataset.universeOrder==='release'));
-  const collectionEndpoint=isMarvel?'/api/marvel':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
+  const collectionEndpoint=isMarvel?'/api/marvel?order=story':'/api/collection?id='+encodeURIComponent(collection.id)+'&language=ru-RU';
   fetch(collectionEndpoint,{cache:'force-cache'})
     .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');return data;})
     .then(data=>{
@@ -779,25 +779,7 @@ function renderUniverseParts(currentId){
 document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEventListener('click',async()=>{
   if(button.disabled||(button.dataset.universeOrder==='story'&&!activeUniverseIsMarvel))return;
   document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab===button));
-  if(button.dataset.universeOrder==='story'){
-    const list=document.getElementById('universeFilmList');
-    if(list)list.innerHTML='<div class="universe-empty">Выстраиваем сюжетную последовательность MCU…</div>';
-    try{
-      const response=await fetch('/api/marvel?order=story',{cache:'force-cache'});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||'Не удалось загрузить хронологию');
-      activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));
-      renderUniverseParts();
-      if(data.missing?.length){
-        const note=document.getElementById('universeOrderNote');
-        if(note)note.textContent+=' Не удалось автоматически найти в каталоге: '+data.missing.join(', ')+'.';
-      }
-    }catch(error){
-      if(list){list.innerHTML='';list.append(el('p','Не удалось загрузить хронологию: '+error.message,'muted'));}
-    }
-  }else{
-    openUniverse(activeUniverseCollection,activeUniverseCurrentMedia);
-  }
+  renderUniverseParts();
 }));
 document.getElementById('universeBackHome')?.addEventListener('click',()=>{
   document.body.classList.remove('page-universe');

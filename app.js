@@ -776,10 +776,28 @@ function renderUniverseParts(currentId){
     list.append(card);
   });
 }
-document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEventListener('click',()=>{
+document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEventListener('click',async()=>{
   if(button.disabled||(button.dataset.universeOrder==='story'&&!activeUniverseIsMarvel))return;
   document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab===button));
-  renderUniverseParts();
+  if(button.dataset.universeOrder==='story'){
+    const list=document.getElementById('universeFilmList');
+    if(list)list.innerHTML='<div class="universe-empty">Выстраиваем сюжетную последовательность MCU…</div>';
+    try{
+      const response=await fetch('/api/marvel?order=story',{cache:'force-cache'});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Не удалось загрузить хронологию');
+      activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));
+      renderUniverseParts();
+      if(data.missing?.length){
+        const note=document.getElementById('universeOrderNote');
+        if(note)note.textContent+=' Не удалось автоматически найти в каталоге: '+data.missing.join(', ')+'.';
+      }
+    }catch(error){
+      if(list){list.innerHTML='';list.append(el('p','Не удалось загрузить хронологию: '+error.message,'muted'));}
+    }
+  }else{
+    openUniverse(activeUniverseCollection,activeUniverseCurrentMedia);
+  }
 }));
 document.getElementById('universeBackHome')?.addEventListener('click',()=>{
   document.body.classList.remove('page-universe');

@@ -1748,19 +1748,20 @@ async function loadNewReleases(){
   if(!target)return;
   showMessage(target,'Подбираем свежие премьеры…');
   try{
-    const [globalResponse, russianResponse]=await Promise.all([
+    const [globalResponse, russianResponse, shortsResponse]=await Promise.all([
       fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'releases',page:'1'}),{cache:'no-store'}),
-      fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'ru_new',page:'1'}),{cache:'no-store'})
+      fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'ru_new',page:'1'}),{cache:'no-store'}),
+      fetch('/api/short-films',{cache:'force-cache'})
     ]);
-    const [globalData,russianData]=await Promise.all([globalResponse.json(),russianResponse.json()]);
+    const [globalData,russianData,shortsData]=await Promise.all([globalResponse.json(),russianResponse.json(),shortsResponse.ok?shortsResponse.json():Promise.resolve({results:[]})]);
     if(!globalResponse.ok)throw new Error(globalData.error||'Ошибка загрузки премьер');
-    const combined=[...(globalData.results||[]),...(russianResponse.ok?(russianData.results||[]):[])];
+    const combined=[...(globalData.results||[]),...(russianResponse.ok?(russianData.results||[]):[]),...(shortsData.results||[]).slice(0,6)];
     const seen=new Set();
     const found=combined.filter(item=>{
       const key=(item.media_type||'movie')+':'+item.id;
       if(seen.has(key)||!(item.poster_path||item.poster_url))return false;
       seen.add(key);return true;
-    }).slice(0,20);
+    }).slice(0,24);
     target.innerHTML='';
     if(!found.length){showMessage(target,'Свежие премьеры пока не найдены.');return;}
     found.forEach(media=>createMediaCard(media,target));

@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=64">
+  <link rel="stylesheet" href="/style.css?v=65">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -116,8 +116,7 @@
           <div class="catalog-filter-label">ЖАНРЫ</div>
           <div id="genreChips" class="genre-chips"><span class="muted">Загружаем жанры…</span></div>
           <div id="genreThemes" class="genre-themes" aria-live="polite"></div>
-          <div class="catalog-special-categories"><span>ОСОБЫЕ ПОДБОРКИ</span><button type="button" id="russianShortFilmsCategory" class="special-category-chip">Российские короткометражки <span>↗</span></button></div>
-        </div>
+</div>
         <div class="catalog-feed-head"><div><p class="eyebrow">HANDPICKED FOR YOUR MOOD</p><h2 id="genreFeedTitle">Популярное кино</h2></div><span id="genreFeedCount">Подборка обновляется по твоему выбору</span></div>
         <div id="genreResults" class="genre-results-grid"><p class="muted">Подбираем фильмы…</p></div>
         <button id="genreLoadMore" class="genre-load-more" type="button" hidden>Показать ещё фильмы</button>
@@ -152,6 +151,21 @@
           <button class="universe-world world-starwars" type="button" data-universe-key="star-wars"><span>A GALAXY FAR, FAR AWAY</span><strong>Звёздные войны</strong><small>Саги и отдельные истории</small></button>
           <button class="universe-world world-middleearth" type="button" data-universe-key="middle-earth"><span>MIDDLE-EARTH</span><strong>Средиземье</strong><small>Властелин колец и Хоббит</small></button>
           <button class="universe-world world-fast" type="button" data-universe-key="fast-furious"><span>THE FAST SAGA</span><strong>Форсаж</strong><small>Семья, скорость и адреналин</small></button>
+          <button class="universe-world world-spy" type="button" data-universe-key="mission-impossible"><span>MISSION: IMPOSSIBLE</span><strong>Миссия невыполнима</strong><small>Шпионская франшиза · трюки и операции</small></button>
+          <button class="universe-world world-pirates" type="button" data-universe-key="pirates"><span>PIRATES OF THE CARIBBEAN</span><strong>Пираты Карибского моря</strong><small>Приключения, проклятия и море</small></button>
+          <button class="universe-world world-jurassic" type="button" data-universe-key="jurassic"><span>JURASSIC WORLD</span><strong>Парк Юрского периода</strong><small>Динозавры и затерянный мир</small></button>
+          <button class="universe-world world-avatar" type="button" data-universe-key="avatar"><span>PANDORA</span><strong>Аватар</strong><small>Пандора и народ на’ви</small></button>
+          <button class="universe-world world-matrix" type="button" data-universe-key="matrix"><span>THE MATRIX</span><strong>Матрица</strong><small>Киберпанк и реальность</small></button>
+          <button class="universe-world world-dune" type="button" data-universe-key="dune"><span>DUNE</span><strong>Дюна</strong><small>Арракис и великие дома</small></button>
+          <button class="universe-world world-hunger" type="button" data-universe-key="hunger-games"><span>THE HUNGER GAMES</span><strong>Голодные игры</strong><small>Панем и восстание</small></button>
+          <button class="universe-world world-twilight" type="button" data-universe-key="twilight"><span>THE TWILIGHT SAGA</span><strong>Сумерки</strong><small>Вампиры, оборотни и любовь</small></button>
+          <button class="universe-world world-transformers" type="button" data-universe-key="transformers"><span>TRANSFORMERS</span><strong>Трансформеры</strong><small>Автоботы и десептиконы</small></button>
+          <button class="universe-world world-apes" type="button" data-universe-key="planet-apes"><span>PLANET OF THE APES</span><strong>Планета обезьян</strong><small>История нового мира</small></button>
+          <button class="universe-world world-terminator" type="button" data-universe-key="terminator"><span>TERMINATOR</span><strong>Терминатор</strong><small>Будущее, ИИ и сопротивление</small></button>
+          <button class="universe-world world-toystory" type="button" data-universe-key="toy-story"><span>PIXAR · TOY STORY</span><strong>История игрушек</strong><small>Мир игрушек Pixar</small></button>
+          <button class="universe-world world-rocky" type="button" data-universe-key="rocky"><span>ROCKY & CREED</span><strong>Рокки и Крид</strong><small>Боксёрская сага поколений</small></button>
+          <button class="universe-world world-horror" type="button" data-universe-key="conjuring"><span>THE CONJURING UNIVERSE</span><strong>Заклятие</strong><small>Мистика и паранормальные дела</small></button>
+          <button class="universe-world world-wick" type="button" data-universe-key="john-wick"><span>JOHN WICK</span><strong>Джон Уик</strong><small>Мир наёмников и кодексов</small></button>
         </div>
       </div>
       <div class="universe-detail" id="universeDetail" hidden>
@@ -316,6 +330,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=64"></script>
+  <script src="/app.js?v=65"></script>
 </body>
 </html>

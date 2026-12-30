@@ -1562,3 +1562,33 @@ body:not(.seasonal-holiday){
   .featured-cat{width:58px;height:72px;right:17px;top:15px}
   .drawer-cat .cine-cat-mark{width:32px;height:40px}
 }
+
+
+/* v64 — clean cinematic canvas, image-led collections and universe atlas */
+body.seasonal-holiday{background:#160e15!important}
+body.seasonal-holiday::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1;background:radial-gradient(ellipse at 82% 8%,rgba(107,48,72,.25),transparent 34%),radial-gradient(ellipse at 12% 72%,rgba(76,38,57,.2),transparent 38%),repeating-linear-gradient(90deg,transparent 0 118px,rgba(218,175,190,.018) 119px 120px),linear-gradient(145deg,#1c1019 0%,#25131e 48%,#160f17 100%)}
+body.seasonal-holiday::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;background-image:radial-gradient(1.5px 1.5px at 12% 16%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 73% 26%,#fff 50%,transparent 100%),radial-gradient(1.5px 1.5px at 44% 68%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 88% 82%,#fff 50%,transparent 100%);background-size:320px 260px;animation:cine-snow-fall 34s linear infinite}
+body.seasonal-holiday .top,body.seasonal-holiday main{position:relative;z-index:2}
+.featured-cat{display:none!important}.featured-art:before,.featured-art:after{display:none!important}
+.featured-art{background-color:#171018;background-image:linear-gradient(125deg,rgba(28,16,25,.72),rgba(12,10,15,.2)),radial-gradient(ellipse at 82% 18%,rgba(133,72,97,.22),transparent 42%),linear-gradient(135deg,#251722,#151018 68%,#211521);border-color:rgba(207,163,181,.25)}
+.collection-tile{background-image:linear-gradient(0deg,rgba(12,8,13,.96) 0%,rgba(12,8,13,.48) 56%,rgba(12,8,13,.08) 100%),var(--collection-art,linear-gradient(135deg,#493044,#17131b))!important;background-size:cover!important;background-position:center!important;isolation:isolate}
+.collection-tile:before{background:linear-gradient(0deg,rgba(12,8,13,.96),rgba(12,8,13,.25) 70%,rgba(12,8,13,.04))!important}
+.collection-tile.has-art{border-color:rgba(224,185,201,.28)}
+.universe-catalog[hidden],.universe-detail[hidden]{display:none!important}
+.universe-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.universe-world{min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:25px;border:1px solid rgba(255,255,255,.13);border-radius:22px;text-align:left;color:#fff;cursor:pointer;overflow:hidden;position:relative;background:#18131c;isolation:isolate;transition:transform .22s,border-color .22s,filter .22s}
+.universe-world:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,7,12,.94),rgba(8,7,12,.12) 75%),radial-gradient(ellipse at 80% 18%,rgba(202,160,183,.28),transparent 42%)}
+.universe-world:hover{transform:translateY(-5px);border-color:rgba(221,174,194,.58);filter:brightness(1.12)}
+.universe-world span{font-size:9px;letter-spacing:.2em;color:#e4b7c8}
+.universe-world strong{font:500 clamp(25px,3vw,36px)/1.08 'Playfair Display',serif}
+.universe-world small{font-size:12px;color:#d4c6cf}
+.world-marvel{background:linear-gradient(135deg,#7a263a,#25131e 72%)}.world-dc{background:linear-gradient(135deg,#243d64,#151722 72%)}.world-wizard{background:linear-gradient(135deg,#55406d,#1c1528 72%)}.world-starwars{background:linear-gradient(135deg,#4b4d55,#13151c 72%)}.world-middleearth{background:linear-gradient(135deg,#596044,#1a201b 72%)}.world-fast{background:linear-gradient(135deg,#87533d,#21151a 72%)}
+.universe-hero-marvel{background-image:radial-gradient(ellipse at 82% 18%,rgba(147,50,67,.4),transparent 42%),linear-gradient(135deg,#321722,#151117 78%)}
+.universe-hero-dc{background-image:radial-gradient(ellipse at 82% 18%,rgba(52,86,139,.38),transparent 42%),linear-gradient(135deg,#1a2942,#11131d 78%)}
+.universe-hero-harry-potter{background-image:radial-gradient(ellipse at 82% 18%,rgba(126,91,157,.4),transparent 42%),linear-gradient(135deg,#30223e,#151117 78%)}
+.universe-hero-star-wars{background-image:radial-gradient(ellipse at 82% 18%,rgba(156,159,175,.25),transparent 42%),linear-gradient(135deg,#252934,#101116 78%)}
+.universe-hero-middle-earth{background-image:radial-gradient(ellipse at 82% 18%,rgba(117,129,79,.32),transparent 42%),linear-gradient(135deg,#293024,#121712 78%)}
+.universe-hero-fast-furious{background-image:radial-gradient(ellipse at 82% 18%,rgba(173,96,60,.32),transparent 42%),linear-gradient(135deg,#39241f,#151117 78%)}
+.russian-shorts-section{margin-top:62px;padding:24px 0 8px;border-top:1px solid var(--line)}
+@media(max-width:850px){.universe-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.universe-catalog-grid{grid-template-columns:1fr}.universe-world{min-height:185px}.collection-tile{min-height:190px}}

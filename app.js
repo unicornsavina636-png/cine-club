@@ -797,6 +797,19 @@ async function openCuratedUniverse(key){
   try{const response=await fetch(key==='marvel'?'/api/marvel?order=story':'/api/universes?universe='+encodeURIComponent(key),{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));const firstArt=activeUniverseParts.find(part=>part.backdrop_path);if(hero&&firstArt)hero.style.backgroundImage='linear-gradient(90deg,rgba(13,9,15,.88),rgba(13,9,15,.34)),url("'+mediaImage(firstArt.backdrop_path,'w1280')+'")';renderUniverseParts();}
   catch(error){if(list){list.innerHTML='';list.append(el('p','Не удалось загрузить вселенную: '+error.message,'muted'));}}
 }
+async function loadUniverseCovers(){
+ const cards=[...document.querySelectorAll('[data-universe-key]')];
+ try{
+  const response=await fetch('/api/universe-covers',{cache:'force-cache'});
+  if(!response.ok)return;
+  const data=await response.json();
+  cards.forEach(card=>{
+   const path=data.covers?.[card.dataset.universeKey];
+   if(path)card.style.backgroundImage='linear-gradient(0deg,rgba(8,7,12,.96),rgba(8,7,12,.12) 76%),url("https://image.tmdb.org/t/p/w780'+path+'")';
+  });
+ }catch(error){console.warn('Universe covers unavailable',error);}
+}
+loadUniverseCovers();
 document.querySelectorAll('[data-universe-key]').forEach(button=>button.addEventListener('click',()=>openCuratedUniverse(button.dataset.universeKey)));
 document.getElementById('universeBackHome')?.addEventListener('click',()=>{
   const modal=document.getElementById('mediaModal');modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');document.body.classList.remove('media-open');

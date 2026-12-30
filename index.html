@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=63">
+  <link rel="stylesheet" href="/style.css?v=64">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -68,8 +68,9 @@
         <div class="search-wrap"><div class="search"><input id="search" placeholder="Найти фильм или сериал…" autocomplete="off"><button id="searchBtn">Найти</button></div></div>
         <p class="hero-note">Мур… Каждая история начинается с одного поиска.</p>
       </section>
-      <aside class="featured-panel"><div class="featured-art" id="featuredArt"><span class="featured-kicker">CINÉ CLUB SELECTION · СЕГОДНЯ</span><span class="featured-cat"><svg class="cine-cat-mark" viewBox="0 0 120 150" role="img" aria-label="Элегантная сидящая чёрная кошка"><path d="M22 51 17 11Q16 5 22 10L47 31Q60 25 73 31L98 10Q104 5 103 11L98 51Q109 66 106 91L101 119Q96 143 72 146H48Q24 143 19 119L14 91Q11 66 22 51Z" fill="#08070a"/><path d="M20 103Q5 108 7 126Q9 143 27 142Q39 141 43 130Q46 121 39 116Q33 112 28 118Q25 123 31 127Q23 133 18 126Q13 117 25 111Z" fill="#08070a"/><path d="M37 126Q39 141 52 144H68Q81 141 83 126" fill="#08070a"/><path d="M39 64Q48 56 56 64M64 64Q72 56 81 64" fill="none" stroke="#c49a78" stroke-width="3.1" stroke-linecap="round"/><path d="M44 65l9 0M68 65l9 0" stroke="#e2c2a5" stroke-width="1.4" stroke-linecap="round"/><path d="M56 77Q60 73 64 77L60 81Z" fill="#bd8797"/><path d="M60 81Q57 87 51 85M60 81Q63 87 69 85" fill="none" stroke="#b88d9b" stroke-width="1.7" stroke-linecap="round"/><path d="M43 79 15 74M43 85 15 88M77 79 105 74M77 85 105 88" stroke="#a88a91" stroke-width="1" opacity=".8" stroke-linecap="round"/><path d="M34 112Q60 124 86 112" fill="none" stroke="#21141d" stroke-width="2" opacity=".7"/></svg></span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2 id="featuredTitle">Истории, которые остаются.</h2><p id="featuredMeta" class="featured-meta">Твоя следующая история уже ждёт.</p><a id="featuredLink" href="#trendingSection">Смотреть фильм <span>↗</span></a></div><div class="featured-controls"><button id="featuredPrev" type="button" aria-label="Предыдущий фильм">‹</button><span id="featuredPosition">01 / 01</span><button id="featuredNext" type="button" aria-label="Следующий фильм">›</button></div></div></aside>
+      <aside class="featured-panel"><div class="featured-art" id="featuredArt"><span class="featured-kicker">CINÉ CLUB SELECTION · СЕГОДНЯ</span><div class="featured-copy"><span>ТВОЁ СЛЕДУЮЩЕЕ КИНОПРИКЛЮЧЕНИЕ</span><h2 id="featuredTitle">Истории, которые остаются.</h2><p id="featuredMeta" class="featured-meta">Твоя следующая история уже ждёт.</p><a id="featuredLink" href="#trendingSection">Смотреть фильм <span>↗</span></a></div><div class="featured-controls"><button id="featuredPrev" type="button" aria-label="Предыдущий фильм">‹</button><span id="featuredPosition">01 / 01</span><button id="featuredNext" type="button" aria-label="Следующий фильм">›</button></div></div></aside>
     </div>
+    <section id="russianShortsSection" class="discovery-section russian-shorts-section"><div class="section-head"><div><p class="eyebrow">RUSSIAN SHORT FILM DISCOVERY</p><h2>Российские короткометражки</h2></div><span>Короткие истории, которые стоит увидеть</span></div><div id="russianShortsShelf" class="movie-shelf"><p class="muted">Ищем короткий метр…</p></div></section>
     <section id="seasonalSection" class="discovery-section seasonal-section"><div class="section-head"><div><p class="eyebrow">CINÉ CLUB · SEASONAL MOOD</p><h2 id="seasonalTitle">Сезонное настроение</h2></div><span id="seasonalSubtitle">Истории под это время года</span></div><div id="seasonalShelf" class="movie-shelf"><p class="muted">Подбираем сезонную коллекцию…</p></div></section>
     <section id="trendingSection">
       <div class="section-head"><h2>Популярное сейчас</h2><span>Выбор зрителей</span></div>
@@ -142,6 +143,18 @@
       </section>
     </section>
     <section id="universePage" class="universe-page">
+      <div id="universeCatalog" class="universe-catalog">
+        <div class="page-intro"><p class="eyebrow">CINÉ CLUB · WORLDS</p><h1>Киновселенные</h1><p class="muted">Большие истории, собранные в одном месте. Выбирай мир и смотри фильмы по порядку.</p></div>
+        <div class="universe-catalog-grid">
+          <button class="universe-world world-marvel" type="button" data-universe-key="marvel"><span>MARVEL STUDIOS</span><strong>Marvel</strong><small>Киновселенная · 2008—</small></button>
+          <button class="universe-world world-dc" type="button" data-universe-key="dc"><span>DC FILMS</span><strong>DC</strong><small>Герои и антигерои</small></button>
+          <button class="universe-world world-wizard" type="button" data-universe-key="harry-potter"><span>WIZARDING WORLD</span><strong>Гарри Поттер</strong><small>Хогвартс и волшебный мир</small></button>
+          <button class="universe-world world-starwars" type="button" data-universe-key="star-wars"><span>A GALAXY FAR, FAR AWAY</span><strong>Звёздные войны</strong><small>Саги и отдельные истории</small></button>
+          <button class="universe-world world-middleearth" type="button" data-universe-key="middle-earth"><span>MIDDLE-EARTH</span><strong>Средиземье</strong><small>Властелин колец и Хоббит</small></button>
+          <button class="universe-world world-fast" type="button" data-universe-key="fast-furious"><span>THE FAST SAGA</span><strong>Форсаж</strong><small>Семья, скорость и адреналин</small></button>
+        </div>
+      </div>
+      <div class="universe-detail" id="universeDetail" hidden>
       <div class="universe-hero" id="universeHero">
         <p class="eyebrow">CINÉ CLUB · UNIVERSE</p>
         <span class="universe-overline">ONE STORY. MANY WORLDS.</span>
@@ -158,7 +171,8 @@
       </div>
       <p id="universeOrderNote" class="universe-order-note">Официальный порядок премьер — по датам выхода.</p>
       <div id="universeFilmList" class="universe-film-list"><div class="universe-empty">Открой фильм из франшизы и нажми «Загрузить карту вселенной».</div></div>
-      <button id="universeBackHome" class="tab universe-back" type="button">← Вернуться к фильму</button>
+      <button id="universeBackHome" class="tab universe-back" type="button">← Все киновселенные</button>
+      </div>
     </section>
     <section id="statisticsPage" class="statistics-page">
       <div class="stats-hero">
@@ -302,6 +316,6 @@
     </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=63"></script>
+  <script src="/app.js?v=64"></script>
 </body>
 </html>

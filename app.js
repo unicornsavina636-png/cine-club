@@ -1792,7 +1792,6 @@ setupDiscoveryCarousels();
 loadTrending();
 loadSeasonalShelf();
 loadCollectionCovers();
-loadRussianShortFilms();
 loadNewReleases();
 loadSeriesPicks();
 

@@ -121,7 +121,7 @@ module.exports = async (req, res) => {
   const until = new Date(today); until.setDate(until.getDate() + 60);
   const params = new URLSearchParams({
     language: 'ru-RU', include_adult: 'false', include_video: 'false',
-    page: String(page), sort_by: sortOptions[sort], 'vote_count.gte': '8'
+    page: String(page), sort_by: sortOptions[sort], 'vote_count.gte': ['releases','ru_new'].includes(sort) ? '0' : '8'
   });
   if (genre) params.set('with_genres', genre);
   if (year) params.set(type === 'tv' ? 'first_air_date_year' : 'primary_release_year', year);
@@ -154,7 +154,23 @@ module.exports = async (req, res) => {
     const genreResponse = await fetch('https://api.themoviedb.org/3/genre/' + type + '/list?language=ru-RU', { headers });
     const genreData = await genreResponse.json();
     const genreMap = Object.fromEntries((genreData.genres || []).map(item => [item.id, item.name]));
-    data.results = (data.results || []).map(item => ({
+    const rawResults = data.results || [];
+    // TMDB occasionally falls back to the original-language title even when a Russian translation exists.
+    // Fetch Russian translations only for those entries; keep the catalogue responsive if one lookup fails.
+    const localizedResults = await Promise.all(rawResults.map(async item => {
+      const original = type === 'tv' ? item.original_name : item.original_title;
+      const displayed = type === 'tv' ? item.name : item.title;
+      if (!item.id || item.original_language === 'ru' || !original || displayed !== original) return item;
+      try {
+        const translationResponse = await fetch('https://api.themoviedb.org/3/' + type + '/' + item.id + '/translations', { headers });
+        if (!translationResponse.ok) return item;
+        const translationData = await translationResponse.json();
+        const russian = (translationData.translations || []).find(entry => entry.iso_639_1 === 'ru' && entry.data);
+        const translatedTitle = type === 'tv' ? russian?.data?.name : russian?.data?.title;
+        return translatedTitle ? { ...item, localized_title: translatedTitle } : item;
+      } catch (_) { return item; }
+    }));
+    data.results = localizedResults.map(item => ({
       ...item, media_type: type,
       poster_url: item.poster_path ? '/api/poster?path=' + encodeURIComponent(item.poster_path) : null,
       genres: (item.genre_ids || []).map(id => genreMap[id]).filter(Boolean),

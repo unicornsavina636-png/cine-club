@@ -708,7 +708,9 @@ let activeUniverseCollection=null;
 let activeUniverseParts=[];
 let activeUniverseCurrentMedia=null;
 let activeUniverseIsMarvel=false;
+let activeUniverseKey='';
 function openUniverse(collection,currentMedia){
+  activeUniverseKey='';document.getElementById('universeCatalog')?.setAttribute('hidden','');document.getElementById('universeDetail')?.removeAttribute('hidden');
   activeUniverseCollection={...collection};
   activeUniverseCurrentMedia=currentMedia||null;
   document.body.classList.remove('page-library','page-community','page-genres','page-collections','page-stats');
@@ -781,18 +783,30 @@ document.querySelectorAll('[data-universe-order]').forEach(button=>button.addEve
   document.querySelectorAll('[data-universe-order]').forEach(tab=>tab.classList.toggle('active',tab===button));
   renderUniverseParts();
 }));
+async function openCuratedUniverse(key){
+  const names={marvel:'Marvel',dc:'DC','harry-potter':'Гарри Поттер','star-wars':'Звёздные войны','middle-earth':'Средиземье','fast-furious':'Форсаж'};
+  activeUniverseKey=key;activeUniverseCurrentMedia=null;activeUniverseIsMarvel=key==='marvel';activeUniverseCollection={name:names[key]||'Киновселенная'};
+  document.getElementById('universeCatalog')?.setAttribute('hidden','');document.getElementById('universeDetail')?.removeAttribute('hidden');
+  document.body.classList.remove('page-library','page-community','page-genres','page-collections','page-stats');document.body.classList.add('page-universe');window.scrollTo({top:0,behavior:'smooth'});
+  const title=document.getElementById('universeTitle'),description=document.getElementById('universeDescription'),count=document.getElementById('universeCount'),progress=document.getElementById('universeProgress'),list=document.getElementById('universeFilmList'),hero=document.getElementById('universeHero');
+  if(title)title.textContent=names[key]||'Киновселенная';if(description)description.textContent='Фильмы этой вселенной в одном месте. Выбирай порядок просмотра, отмечай просмотренное и продолжай путешествие.';
+  if(count)count.textContent='Собираем фильмы вселенной…';if(progress)progress.textContent='';
+  if(hero){hero.style.backgroundImage='';hero.className='universe-hero universe-hero-'+key;}
+  if(list)list.innerHTML='<div class="universe-empty">Собираем карту вселенной…</div>';
+  document.querySelectorAll('[data-universe-order]').forEach(button=>{button.disabled=button.dataset.universeOrder==='story'&&!activeUniverseIsMarvel;button.classList.toggle('active',button.dataset.universeOrder==='release');});
+  try{const response=await fetch(key==='marvel'?'/api/marvel?order=story':'/api/universes?universe='+encodeURIComponent(key),{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить вселенную');activeUniverseParts=(data.results||[]).filter(part=>part.id&&(part.title||part.name));renderUniverseParts();}
+  catch(error){if(list){list.innerHTML='';list.append(el('p','Не удалось загрузить вселенную: '+error.message,'muted'));}}
+}
+document.querySelectorAll('[data-universe-key]').forEach(button=>button.addEventListener('click',()=>openCuratedUniverse(button.dataset.universeKey)));
 document.getElementById('universeBackHome')?.addEventListener('click',()=>{
-  document.body.classList.remove('page-universe');
-  const modal=document.getElementById('mediaModal');
-  modal?.classList.remove('open');
-  modal?.setAttribute('aria-hidden','true');
-  document.body.classList.remove('media-open');
-  if(activeUniverseCurrentMedia)openMediaDetails(activeUniverseCurrentMedia);
+  const modal=document.getElementById('mediaModal');modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');document.body.classList.remove('media-open');
+  if(activeUniverseCurrentMedia){openMediaDetails(activeUniverseCurrentMedia);return;}
+  document.getElementById('universeDetail')?.setAttribute('hidden','');document.getElementById('universeCatalog')?.removeAttribute('hidden');
 });
 
 function renderMediaDetails(data) {
   const box=document.getElementById('mediaDetails');if(!box)return;box.innerHTML='';
-  const type=data.media_type==='tv'?'tv':'movie', title=data.title||data.name||'Без названия';
+  const type=data.media_type==='tv'?'tv':'movie', title=data.localized_title||data.title||data.name||'Без названия';
   const date=data.release_date||data.first_air_date||'';
   const hero=el('section',undefined,'detail-hero');
   if(data.backdrop_path)hero.style.backgroundImage='linear-gradient(90deg,rgba(18,13,20,.96),rgba(18,13,20,.65) 58%,rgba(18,13,20,.45)),url("'+mediaImage(data.backdrop_path,'w1280')+'")';
@@ -1373,6 +1387,17 @@ document.getElementById('collectionBack')?.addEventListener('click',()=>{
 });
 
 
+async function loadCollectionCovers(){
+ const cards=[...document.querySelectorAll('[data-collection-theme]')];
+ for(let start=0;start<cards.length;start+=3)await Promise.all(cards.slice(start,start+3).map(async card=>{
+  try{const response=await fetch('/api/discover?'+new URLSearchParams({type:'movie',theme:card.dataset.collectionTheme,sort:'popular'}),{cache:'force-cache'});if(!response.ok)return;const data=await response.json();const art=(data.results||[]).find(item=>item.backdrop_path||item.poster_path);if(!art)return;card.style.setProperty('--collection-art','url("'+mediaImage(art.backdrop_path||art.poster_path,'w780')+'")');card.classList.add('has-art');}catch(error){console.warn('Collection artwork unavailable:',error);}
+ }));
+}
+async function loadRussianShortFilms(){
+ const target=document.getElementById('russianShortsShelf');if(!target)return;
+ try{const response=await fetch('/api/short-films',{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить короткометражки');target.innerHTML='';const films=(data.results||[]).filter(item=>item.poster_path||item.backdrop_path).slice(0,18);if(!films.length){showMessage(target,'Пока не нашли подходящие российские короткометражки.');return;}films.forEach(media=>createMediaCard(media,target));setupArrowCarousel('#russianShortsShelf');}
+ catch(error){showMessage(target,'Не удалось загрузить короткометражки. Попробуй позже.');}
+}
 let homeSpotlightItems=[],homeSpotlightIndex=0;
 function renderHomeSpotlight(){
  const media=homeSpotlightItems[homeSpotlightIndex],art=document.getElementById('featuredArt');if(!media||!art)return;
@@ -1766,6 +1791,8 @@ render();
 setupDiscoveryCarousels();
 loadTrending();
 loadSeasonalShelf();
+loadCollectionCovers();
+loadRussianShortFilms();
 loadNewReleases();
 loadSeriesPicks();
 

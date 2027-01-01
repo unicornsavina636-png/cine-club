@@ -35,6 +35,7 @@
       <a href="#collectionsPage" data-page="collections" aria-label="Коллекции"><i class="drawer-icon">▤</i><span>Коллекции</span></a>
       <a href="#universePage" data-page="universe" aria-label="CINÉ CLUB Universe"><i class="drawer-icon">✧</i><span>CINÉ CLUB Universe</span></a>
       <a href="#statisticsPage" data-page="stats" aria-label="Статистика"><i class="drawer-icon">▥</i><span>Статистика</span></a>
+      <a href="#musicPage" data-page="music" aria-label="Музыка"><i class="drawer-icon">♫</i><span>Музыка</span></a>
       <a href="#community" data-page="community" aria-label="Клуб и друзья"><i class="drawer-icon">♠</i><span>Клуб и друзья</span></a>
     </nav>
     <div class="drawer-bottom"><a href="#community" data-page="community">Профиль и настройки</a><button id="drawerAccountBtn" type="button">Войти в аккаунт</button></div>
@@ -148,6 +149,23 @@
         <div class="section-head"><div><p class="eyebrow">SELECTED COLLECTION</p><h2 id="collectionResultsTitle">Подборка</h2></div><button id="collectionBack" class="tab" type="button">Все коллекции</button></div>
         <div id="collectionResults" class="movie-shelf"></div>
       </section>
+    </section>
+    <section id="musicPage" class="discovery-page music-page">
+      <div class="page-intro"><p class="eyebrow">CINÉ CLUB · SOUNDTRACKS</p><h1>Музыка твоего кино</h1><p class="muted">Собирай плейлисты под фильмы, вечера и настроение. Добавляй ссылки из Яндекс Музыки, VK Музыки и других сервисов — всё хранится в твоём аккаунте.</p></div>
+      <section class="music-studio">
+        <div class="music-studio-heading"><span class="music-note">♫</span><div><p class="eyebrow">YOUR PERSONAL SOUNDTRACK</p><h2>Твоя музыкальная коллекция</h2><p>Один вечер — один саундтрек. Или целая библиотека настроений.</p></div></div>
+        <form id="musicPlaylistForm" class="music-playlist-form">
+          <label>Название плейлиста<input id="musicPlaylistTitle" maxlength="90" placeholder="Например, ночной город" required></label>
+          <label>Музыкальный сервис<select id="musicPlaylistProvider"><option value="yandex_music">Яндекс Музыка</option><option value="vk_music">VK Музыка</option><option value="other">Другой сервис</option></select></label>
+          <label>Ссылка на плейлист<input id="musicPlaylistUrl" type="url" placeholder="https://…" required></label>
+          <label>Настроение<select id="musicPlaylistMood"><option>Любое настроение</option><option>Тёмное и атмосферное</option><option>Романтика</option><option>Энергия и драйв</option><option>Грусть и меланхолия</option><option>Уютный вечер</option><option>Тревога и напряжение</option><option>Мечтательное</option></select></label>
+          <label class="music-description-field">Заметка<textarea id="musicPlaylistDescription" maxlength="500" rows="2" placeholder="Для какого фильма, вечера или состояния эта музыка?"></textarea></label>
+          <button class="action" type="submit">＋ Сохранить плейлист</button>
+        </form>
+        <p id="musicPlaylistMessage" class="music-message" role="status"></p>
+        <div class="music-provider-links"><span>Открыть музыкальные сервисы:</span><a href="https://music.yandex.ru/" target="_blank" rel="noopener noreferrer">Яндекс Музыка ↗</a><a href="https://vk.com/music" target="_blank" rel="noopener noreferrer">VK Музыка ↗</a></div>
+      </section>
+      <section class="music-library-section"><div class="section-head"><div><p class="eyebrow">SAVED SOUNDTRACKS</p><h2>Мои плейлисты</h2></div><span id="musicPlaylistCount">0 плейлистов</span></div><div id="musicPlaylistGrid" class="music-playlist-grid"><p class="muted">Войди в аккаунт, чтобы сохранять плейлисты.</p></div></section>
     </section>
     <section id="universePage" class="universe-page">
       <div id="universeCatalog" class="universe-catalog">
@@ -362,6 +380,6 @@
   </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=71"></script>
+  <script src="/app.js?v=72"></script>
 </body>
 </html>

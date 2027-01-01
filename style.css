@@ -1691,36 +1691,3 @@ body.seasonal-holiday .featured-panel{position:relative;z-index:2}
 @media(max-width:760px){.drawer-edge-handle{display:none}.drawer-open .drawer-shade{pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.drawer-edge-handle,.drawer-edge-handle span{transition:none}}
 
-/* v72 — personal music and soundtrack library */
-body.page-music #musicPage{display:block}
-body.page-music main #home,body.page-music main #trendingSection,body.page-music main #newReleasesSection,body.page-music main #seriesPicksSection,body.page-music main #seasonalSection,body.page-music main #genreSection,body.page-music main #recommendSection,body.page-music main #librarySection,body.page-music main #community,body.page-music main #genrePage,body.page-music main #collectionsPage,body.page-music main #universePage,body.page-music main #statisticsPage{display:none!important}
-.music-studio{max-width:980px;margin:0 auto 34px;padding:clamp(20px,4vw,36px);border:1px solid rgba(216,177,194,.2);border-radius:24px;background:radial-gradient(circle at 95% 0,rgba(117,64,91,.25),transparent 36%),linear-gradient(145deg,rgba(55,35,49,.92),rgba(22,17,24,.96));box-shadow:0 20px 60px rgba(0,0,0,.16)}
-.music-studio-heading{display:flex;align-items:center;gap:17px;margin-bottom:24px}
-.music-note{display:grid;place-items:center;flex:0 0 58px;height:58px;border:1px solid rgba(225,181,199,.3);border-radius:18px;background:rgba(207,151,177,.1);font:32px 'Playfair Display',serif;color:#e5b7c8}
-.music-studio-heading h2{margin:2px 0 5px;font:500 clamp(22px,3vw,30px) 'Playfair Display',serif}
-.music-studio-heading p:last-child{margin:0;color:#c5b1bd;font-size:13px}
-.music-playlist-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.music-playlist-form label{display:grid;gap:7px;color:#dfcbd5;font-size:12px}
-.music-playlist-form input,.music-playlist-form select,.music-playlist-form textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid rgba(216,177,194,.2);border-radius:10px;background:rgba(9,7,10,.48);color:var(--text);font:inherit}
-.music-playlist-form select option{background:#211820;color:#f6edf1}
-.music-playlist-form textarea{resize:vertical}
-.music-description-field{grid-column:1/-1}
-.music-playlist-form button{justify-self:start}
-.music-message{min-height:18px;margin:12px 0 0;color:#d9b8c7;font-size:12px}
-.music-message.error{color:#e49aa7}
-.music-provider-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid rgba(216,177,194,.13);font-size:12px;color:#bfaab5}
-.music-provider-links a{color:#e6c1ce;text-decoration:none}
-.music-provider-links a:hover{text-decoration:underline}
-.music-library-section{max-width:1120px;margin:0 auto}
-.music-playlist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.music-playlist-card{display:flex;align-items:stretch;min-width:0;overflow:hidden;border:1px solid rgba(216,177,194,.17);border-radius:17px;background:linear-gradient(135deg,#281d27,#17131a)}
-.music-playlist-art{display:grid;place-items:center;flex:0 0 104px;min-height:150px;background:radial-gradient(circle at 35% 20%,#85566e,#382538 56%,#19131b);font:42px 'Playfair Display',serif;color:#f0cbd9}
-.music-playlist-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:15px}
-.music-provider-label{color:#d5a5b8;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-.music-playlist-copy h3{margin:7px 0;font:500 19px/1.2 'Playfair Display',serif;overflow-wrap:anywhere}
-.music-playlist-copy small{color:#c6aeba}
-.music-playlist-copy p{margin:9px 0;color:#c6b7c0;font-size:12px;line-height:1.5}
-.music-playlist-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:12px}
-.music-playlist-actions .action{padding:9px 13px;font-size:12px;text-decoration:none}
-.music-empty{grid-column:1/-1;padding:24px;border:1px dashed rgba(216,177,194,.25);border-radius:15px;color:#c5aebb;line-height:1.6}
-@media(max-width:700px){.music-playlist-form,.music-playlist-grid{grid-template-columns:1fr}.music-studio{padding:19px}.music-playlist-art{flex-basis:82px;min-height:135px}.music-studio-heading{align-items:flex-start}}

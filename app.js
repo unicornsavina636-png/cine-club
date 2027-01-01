@@ -928,16 +928,17 @@ function renderMediaDetails(data) {
   if(cast.length){const section=el('section',undefined,'detail-section');section.append(el('h3','В ролях'));const row=el('div',undefined,'cast-row');cast.forEach(person=>{const card=el('button',undefined,'cast-card');card.type='button';const img=el('img');img.src=person.profile_path?mediaImage(person.profile_path,'w185'):'/public/icon.svg';img.alt=person.name;img.loading='lazy';card.append(img,el('strong',person.name),el('small',person.character||''));card.addEventListener('click',()=>openPersonDetails(person.id));row.append(card);});section.append(row);box.append(section);}
   const trailer=(data.videos?.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.key);
   if(trailer){const section=el('section',undefined,'detail-section');section.append(el('h3','Трейлер'));const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key);frame.title='Трейлер: '+title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;section.append(frame);box.append(section);}
-  // Soundtrack discovery links: use title + year to avoid generic search results.
+  // Soundtrack discovery links for the specific film/series in Yandex Music and VK Music.
   const soundtrackSection=el('section',undefined,'detail-section soundtrack-section');
-  soundtrackSection.append(el('p','CINÉ CLUB · МУЗЫКА','eyebrow'),el('h3','Музыка из этой истории'));
-  soundtrackSection.append(el('p','Саундтрек, главные темы и плейлисты — открой музыку фильма или сериала в любимом сервисе.','muted'));
-  const soundtrackQuery=encodeURIComponent((title+' '+date.slice(0,4)+' soundtrack').trim());
+  soundtrackSection.append(el('p','CINÉ CLUB · МУЗЫКА','eyebrow'),el('h3','Саундтрек этой истории'));
+  soundtrackSection.append(el('p','Ищи оригинальный саундтрек, главную тему и музыку из сцен. Поиск уже подготовлен по названию фильма или сериала.','muted'));
+  const soundtrackTerms=[title,data.original_title&&data.original_title!==title?data.original_title:'',date.slice(0,4),'саундтрек OST музыка из фильма'].filter(Boolean).join(' ');
+  const soundtrackQuery=encodeURIComponent(soundtrackTerms);
   const musicLinks=el('div',undefined,'soundtrack-links');
   [
-    ['YouTube · саундтреки','https://www.youtube.com/results?search_query='+soundtrackQuery],
-    ['Spotify','https://open.spotify.com/search/'+soundtrackQuery],
-    ['Apple Music','https://music.apple.com/search?term='+soundtrackQuery]
+    ['Яндекс Музыка','https://music.yandex.ru/search?text='+soundtrackQuery],
+    ['VK Музыка','https://vk.com/audio?q='+soundtrackQuery],
+    ['YouTube · саундтреки','https://www.youtube.com/results?search_query='+soundtrackQuery]
   ].forEach(([label,url])=>{
     const link=el('a',label+' ↗','soundtrack-link');
     link.href=url;link.target='_blank';link.rel='noopener noreferrer';

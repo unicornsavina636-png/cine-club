@@ -2074,18 +2074,29 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
 });
 
 
-// Mobile navigation drawer
+// Quick-access navigation drawer
 (function setupDrawer(){
   const root=document.body;
   const toggle=document.getElementById('menuToggle');
+  const edge=document.getElementById('drawerEdgeHandle');
   const close=document.getElementById('drawerClose');
   const shade=document.getElementById('drawerShade');
   const drawer=document.getElementById('sideDrawer');
   const accountAction=document.getElementById('drawerAccountBtn');
   const accountName=document.getElementById('drawerAccountName');
-  function open(){root.classList.add('drawer-open');drawer?.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');}
-  function shut(){root.classList.remove('drawer-open');drawer?.setAttribute('aria-hidden','true');toggle?.setAttribute('aria-expanded','false');}
-  toggle?.addEventListener('click',open);
+  let hoverCloseTimer=null;
+  function open(){clearTimeout(hoverCloseTimer);root.classList.add('drawer-open');drawer?.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');edge?.setAttribute('aria-expanded','true');}
+  function shut(){clearTimeout(hoverCloseTimer);root.classList.remove('drawer-pinned','drawer-open');drawer?.setAttribute('aria-hidden','true');toggle?.setAttribute('aria-expanded','false');edge?.setAttribute('aria-expanded','false');}
+  function scheduleHoverClose(){clearTimeout(hoverCloseTimer);hoverCloseTimer=setTimeout(()=>{if(!root.classList.contains('drawer-pinned'))shut();},180);}
+  function cancelHoverClose(){clearTimeout(hoverCloseTimer);}
+  toggle?.addEventListener('click',()=>{root.classList.add('drawer-pinned');open();});
+  edge?.addEventListener('click',()=>{if(root.classList.contains('drawer-open'))shut();else{root.classList.add('drawer-pinned');open();}});
+  edge?.addEventListener('mouseenter',()=>{if(window.matchMedia('(hover: hover) and (pointer: fine)').matches)open();});
+  edge?.addEventListener('focus',open);
+  drawer?.addEventListener('mouseenter',cancelHoverClose);
+  drawer?.addEventListener('mouseleave',()=>{if(window.matchMedia('(hover: hover) and (pointer: fine)').matches)scheduleHoverClose();});
+  drawer?.addEventListener('focusin',cancelHoverClose);
+  drawer?.addEventListener('focusout',event=>{if(!drawer.contains(event.relatedTarget))scheduleHoverClose();});
   close?.addEventListener('click',shut);
   shade?.addEventListener('click',shut);
   drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
@@ -2095,7 +2106,6 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
     if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'||page==='universe'){
       event.preventDefault();
       document.body.classList.add('page-'+page);
-      const target=document.getElementById(({library:'librarySection',community:'community',genres:'genrePage',collections:'collectionsPage',stats:'statisticsPage',universe:'universePage'})[page]);
       shut();window.scrollTo({top:0,behavior:'smooth'});
       if(page==='genres')loadDiscoveryGenres();
       if(page==='collections')setupArrowCarousel('#collectionResults');
@@ -2103,7 +2113,7 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.body.classList.add('page-home');
       shut();
       const href=link.getAttribute('href');
-      if(href==='#recommendSection'||href==='#trendingSection') document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
+      if(href==='#recommendSection'||href==='#trendingSection')document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
       else window.scrollTo({top:0,behavior:'smooth'});
     }
   }));
@@ -2111,6 +2121,6 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   const updateName=()=>{if(accountName)accountName.textContent=currentUser?.email||'Твоё кино-пространство';if(accountAction)accountAction.textContent=currentUser?'Выйти из аккаунта':'Войти в аккаунт';};
   updateName();
   const originalUpdate=updateAccountUI;
-  window.updateAccountUI= function(){originalUpdate();updateName();};
+  window.updateAccountUI=function(){originalUpdate();updateName();};
   document.addEventListener('keydown',event=>{if(event.key==='Escape')shut();});
-})();
+})();;

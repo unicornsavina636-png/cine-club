@@ -1657,3 +1657,25 @@ body.seasonal-holiday .featured-panel{position:relative;z-index:2}
 .user-collection-item .media-card{height:100%}
 @media(max-width:850px){.my-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.my-collections-section{padding:17px;margin-bottom:28px}.my-collections-section .section-head{align-items:flex-start;flex-direction:column}.my-collection-grid{grid-template-columns:1fr}.my-collection-art{height:115px}}
+
+
+/* v69 — watch party rooms and interactive viewing calendar */
+.watch-rooms-section{margin-top:24px;padding:24px;border:1px solid rgba(216,177,194,.18);border-radius:22px;background:linear-gradient(145deg,rgba(74,43,61,.28),rgba(22,17,24,.82))}
+.watch-rooms-section .section-head h2{margin:4px 0}
+.watch-room-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.watch-room-form{display:flex;align-items:end;gap:10px;padding:14px;border:1px solid rgba(216,177,194,.14);border-radius:15px;background:rgba(255,255,255,.025)}
+.watch-room-form label{display:grid;gap:7px;flex:1;min-width:0;color:#d9c8d1;font-size:12px}
+.watch-room-form input{width:100%;min-width:0}
+.watch-rooms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.watch-room-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid rgba(216,177,194,.16);border-radius:15px;background:#201820}
+.watch-room-info{min-width:0}.watch-room-info h3{margin:3px 0 7px;font:500 20px/1.2 'Playfair Display',serif}.watch-room-info small{color:#d8b8c5;letter-spacing:.08em}.watch-room-info p{margin:4px 0}
+.watch-room-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.calendar-nav{display:flex;align-items:center;gap:10px}
+.stats-day{border:0;cursor:pointer;font:inherit}
+.stats-day:focus-visible{outline:2px solid #d5a5b8;outline-offset:2px}
+.stats-day-details{margin-top:18px;padding:16px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(216,177,194,.12)}
+.stats-day-details h3{margin:0 0 12px;font:500 18px 'Playfair Display',serif}
+.stats-day-entry{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(216,177,194,.12)}
+.stats-day-entry img{width:42px;height:60px;object-fit:cover;border-radius:6px}
+.stats-day-entry-copy{display:grid;gap:5px}.stats-day-entry-copy strong{font-size:13px}.stats-day-entry-copy small{color:#bdaab4;font-size:11px}
+@media(max-width:700px){.watch-room-controls,.watch-rooms-list{grid-template-columns:1fr}.watch-room-form{align-items:stretch;flex-direction:column}.watch-room-card{align-items:flex-start;flex-direction:column}.watch-room-actions{justify-content:flex-start}.watch-rooms-section{padding:16px}}

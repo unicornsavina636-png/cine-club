@@ -32,6 +32,8 @@ const supabaseClient = window.supabase && window.supabase.createClient
 let currentUser = null;
 let authMode = 'login';
 let lastLoadedUser = null;
+let userCollections = [];
+let activeUserCollectionId = null;
 
 const authModal = document.getElementById('authModal');
 const accountButton = document.getElementById('accountBtn');
@@ -864,6 +866,7 @@ function renderMediaDetails(data) {
     controls.append(statusLabel,ratingLabel,notesLabel,savePersonal);personal.append(controls);
   }
   box.append(personal);
+  renderCollectionPicker(data, box);
   if(type==='movie' && data.belongs_to_collection?.id) renderFranchiseCollection(data, box);
   if(type==='tv' && savedItem) renderSeriesProgress(data, savedItem, box);
   const credits=data.credits||{};
@@ -1400,6 +1403,123 @@ document.getElementById('collectionBack')?.addEventListener('click',()=>{
 });
 
 
+
+// Personal collections — stored per account in Supabase and protected by RLS.
+function userCollectionMessage(message, isError=false) {
+  const node=document.getElementById('userCollectionMessage');
+  if(node){node.textContent=message||'';node.classList.toggle('error',Boolean(isError));}
+}
+function openUserCollectionModal() {
+  if(!currentUser){openAuth();return;}
+  const modal=document.getElementById('userCollectionModal');
+  document.getElementById('userCollectionForm')?.reset();
+  userCollectionMessage('');
+  modal?.classList.add('open');
+  modal?.setAttribute('aria-hidden','false');
+  document.getElementById('userCollectionTitle')?.focus();
+}
+function closeUserCollectionModal() {
+  const modal=document.getElementById('userCollectionModal');
+  modal?.classList.remove('open');
+  modal?.setAttribute('aria-hidden','true');
+}
+async function loadUserCollections() {
+  if(!supabaseClient||!currentUser)return;
+  const {data,error}=await supabaseClient.from('user_collections').select('*').order('updated_at',{ascending:false});
+  if(error){console.error('User collections load:',error);return;}
+  userCollections=(data||[]).map(row=>({...row,items:Array.isArray(row.items)?row.items:[]}));
+  renderUserCollections();
+}
+function renderUserCollections() {
+  const grid=document.getElementById('myCollectionGrid');
+  if(!grid)return;
+  grid.innerHTML='';
+  if(!currentUser){grid.append(el('p','Войди в аккаунт, чтобы создавать и хранить свои коллекции.','muted'));return;}
+  if(!userCollections.length){grid.append(el('div','Пока здесь пусто. Создай первую подборку и добавляй в неё фильмы из карточек.','my-collections-empty'));return;}
+  userCollections.forEach(collection=>{
+    const card=el('article',undefined,'my-collection-card');
+    const art=el('div',undefined,'my-collection-art');
+    const cover=collection.items.find(item=>item.poster_path)?.poster_path;
+    if(cover)art.style.backgroundImage='linear-gradient(0deg,rgba(15,10,16,.72),transparent),url("'+mediaImage(cover,'w500')+'")';
+    else art.textContent='✦';
+    const copy=el('div',undefined,'my-collection-copy');
+    copy.append(el('strong',collection.title),el('small',(collection.items.length||0)+' фильмов и сериалов'));
+    if(collection.description)copy.append(el('p',collection.description));
+    const actions=el('div',undefined,'my-collection-actions');
+    const open=el('button','Открыть коллекцию','tab');open.type='button';open.addEventListener('click',()=>openUserCollection(collection.id));
+    const remove=el('button','Удалить','tab subtle-danger');remove.type='button';remove.addEventListener('click',()=>deleteUserCollection(collection.id));
+    actions.append(open,remove);copy.append(actions);card.append(art,copy);grid.append(card);
+  });
+}
+async function createUserCollection(event) {
+  event.preventDefault();
+  if(!currentUser){openAuth();return;}
+  const title=document.getElementById('userCollectionTitle').value.trim();
+  const description=document.getElementById('userCollectionDescription').value.trim();
+  if(!title)return userCollectionMessage('Добавь название коллекции.',true);
+  const submit=document.querySelector('#userCollectionForm button[type="submit"]');
+  if(submit)submit.disabled=true;
+  const {data,error}=await supabaseClient.from('user_collections').insert({user_id:currentUser.id,title,description,items:[]}).select().single();
+  if(submit)submit.disabled=false;
+  if(error){userCollectionMessage('Не удалось сохранить коллекцию: '+error.message,true);return;}
+  userCollections.unshift({...data,items:[]});renderUserCollections();closeUserCollectionModal();
+}
+async function deleteUserCollection(id) {
+  const collection=userCollections.find(item=>item.id===id);
+  if(!collection||!confirm('Удалить коллекцию «'+collection.title+'»?'))return;
+  const {error}=await supabaseClient.from('user_collections').delete().eq('id',id);
+  if(error){alert('Не удалось удалить коллекцию: '+error.message);return;}
+  userCollections=userCollections.filter(item=>item.id!==id);renderUserCollections();
+  if(activeUserCollectionId===id){activeUserCollectionId=null;document.getElementById('collectionResultsWrap').hidden=true;}
+}
+async function saveUserCollectionItems(collection, items) {
+  const {data,error}=await supabaseClient.from('user_collections').update({items,updated_at:new Date().toISOString()}).eq('id',collection.id).select().single();
+  if(error){alert('Не удалось сохранить коллекцию: '+error.message);return false;}
+  collection.items=Array.isArray(data.items)?data.items:items;collection.updated_at=data.updated_at;
+  renderUserCollections();return true;
+}
+function openUserCollection(id) {
+  const collection=userCollections.find(item=>item.id===id);if(!collection)return;
+  activeUserCollectionId=id;
+  const wrap=document.getElementById('collectionResultsWrap'),title=document.getElementById('collectionResultsTitle'),target=document.getElementById('collectionResults');
+  if(!wrap||!target)return;
+  title.textContent=collection.title;wrap.hidden=false;target.innerHTML='';
+  if(collection.description)target.append(el('p',collection.description,'muted'));
+  if(!collection.items.length)target.append(el('p','Коллекция пока пустая. Открой фильм или сериал и нажми «Добавить в мою коллекцию».','muted'));
+  else collection.items.forEach(item=>{
+    const card=el('div',undefined,'user-collection-item');
+    const media={...item,id:item.tmdb_id,media_type:item.media_type,poster_path:item.poster_path,title:item.title,release_date:item.release_date};
+    createMediaCard(media,card);
+    const remove=el('button','Убрать из коллекции','tab subtle-danger');remove.type='button';
+    remove.addEventListener('click',async()=>{const next=collection.items.filter(entry=>!(String(entry.tmdb_id)===String(item.tmdb_id)&&entry.media_type===item.media_type));if(await saveUserCollectionItems(collection,next))openUserCollection(id);});
+    card.append(remove);target.append(card);
+  });
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderCollectionPicker(data, box) {
+  const section=el('section',undefined,'detail-section personal-collection-picker');
+  section.append(el('p','PERSONAL CINEMA','eyebrow'),el('h3','Добавить в мою коллекцию'));
+  if(!currentUser){section.append(el('p','Войди в аккаунт, чтобы создавать личные подборки.','muted'));const login=el('button','Войти в аккаунт','tab');login.type='button';login.addEventListener('click',openAuth);section.append(login);box.append(section);return;}
+  if(!userCollections.length){section.append(el('p','Сначала создай свою коллекцию в разделе «Коллекции».','muted'));box.append(section);return;}
+  const select=el('select');select.append(el('option','Выбери коллекцию'));select.options[0].value='';
+  userCollections.forEach(collection=>{const option=el('option',collection.title);option.value=collection.id;});
+  userCollections.forEach(collection=>{const option=el('option',collection.title);option.value=collection.id;select.append(option);});
+  const add=el('button','Добавить','action');add.type='button';
+  add.addEventListener('click',async()=>{
+    const collection=userCollections.find(item=>item.id===select.value);if(!collection)return;
+    const type=data.media_type==='tv'?'tv':'movie';
+    if(collection.items.some(item=>String(item.tmdb_id)===String(data.id)&&item.media_type===type)){add.textContent='Уже в коллекции ✓';return;}
+    const item={tmdb_id:Number(data.id),media_type:type,title:data.localized_title||data.title||data.name||'Без названия',poster_path:data.poster_path||null,release_date:data.release_date||data.first_air_date||'',overview:data.localized_overview||data.overview||'',genres:(data.genres||[]).map(g=>g.name||g),vote_average:Number(data.vote_average||0)};
+    if(await saveUserCollectionItems(collection,[...collection.items,item])){add.textContent='Добавлено ✓';}
+  });
+  section.append(select,add);box.append(section);
+}
+document.getElementById('createUserCollectionBtn')?.addEventListener('click',openUserCollectionModal);
+document.getElementById('userCollectionClose')?.addEventListener('click',closeUserCollectionModal);
+document.querySelectorAll('[data-close-user-collection]').forEach(node=>node.addEventListener('click',closeUserCollectionModal));
+document.getElementById('userCollectionForm')?.addEventListener('submit',createUserCollection);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeUserCollectionModal();});
+
 async function loadCollectionCovers(){
  const cards=[...document.querySelectorAll('[data-collection-theme]')];
  for(let start=0;start<cards.length;start+=3)await Promise.all(cards.slice(start,start+3).map(async card=>{
@@ -1591,8 +1711,11 @@ if (supabaseClient) {
     if (currentUser) {
       loadAccountLibrary(currentUser);
       loadSocialPanel();
+      loadUserCollections();
       if (event === 'SIGNED_IN') closeAuth();
     } else if (previousUser) {
+      userCollections = [];
+      renderUserCollections();
       lastLoadedUser = null;
       items = [];
       localStorage.setItem(KEY, '[]');
@@ -1602,7 +1725,7 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
     updateAccountUI();
-    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); }
+    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); }
   });
 } else {
   updateAccountUI();

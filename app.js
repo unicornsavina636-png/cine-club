@@ -1475,6 +1475,71 @@ function closeUserCollectionModal() {
   modal?.classList.remove('open');
   modal?.setAttribute('aria-hidden','true');
 }
+let userMusicPlaylists=[];
+function musicMessage(message,isError=false){
+ const target=document.getElementById('musicPlaylistMessage');
+ if(target){target.textContent=message||'';target.classList.toggle('error',Boolean(isError));}
+}
+async function loadUserMusicPlaylists(){
+ const grid=document.getElementById('musicPlaylistGrid');
+ if(!grid)return;
+ if(!currentUser){renderUserMusicPlaylists();return;}
+ const {data,error}=await supabaseClient.from('user_music_playlists').select('*').order('updated_at',{ascending:false});
+ if(error){console.error('Music playlists load:',error);musicMessage('Не удалось загрузить плейлисты. Попробуй позже.',true);return;}
+ userMusicPlaylists=data||[];renderUserMusicPlaylists();
+}
+function musicProviderName(provider){return provider==='yandex_music'?'Яндекс Музыка':provider==='vk_music'?'VK Музыка':'Другой сервис';}
+function validMusicPlaylistUrl(raw,provider){
+ try{
+  const url=new URL(raw);
+  if(url.protocol!=='https:')return false;
+  const host=url.hostname.toLowerCase().replace(/^www\./,'');
+  const allowed=provider==='yandex_music'?['music.yandex.ru','music.yandex.com','yandex.ru']:provider==='vk_music'?['vk.com','music.vk.com']:['music.yandex.ru','music.yandex.com','yandex.ru','vk.com','music.vk.com','open.spotify.com','music.apple.com','soundcloud.com'];
+  return allowed.includes(host);
+ }catch(_){return false;}
+}
+function renderUserMusicPlaylists(){
+ const grid=document.getElementById('musicPlaylistGrid'),count=document.getElementById('musicPlaylistCount');
+ if(!grid)return;grid.innerHTML='';
+ if(count)count.textContent=userMusicPlaylists.length+' '+(userMusicPlaylists.length===1?'плейлист':userMusicPlaylists.length>=2&&userMusicPlaylists.length<=4?'плейлиста':'плейлистов');
+ if(!currentUser){grid.append(el('p','Войди в аккаунт, чтобы сохранять плейлисты.','muted'));return;}
+ if(!userMusicPlaylists.length){grid.append(el('div','Здесь пока тихо. Добавь первую музыкальную подборку — например, саундтрек для ночных поездок или уютного киновечера.','music-empty'));return;}
+ userMusicPlaylists.forEach(playlist=>{
+  const card=el('article',undefined,'music-playlist-card');
+  const art=el('div',undefined,'music-playlist-art');art.textContent='♫';
+  const copy=el('div',undefined,'music-playlist-copy');
+  copy.append(el('span',musicProviderName(playlist.provider),'music-provider-label'),el('h3',playlist.title),el('small',playlist.mood||'Любое настроение'));
+  if(playlist.description)copy.append(el('p',playlist.description));
+  const actions=el('div',undefined,'music-playlist-actions');
+  const open=el('a','Слушать ↗','action');open.href=playlist.playlist_url;open.target='_blank';open.rel='noopener noreferrer';
+  const remove=el('button','Удалить','tab subtle-danger');remove.type='button';remove.addEventListener('click',()=>deleteUserMusicPlaylist(playlist.id));
+  actions.append(open,remove);copy.append(actions);card.append(art,copy);grid.append(card);
+ });
+}
+async function saveUserMusicPlaylist(event){
+ event.preventDefault();
+ if(!currentUser){openAuth();return;}
+ const title=document.getElementById('musicPlaylistTitle').value.trim();
+ const provider=document.getElementById('musicPlaylistProvider').value;
+ const url=document.getElementById('musicPlaylistUrl').value.trim();
+ const mood=document.getElementById('musicPlaylistMood').value;
+ const description=document.getElementById('musicPlaylistDescription').value.trim();
+ if(!title)return musicMessage('Добавь название плейлиста.',true);
+ if(!validMusicPlaylistUrl(url,provider))return musicMessage('Проверь ссылку: выбери соответствующий сервис и вставь ссылку https:// на его плейлист.',true);
+ const submit=document.querySelector('#musicPlaylistForm button[type="submit"]');if(submit)submit.disabled=true;
+ const {data,error}=await supabaseClient.from('user_music_playlists').insert({user_id:currentUser.id,title,provider,playlist_url:url,mood,description}).select().single();
+ if(submit)submit.disabled=false;
+ if(error){musicMessage('Не удалось сохранить плейлист: '+error.message,true);return;}
+ userMusicPlaylists.unshift(data);renderUserMusicPlaylists();document.getElementById('musicPlaylistForm').reset();musicMessage('Плейлист сохранён в твоей коллекции.');
+}
+async function deleteUserMusicPlaylist(id){
+ const playlist=userMusicPlaylists.find(item=>item.id===id);if(!playlist||!confirm('Удалить плейлист «'+playlist.title+'»?'))return;
+ const {error}=await supabaseClient.from('user_music_playlists').delete().eq('id',id);
+ if(error){musicMessage('Не удалось удалить плейлист: '+error.message,true);return;}
+ userMusicPlaylists=userMusicPlaylists.filter(item=>item.id!==id);renderUserMusicPlaylists();
+}
+document.getElementById('musicPlaylistForm')?.addEventListener('submit',saveUserMusicPlaylist);
+
 async function loadUserCollections() {
   if(!supabaseClient||!currentUser)return;
   const {data,error}=await supabaseClient.from('user_collections').select('*').order('updated_at',{ascending:false});
@@ -1763,12 +1828,15 @@ if (supabaseClient) {
       loadAccountLibrary(currentUser);
       loadSocialPanel();
       loadUserCollections();
+      loadUserMusicPlaylists();
       loadWatchRooms();
       syncViewingHistory(currentUser.id);
       if (event === 'SIGNED_IN') closeAuth();
     } else if (previousUser) {
       userCollections = [];
+      userMusicPlaylists = [];
       renderUserCollections();
+      renderUserMusicPlaylists();
       lastLoadedUser = null;
       items = [];
       localStorage.setItem(KEY, '[]');
@@ -1778,7 +1846,7 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
     updateAccountUI();
-    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); loadWatchRooms(); syncViewingHistory(currentUser.id); }
+    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); loadUserMusicPlaylists(); loadWatchRooms(); syncViewingHistory(currentUser.id); }
   });
 } else {
   updateAccountUI();
@@ -2130,9 +2198,9 @@ document.getElementById('themeToggle')?.addEventListener('click', () => {
   shade?.addEventListener('click',shut);
   drawer?.querySelectorAll('a').forEach(link=>link.addEventListener('click',event=>{
     const page=link.dataset.page||'home';
-    const pageClasses=['page-library','page-community','page-genres','page-collections','page-stats','page-universe'];
+    const pageClasses=['page-library','page-community','page-genres','page-collections','page-stats','page-universe','page-music'];
     document.body.classList.remove(...pageClasses);
-    if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'||page==='universe'){
+    if(page==='library'||page==='community'||page==='genres'||page==='collections'||page==='stats'||page==='universe'||page==='music'){
       event.preventDefault();
       document.body.classList.add('page-'+page);
       shut();window.scrollTo({top:0,behavior:'smooth'});

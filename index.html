@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=68">
+  <link rel="stylesheet" href="/style.css?v=69">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -214,10 +214,11 @@
         </section>
       </div>
       <section class="stats-panel stats-calendar-panel">
-        <div class="section-head"><div><p class="eyebrow">A YEAR OF CINEMA</p><h2>Календарь активности</h2></div><span id="statsCalendarLabel" class="muted"></span></div>
+        <div class="section-head"><div><p class="eyebrow">A YEAR OF CINEMA</p><h2>Календарь просмотров</h2></div><div class="calendar-nav"><button id="statsPrevMonth" class="tab" type="button" aria-label="Предыдущий месяц">‹</button><span id="statsCalendarLabel" class="muted"></span><button id="statsNextMonth" class="tab" type="button" aria-label="Следующий месяц">›</button></div></div>
         <div class="stats-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
         <div id="statsCalendar" class="stats-calendar"></div>
-        <p class="stats-calendar-legend"><span></span> День с активностью</p>
+        <p class="stats-calendar-legend"><span></span> День с просмотром · нажми на дату, чтобы увидеть фильмы</p>
+        <div id="statsDayDetails" class="stats-day-details"><p class="muted">Выбери день в календаре.</p></div>
       </section>
       <section class="stats-panel">
         <div class="section-head"><div><p class="eyebrow">RECENT MONTHS</p><h2>Твой ритм просмотра</h2></div></div>
@@ -309,6 +310,15 @@
           <div id="friendsList" class="social-list"><p class="muted">Здесь появятся добавленные друзья.</p></div>
         </article>
       </div>
+
+      <section class="watch-rooms-section">
+        <div class="section-head"><div><p class="eyebrow">CINÉ CLUB TOGETHER</p><h2>Комнаты просмотров</h2><p class="muted">Создай комнату для друзей или присоединись по коду приглашения.</p></div><button id="refreshWatchRooms" class="tab" type="button">Обновить</button></div>
+        <div class="watch-room-controls">
+          <form id="createWatchRoomForm" class="watch-room-form"><label>Название комнаты<input id="watchRoomTitle" maxlength="80" required placeholder="Например, Ночь ужасов"></label><button class="action" type="submit">＋ Создать комнату</button></form>
+          <form id="joinWatchRoomForm" class="watch-room-form"><label>Код приглашения<input id="watchRoomCode" maxlength="6" minlength="6" required placeholder="6 символов" autocapitalize="characters"></label><button class="tab" type="submit">Войти по коду</button></form>
+        </div>
+        <div id="watchRoomsList" class="watch-rooms-list"><p class="muted">Войди в аккаунт, чтобы создавать комнаты и приглашать друзей.</p></div>
+      </section>
     </section>
     <div id="profileModal" class="auth-modal" aria-hidden="true">
       <div class="auth-backdrop" data-close-profile></div>
@@ -351,6 +361,6 @@
   </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=68"></script>
+  <script src="/app.js?v=69"></script>
 </body>
 </html>

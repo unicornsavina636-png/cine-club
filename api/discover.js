@@ -2,7 +2,7 @@ module.exports = async (req, res) => {
   const token = process.env.TMDB_READ_TOKEN;
   if (!token) return res.status(503).json({ error: 'TMDB_READ_TOKEN is not configured' });
   const type = ['movie', 'tv'].includes(req.query.type) ? req.query.type : 'movie';
-  const sortOptions = { popular: 'popularity.desc', rating: 'vote_average.desc', newest: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc', alpha: (type === 'tv' ? 'name' : 'original_title') + '.asc', releases: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc', ru_new: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc' };
+  const sortOptions = { short_films: 'popularity.desc', popular: 'popularity.desc', rating: 'vote_average.desc', newest: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc', alpha: (type === 'tv' ? 'name' : 'original_title') + '.asc', releases: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc', ru_new: (type === 'tv' ? 'first_air_date' : 'primary_release_date') + '.desc' };
   const sort = Object.prototype.hasOwnProperty.call(sortOptions, req.query.sort) ? req.query.sort : 'popular';
   const page = Math.min(500, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
   const genre = req.query.genre ? String(req.query.genre) : '';
@@ -140,6 +140,31 @@ module.exports = async (req, res) => {
     params.set(dateField + '.lte', date(until));
   }
   try {
+    if (sort === 'short_films' && type === 'movie') {
+      const year = new Date().getUTCFullYear();
+      const shortPages = await Promise.all([1, 2, 3].map(async shortPage => {
+        const shortParams = new URLSearchParams({
+          language: 'ru-RU', sort_by: 'popularity.desc', include_adult: 'false',
+          with_original_language: 'ru', with_origin_country: 'RU',
+          'with_runtime.gte': '3', 'with_runtime.lte': '40',
+          'primary_release_date.gte': String(year - 5) + '-01-01',
+          'primary_release_date.lte': String(year) + '-12-31',
+          'vote_count.gte': '1', page: String(shortPage)
+        });
+        const shortResponse = await fetch('https://api.themoviedb.org/3/discover/movie?' + shortParams.toString(), { headers });
+        if (!shortResponse.ok) throw new Error('TMDB short film discovery failed');
+        return shortResponse.json();
+      }));
+      const uniqueShorts = new Map();
+      shortPages.flatMap(result => result.results || []).forEach(item => {
+        if (item.id && !uniqueShorts.has(item.id)) uniqueShorts.set(item.id, {
+          ...item, media_type: 'movie', rating: item.vote_average || 0,
+          poster_url: item.poster_path ? '/api/poster?path=' + encodeURIComponent(item.poster_path) : null
+        });
+      });
+      const results = [...uniqueShorts.values()].sort((a, b) => Number(b.popularity || 0) - Number(a.popularity || 0));
+      return res.status(200).json({ results, total_results: results.length, category: 'Russian short films', runtime_max: 40 });
+    }
     if (theme) {
       const keywordResponse = await fetch('https://api.themoviedb.org/3/search/keyword?query=' + encodeURIComponent(themeTerms[theme]) + '&page=1', { headers });
       const keywordData = await keywordResponse.json();

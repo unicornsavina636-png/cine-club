@@ -1691,3 +1691,113 @@ body.seasonal-holiday .featured-panel{position:relative;z-index:2}
 @media(max-width:760px){.drawer-edge-handle{display:none}.drawer-open .drawer-shade{pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.drawer-edge-handle,.drawer-edge-handle span{transition:none}}
 
+
+
+/* v75 — complete, clearly separated appearance palettes */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .media-panel,
+:root[data-theme="light"] .side-drawer,
+:root[data-theme="light"] .auth-panel {
+  color:var(--text);
+}
+:root[data-theme="light"] .top,
+:root[data-theme="light"] main,
+:root[data-theme="light"] .discovery-page,
+:root[data-theme="light"] .universe-page,
+:root[data-theme="light"] .statistics-page,
+:root[data-theme="light"] .social-section {
+  color:var(--text);
+}
+:root[data-theme="light"] .featured-panel,
+:root[data-theme="light"] .featured-art {
+  border-color:var(--line);
+}
+:root[data-theme="light"] .featured-art {
+  background-color:#d9c1cb;
+}
+:root[data-theme="light"] .media-panel,
+:root[data-theme="light"] .media-modal,
+:root[data-theme="light"] .side-drawer,
+:root[data-theme="light"] .auth-panel,
+:root[data-theme="light"] .catalog-filter-panel,
+:root[data-theme="light"] .profile-card,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .community-card,
+:root[data-theme="light"] .my-collection-card,
+:root[data-theme="light"] .collection-results-wrap,
+:root[data-theme="light"] .detail-section,
+:root[data-theme="light"] .cast-card {
+  background-color:var(--panel);
+  color:var(--text);
+  border-color:var(--line);
+}
+:root[data-theme="light"] input,
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea {
+  color:var(--text);
+  background:var(--field);
+  border-color:var(--line);
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder { color:#95838d; }
+:root[data-theme="light"] .drawer-nav a,
+:root[data-theme="light"] .drawer-bottom a,
+:root[data-theme="light"] .drawer-bottom button,
+:root[data-theme="light"] .cast-card,
+:root[data-theme="light"] .collection-tile {
+  color:var(--text);
+  border-color:var(--line);
+}
+:root[data-theme="light"] .collection-tile {
+  box-shadow:0 12px 30px #49313d18;
+}
+:root[data-theme="light"] .media-backdrop,
+:root[data-theme="light"] .drawer-shade { background:#38283266; }
+:root[data-theme="light"] .detail-hero { border-color:var(--line); }
+:root[data-theme="light"] .media-detail-copy .media-overview { color:var(--text); }
+:root[data-theme="light"] .action,
+:root[data-theme="light"] .search button,
+:root[data-theme="light"] .account-btn {
+  background:var(--wine);
+  color:#fff;
+  border-color:var(--wine);
+}
+:root[data-theme="light"] .tab,
+:root[data-theme="light"] .genre-chip { border-color:var(--line); }
+:root[data-theme="light"] .section-head,
+:root[data-theme="light"] .page-intro,
+:root[data-theme="light"] .catalog-heading { color:var(--text); }
+
+:root[data-theme="night"] body {
+  background:radial-gradient(ellipse at 82% 0%,#21121c 0,transparent 34%),#09080b;
+}
+:root[data-theme="night"] .top,
+:root[data-theme="night"] main { color:#f4f0f3; }
+:root[data-theme="night"] .featured-art {
+  border-color:#29242e;
+  box-shadow:0 24px 70px #0009;
+}
+:root[data-theme="night"] .media-panel,
+:root[data-theme="night"] .side-drawer,
+:root[data-theme="night"] .auth-panel,
+:root[data-theme="night"] .catalog-filter-panel,
+:root[data-theme="night"] .profile-card,
+:root[data-theme="night"] .stat-card,
+:root[data-theme="night"] .community-card,
+:root[data-theme="night"] .cast-card {
+  background-color:#111015;
+  color:#f4f0f3;
+  border-color:#29242e;
+}
+:root[data-theme="night"] input,
+:root[data-theme="night"] select,
+:root[data-theme="night"] textarea {
+  color:#f4f0f3;
+  background:#100e13;
+  border-color:#302632;
+}
+:root[data-theme="night"] .drawer-nav a,
+:root[data-theme="night"] .drawer-bottom a,
+:root[data-theme="night"] .drawer-bottom button { color:#f4f0f3; }
+:root[data-theme="night"] .muted,
+:root[data-theme="night"] .top p { color:#918995; }

@@ -1502,7 +1502,6 @@ function renderCollectionPicker(data, box) {
   if(!currentUser){section.append(el('p','Войди в аккаунт, чтобы создавать личные подборки.','muted'));const login=el('button','Войти в аккаунт','tab');login.type='button';login.addEventListener('click',openAuth);section.append(login);box.append(section);return;}
   if(!userCollections.length){section.append(el('p','Сначала создай свою коллекцию в разделе «Коллекции».','muted'));box.append(section);return;}
   const select=el('select');select.append(el('option','Выбери коллекцию'));select.options[0].value='';
-  userCollections.forEach(collection=>{const option=el('option',collection.title);option.value=collection.id;});
   userCollections.forEach(collection=>{const option=el('option',collection.title);option.value=collection.id;select.append(option);});
   const add=el('button','Добавить','action');add.type='button';
   add.addEventListener('click',async()=>{

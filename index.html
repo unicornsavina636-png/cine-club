@@ -11,7 +11,7 @@
   <meta name="description" content="CINÉ CLUB — твоя личная кинотека">
   <link rel="manifest" href="/public/manifest.webmanifest">
   <link rel="icon" href="/public/icon.svg">
-  <link rel="stylesheet" href="/style.css?v=66">
+  <link rel="stylesheet" href="/style.css?v=67">
   <title>CINÉ CLUB</title>
 </head>
 <body>
@@ -124,6 +124,13 @@
     </section>
     <section id="collectionsPage" class="discovery-page collections-page">
       <div class="page-intro"><p class="eyebrow">ТВОИ КИНОПОДБОРКИ</p><h1>Коллекции</h1><p class="muted">Готовые киноподборки по настроению, сюжетам и целым мирам. Открывай коллекцию, чтобы увидеть фильмы.</p></div>
+      <section class="my-collections-section">
+        <div class="section-head">
+          <div><p class="eyebrow">PERSONAL CINEMA</p><h2>Мои коллекции</h2><p class="muted">Создавай собственные подборки и собирай фильмы и сериалы по своим правилам.</p></div>
+          <button id="createUserCollectionBtn" class="action" type="button">＋ Создать коллекцию</button>
+        </div>
+        <div id="myCollectionGrid" class="my-collection-grid"><p class="muted">Войди в аккаунт, чтобы создавать и хранить свои коллекции.</p></div>
+      </section>
       <div class="collection-grid">
         <button class="collection-tile collection-horror" type="button" data-collection-theme="serial-killer"><span class="collection-kicker">ТЁМНАЯ СТОРОНА</span><strong>Архив кошмаров</strong><small>Маньяки, слэшеры и истории, от которых не уснуть</small></button>
         <button class="collection-tile collection-sea" type="button" data-collection-theme="sharks"><span class="collection-kicker">НА ГЛУБИНЕ</span><strong>Глубина страха</strong><small>Акулы, морские чудовища и океанские ловушки</small></button>
@@ -328,8 +335,22 @@
         <div id="mediaDetails"></div>
       </section>
     </div>
+  <div id="userCollectionModal" class="auth-modal user-collection-modal" aria-hidden="true">
+    <div class="auth-backdrop" data-close-user-collection></div>
+    <section class="auth-panel user-collection-panel" role="dialog" aria-modal="true" aria-labelledby="userCollectionModalTitle">
+      <button id="userCollectionClose" class="auth-close" type="button" aria-label="Закрыть">×</button>
+      <p class="eyebrow">PERSONAL CINEMA</p>
+      <h2 id="userCollectionModalTitle">Новая коллекция</h2>
+      <form id="userCollectionForm" class="auth-form">
+        <label>Название<input id="userCollectionTitle" maxlength="60" required placeholder="Например, Идеальные триллеры"></label>
+        <label>Описание<textarea id="userCollectionDescription" maxlength="240" rows="3" placeholder="Какое настроение или тема объединяет фильмы?"></textarea></label>
+        <button class="action" type="submit">Сохранить коллекцию</button>
+      </form>
+      <p id="userCollectionMessage" class="auth-message" role="status"></p>
+    </section>
+  </div>
   <footer>MADE FOR MOVIE NIGHTS · CINÉ CLUB</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=66"></script>
+  <script src="/app.js?v=67"></script>
 </body>
 </html>

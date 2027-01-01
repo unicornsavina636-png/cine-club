@@ -1408,7 +1408,7 @@ async function loadCollectionCovers(){
 }
 async function loadRussianShortFilms(){
  const target=document.getElementById('russianShortsShelf');if(!target)return;
- try{const response=await fetch('/api/short-films',{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить короткометражки');target.innerHTML='';const films=(data.results||[]).filter(item=>item.poster_path||item.backdrop_path).slice(0,18);if(!films.length){showMessage(target,'Пока не нашли подходящие российские короткометражки.');return;}films.forEach(media=>createMediaCard(media,target));setupArrowCarousel('#russianShortsShelf');}
+ try{const response=await fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'short_films',page:'1'}),{cache:'force-cache'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось загрузить короткометражки');target.innerHTML='';const films=(data.results||[]).filter(item=>item.poster_path||item.backdrop_path).slice(0,18);if(!films.length){showMessage(target,'Пока не нашли подходящие российские короткометражки.');return;}films.forEach(media=>createMediaCard(media,target));setupArrowCarousel('#russianShortsShelf');}
  catch(error){showMessage(target,'Не удалось загрузить короткометражки. Попробуй позже.');}
 }
 let homeSpotlightItems=[],homeSpotlightIndex=0;

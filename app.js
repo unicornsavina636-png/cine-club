@@ -340,11 +340,39 @@ async function renderPersonalRecommendations(candidates) {
   });
 }
 
+function viewingEventToRow(entry,userId) {
+  return {user_id:userId,source_id:String(entry.id),tmdb_id:Number(entry.tmdb_id),kind:entry.kind==='tv'?'tv':'movie',title:entry.title||'Без названия',poster_url:entry.poster_url||'',year:String(entry.year||''),action:entry.action||'Обновлён статус',watched_at:new Date(Number(entry.at)).toISOString()};
+}
+let viewingHistorySyncUser=null;
+async function syncViewingHistory(userId) {
+  if(!supabaseClient||!userId||viewingHistorySyncUser===userId)return;
+  viewingHistorySyncUser=userId;
+  try {
+    const localRows=watchHistory.filter(entry=>entry?.id&&entry?.tmdb_id&&Number.isFinite(Number(entry.at))).map(entry=>viewingEventToRow(entry,userId));
+    if(localRows.length){
+      const {error:saveError}=await supabaseClient.from('viewing_events').upsert(localRows,{onConflict:'user_id,source_id'});
+      if(saveError)throw saveError;
+    }
+    const {data,error}=await supabaseClient.from('viewing_events').select('source_id,tmdb_id,kind,title,poster_url,year,action,watched_at').eq('user_id',userId).order('watched_at',{ascending:false}).limit(200);
+    if(error)throw error;
+    const merged=new Map(watchHistory.map(entry=>[String(entry.id),entry]));
+    (data||[]).forEach(row=>merged.set(String(row.source_id),{id:String(row.source_id),tmdb_id:Number(row.tmdb_id),kind:row.kind,title:row.title,poster_url:row.poster_url||'',year:row.year||'',action:row.action,at:new Date(row.watched_at).getTime()}));
+    watchHistory=[...merged.values()].sort((x,y)=>Number(y.at)-Number(x.at)).slice(0,200);
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(watchHistory));
+    renderStatistics();
+  } catch(error) {
+    console.warn('Не удалось синхронизировать календарь просмотров:',error);
+  } finally {
+    viewingHistorySyncUser=null;
+  }
+}
 function recordWatchActivity(item, action) {
   if (!item || !item.tmdb_id) return;
-  watchHistory.unshift({id:String(item.tmdb_id)+':'+Date.now(),tmdb_id:Number(item.tmdb_id),kind:item.kind==='tv'?'tv':'movie',title:item.title||'Без названия',poster_url:item.poster_url||'',year:item.year||'',action:action||'Обновлён статус',at:Date.now()});
-  watchHistory=watchHistory.slice(0,40);
+  const entry={id:String(item.tmdb_id)+':'+Date.now(),tmdb_id:Number(item.tmdb_id),kind:item.kind==='tv'?'tv':'movie',title:item.title||'Без названия',poster_url:item.poster_url||'',year:item.year||'',action:action||'Обновлён статус',at:Date.now()};
+  watchHistory.unshift(entry);
+  watchHistory=watchHistory.slice(0,200);
   try { localStorage.setItem(HISTORY_KEY,JSON.stringify(watchHistory)); } catch(error) { console.warn('Не удалось сохранить историю:',error); }
+  if(currentUser)syncViewingHistory(currentUser.id);
 }
 function renderStatistics() {
   const overview=document.getElementById('statsOverview');
@@ -1736,6 +1764,7 @@ if (supabaseClient) {
       loadSocialPanel();
       loadUserCollections();
       loadWatchRooms();
+      syncViewingHistory(currentUser.id);
       if (event === 'SIGNED_IN') closeAuth();
     } else if (previousUser) {
       userCollections = [];
@@ -1749,7 +1778,7 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
     updateAccountUI();
-    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); loadWatchRooms(); }
+    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); loadWatchRooms(); syncViewingHistory(currentUser.id); }
   });
 } else {
   updateAccountUI();

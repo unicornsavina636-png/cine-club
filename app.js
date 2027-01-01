@@ -33,6 +33,8 @@ let currentUser = null;
 let authMode = 'login';
 let lastLoadedUser = null;
 let userCollections = [];
+let watchRooms = [];
+let calendarCursor = new Date();
 let activeUserCollectionId = null;
 
 const authModal = document.getElementById('authModal');
@@ -369,17 +371,39 @@ function renderStatistics() {
   const ratingCounts=Array.from({length:10},(_,i)=>rated.filter(item=>Number(item.my_rating)===10-i).length);
   ratingCounts.forEach((value,i)=>{const row=el('div',undefined,'stats-rating-row');row.append(el('span',String(10-i)),el('div',undefined,'stats-rating-track'));const track=row.children[1],fill=el('span');fill.style.width=(rated.length?value/rated.length*100:0)+'%';track.append(fill);row.append(el('small',String(value)));ratingBox.append(row);});
   const calendar=document.getElementById('statsCalendar');calendar.innerHTML='';
+  const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+  const eventsForDay=date=>watchHistory.filter(entry=>new Date(entry.at).toDateString()===date.toDateString());
   const activityDays=new Set(watchHistory.map(entry=>new Date(entry.at).toDateString()));
-  const year=now.getFullYear(),month=now.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
   for(let i=0;i<offset;i++){const blank=el('span',undefined,'stats-day blank');calendar.append(blank);}
-  for(let day=1;day<=days;day++){const date=new Date(year,month,day);const cell=el('span',String(day),'stats-day'+(activityDays.has(date.toDateString())?' active':''));cell.title=date.toLocaleDateString('ru-RU');calendar.append(cell);}
+  for(let day=1;day<=days;day++){const date=new Date(year,month,day);const entries=eventsForDay(date);const cell=el('button',String(day),'stats-day'+(activityDays.has(date.toDateString())?' active':''));cell.type='button';cell.title=entries.length?entries.map(entry=>entry.title).join(', '):date.toLocaleDateString('ru-RU');cell.setAttribute('aria-label',date.toLocaleDateString('ru-RU')+(entries.length?': '+entries.map(entry=>entry.title).join(', '):''));cell.addEventListener('click',()=>showCalendarDay(date));calendar.append(cell);}
   const calendarLabel=document.getElementById('statsCalendarLabel');if(calendarLabel)calendarLabel.textContent=monthNames[month]+' '+year;
+  const prev=document.getElementById('statsPrevMonth'),next=document.getElementById('statsNextMonth');
+  if(prev)prev.onclick=()=>{calendarCursor=new Date(year,month-1,1);renderStatistics();};
+  if(next)next.onclick=()=>{calendarCursor=new Date(year,month+1,1);renderStatistics();};
+  showCalendarDay(new Date(year,month,Math.min(new Date().getDate(),days)));
   const monthBox=document.getElementById('statsMonths');monthBox.innerHTML='';
   const monthStats=[];
   for(let i=5;i>=0;i--){const d=new Date(year,month-i,1);const count=watchHistory.filter(entry=>{const x=new Date(entry.at);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();}).length;monthStats.push({label:d.toLocaleDateString('ru-RU',{month:'short'}),count});}
   const maxMonth=Math.max(1,...monthStats.map(x=>x.count));
   monthStats.forEach(stat=>{const col=el('div',undefined,'stats-month-col');const value=el('strong',String(stat.count));const track=el('div',undefined,'stats-month-track');const fill=el('span');fill.style.height=(stat.count/maxMonth*100)+'%';track.append(fill);col.append(value,track,el('small',stat.label));monthBox.append(col);});
   renderWrapped(wrappedYear);
+}
+
+
+function showCalendarDay(date) {
+  const box=document.getElementById('statsDayDetails');if(!box)return;
+  const entries=watchHistory.filter(entry=>new Date(entry.at).toDateString()===date.toDateString());
+  box.innerHTML='';
+  const heading=el('h3',date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}));
+  box.append(heading);
+  if(!entries.length){box.append(el('p','В этот день пока нет отмеченных просмотров.','muted'));return;}
+  entries.forEach(entry=>{
+    const row=el('article',undefined,'stats-day-entry');
+    if(entry.poster_url){const image=el('img');image.src=entry.poster_url;image.alt='';image.loading='lazy';row.append(image);}
+    const copy=el('div',undefined,'stats-day-entry-copy');
+    copy.append(el('strong',entry.title||'Без названия'),el('small',(entry.kind==='tv'?'Сериал':'Фильм')+' · '+(entry.action||'Просмотр')));
+    row.append(copy);box.append(row);
+  });
 }
 
 let wrappedYear = new Date().getFullYear();
@@ -1711,6 +1735,7 @@ if (supabaseClient) {
       loadAccountLibrary(currentUser);
       loadSocialPanel();
       loadUserCollections();
+      loadWatchRooms();
       if (event === 'SIGNED_IN') closeAuth();
     } else if (previousUser) {
       userCollections = [];
@@ -1724,7 +1749,7 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
     updateAccountUI();
-    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); }
+    if (currentUser) { loadAccountLibrary(currentUser); loadSocialPanel(); loadUserCollections(); loadWatchRooms(); }
   });
 } else {
   updateAccountUI();
@@ -1778,12 +1803,71 @@ function socialRow(title, subtitle, actionText, action) {
   }
   return row;
 }
+
+let watchRoomChannel=null;
+function roomCode() { const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code; }
+async function loadWatchRooms() {
+  const box=document.getElementById('watchRoomsList');if(!box)return;
+  if(!currentUser){box.innerHTML='';box.append(el('p','Войди в аккаунт, чтобы создавать комнаты и приглашать друзей.','muted'));return;}
+  const {data,error}=await supabaseClient.from('watch_rooms').select('*').eq('status','active').order('created_at',{ascending:false});
+  box.innerHTML='';
+  if(error){box.append(el('p','Не удалось загрузить комнаты: '+error.message,'muted'));return;}
+  watchRooms=data||[];
+  if(!watchRooms.length){box.append(el('p','Пока нет активных комнат. Создай первую и отправь код друзьям.','muted'));return;}
+  for(const room of watchRooms){
+    const card=el('article',undefined,'watch-room-card');
+    const info=el('div',undefined,'watch-room-info');
+    info.append(el('p','WATCH PARTY','eyebrow'),el('h3',room.title),el('small','Код приглашения: '+room.invite_code));
+    if(room.current_media_title)info.append(el('p','Смотрим: '+room.current_media_title,'muted'));
+    const actions=el('div',undefined,'watch-room-actions');
+    const copy=el('button','Скопировать код','tab');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(room.invite_code);copy.textContent='Скопировано ✓';}catch(_){prompt('Код комнаты',room.invite_code);}});
+    const leave=el('button',room.host_id===currentUser.id?'Закрыть комнату':'Покинуть','tab subtle-danger');leave.type='button';
+    leave.addEventListener('click',async()=>{
+      if(!confirm(room.host_id===currentUser.id?'Закрыть комнату для всех?':'Покинуть комнату?'))return;
+      let result;
+      if(room.host_id===currentUser.id)result=await supabaseClient.from('watch_rooms').update({status:'closed'}).eq('id',room.id);
+      else result=await supabaseClient.from('watch_room_members').delete().eq('room_id',room.id).eq('user_id',currentUser.id);
+      if(result.error)alert('Не удалось выполнить действие: '+result.error.message);else loadWatchRooms();
+    });
+    actions.append(copy,leave);card.append(info,actions);box.append(card);
+  }
+}
+async function createWatchRoom(event) {
+  event.preventDefault();if(!currentUser){openAuth();return;}
+  const title=document.getElementById('watchRoomTitle').value.trim();if(!title)return;
+  const submit=event.submitter;if(submit)submit.disabled=true;
+  let created=null,error=null;
+  for(let attempt=0;attempt<4&&!created;attempt++){
+    const result=await supabaseClient.from('watch_rooms').insert({host_id:currentUser.id,title,invite_code:roomCode()}).select().single();
+    if(!result.error)created=result.data;else error=result.error;
+  }
+  if(submit)submit.disabled=false;
+  if(!created){alert('Не удалось создать комнату: '+(error?.message||'ошибка'));return;}
+  const member=await supabaseClient.from('watch_room_members').insert({room_id:created.id,user_id:currentUser.id});
+  if(member.error){alert('Комната создана, но не удалось войти в неё: '+member.error.message);return;}
+  document.getElementById('createWatchRoomForm').reset();loadWatchRooms();
+}
+async function joinWatchRoom(event) {
+  event.preventDefault();if(!currentUser){openAuth();return;}
+  const code=document.getElementById('watchRoomCode').value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){alert('Введи корректный код из 6 символов.');return;}
+  const submit=event.submitter;if(submit)submit.disabled=true;
+  const {error}=await supabaseClient.rpc('join_watch_room',{p_invite_code:code});
+  if(submit)submit.disabled=false;
+  if(error){alert(error.message);return;}
+  document.getElementById('joinWatchRoomForm').reset();loadWatchRooms();
+}
+document.getElementById('createWatchRoomForm')?.addEventListener('submit',createWatchRoom);
+document.getElementById('joinWatchRoomForm')?.addEventListener('submit',joinWatchRoom);
+document.getElementById('refreshWatchRooms')?.addEventListener('click',loadWatchRooms);
+
 async function loadSocialPanel() {
   if (!supabaseClient || !currentUser) return;
   const { data: profile, error } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
   if (error) { console.error('Profile load:', error); return; }
   myProfile = profile || { id: currentUser.id, display_name: currentUser.user_metadata?.display_name || '', is_public: false };
   paintProfile();
+  await loadWatchRooms();
 
   const requestsBox = document.getElementById('friendRequests');
   const friendsBox = document.getElementById('friendsList');
@@ -1886,7 +1970,7 @@ async function loadNewReleases(){
     const [globalResponse, russianResponse, shortsResponse]=await Promise.all([
       fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'releases',page:'1'}),{cache:'no-store'}),
       fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'ru_new',page:'1'}),{cache:'no-store'}),
-      fetch('/api/short-films',{cache:'force-cache'})
+      fetch('/api/discover?'+new URLSearchParams({type:'movie',sort:'short_films',page:'1'}),{cache:'force-cache'})
     ]);
     const [globalData,russianData,shortsData]=await Promise.all([globalResponse.json(),russianResponse.json(),shortsResponse.ok?shortsResponse.json():Promise.resolve({results:[]})]);
     if(!globalResponse.ok)throw new Error(globalData.error||'Ошибка загрузки премьер');

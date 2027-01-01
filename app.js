@@ -1817,7 +1817,8 @@ async function loadWatchRooms() {
   for(const room of watchRooms){
     const card=el('article',undefined,'watch-room-card');
     const info=el('div',undefined,'watch-room-info');
-    info.append(el('p','WATCH PARTY','eyebrow'),el('h3',room.title),el('small','Код приглашения: '+room.invite_code));
+    const {data:roomMembers}=await supabaseClient.from('watch_room_members').select('user_id').eq('room_id',room.id);
+    info.append(el('p','WATCH PARTY','eyebrow'),el('h3',room.title),el('small','Код приглашения: '+room.invite_code),el('small','Участников: '+(roomMembers?.length||1)));
     if(room.current_media_title)info.append(el('p','Смотрим: '+room.current_media_title,'muted'));
     const actions=el('div',undefined,'watch-room-actions');
     const copy=el('button','Скопировать код','tab');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(room.invite_code);copy.textContent='Скопировано ✓';}catch(_){prompt('Код комнаты',room.invite_code);}});
